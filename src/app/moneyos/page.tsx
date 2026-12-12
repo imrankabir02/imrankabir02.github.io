@@ -8,6 +8,11 @@ import { MY_DETAILS } from "@/data/portfolio";
 const STORE_URL = "https://play.google.com/store/apps/details?id=com.kabirbro.moneyos";
 const TEST_URL = "https://play.google.com/apps/testing/com.kabirbro.moneyos";
 
+// WhatsApp chat for anyone who wants to be added as a tester.
+const WHATSAPP_URL = `https://wa.me/8801614126363?text=${encodeURIComponent(
+  "Hi, I'd like to test MoneyOS. My Play Store Gmail is: ",
+)}`;
+
 // While the app is in closed testing PLAY_URL is empty: the hero shows the
 // status, "Join the test" and the store page. Once it is public, set PLAY_URL
 // to STORE_URL: the hero then shows one "Get it on Google Play" button and the
@@ -264,7 +269,11 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ) : (
       <>
-        MoneyOS is in closed testing on Google Play, by invitation. Email{" "}
+        MoneyOS is in closed testing on Google Play, by invitation.{" "}
+        <a href={WHATSAPP_URL} className={link}>
+          Message on WhatsApp
+        </a>{" "}
+        or email{" "}
         <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
           {MY_DETAILS.email}
         </a>{" "}
@@ -380,13 +389,18 @@ export default function MoneyOSPage() {
                   View on Google Play
                 </a>
               </div>
-              <p className="mt-3 max-w-prose2 text-sm text-fg3">
-                Testing is by invitation. Not on the list yet?{" "}
-                <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
-                  Send your Play Gmail
-                </a>{" "}
-                and you will be added.
+              <p className="mt-4 max-w-prose2 text-sm text-fg3">
+                Testing is by invitation. Not on the list yet? Send the Gmail you
+                use on Play Store and you will be added:
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+                <a href={WHATSAPP_URL} className={link}>
+                  Message on WhatsApp
+                </a>
+                <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
+                  Email {MY_DETAILS.email}
+                </a>
+              </div>
             </>
           )}
         </div>
