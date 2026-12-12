@@ -4,11 +4,31 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-const UPDATED = "1 November 2026";
+const UPDATED = "12 December 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
 const SECTIONS: Section[] = [
+  {
+    heading: "Who we are",
+    body: (
+      <p>
+        MoneyOS (Android package <code className="font-mono text-sm">com.kabirbro.moneyos</code>)
+        is made by {MY_DETAILS.name}, an independent developer in Bangladesh,
+        published on Google Play as &ldquo;Kabir Bro&rdquo;. Questions about this
+        policy or your data:{" "}
+        <a
+          href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20privacy`}
+          className="text-accent underline underline-offset-4 hover:text-fg"
+        >
+          {MY_DETAILS.email}
+        </a>
+        .
+      </p>
+    ),
+  },
   {
     heading: "What we collect",
     body: (
@@ -126,10 +146,39 @@ const SECTIONS: Section[] = [
   {
     heading: "Deleting your data",
     body: (
-      <p>
-        Uninstalling the app removes its local database. Backup files you saved,
-        and backups in your Google Drive, remain until you delete them.
-      </p>
+      <>
+        <p>
+          Everything is on your phone, so you are in control of deleting it.
+          There is no account to close and nothing held by the developer.
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <strong>Everything on the phone:</strong> uninstall MoneyOS, or
+            Android Settings ▸ Apps ▸ MoneyOS ▸ Storage ▸ Clear storage.
+          </li>
+          <li>
+            <strong>Google Drive backups:</strong> in the app, Backup &amp; restore
+            ▸ delete a backup; or delete the delete the &ldquo;MoneyOS&rdquo; folder in yourldquo;ExpenseTrackerBackupsdelete the &ldquo;MoneyOS&rdquo; folder in yourrdquo; folder in your
+            Drive. To remove the hidden key as well, open Google Drive on the web
+            ▸ Settings ▸ Manage apps ▸ MoneyOS ▸ Delete hidden app data, and remove
+            its access in your Google Account ▸ Security ▸ Your connections to third-party apps &amp; services.
+          </li>
+          <li>
+            <strong>Backup files you saved:</strong> delete them wherever you
+            kept them (Files, WhatsApp, email, cloud).
+          </li>
+        </ul>
+        <p className="mt-3">
+          Need help? Write to{" "}
+          <a
+            href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20data`}
+            className="text-accent underline underline-offset-4 hover:text-fg"
+          >
+            {MY_DETAILS.email}
+          </a>
+          .
+        </p>
+      </>
     ),
   },
   {
@@ -188,7 +237,7 @@ export default function MoneyOSPrivacyPage() {
 
         <div className="mt-12 max-w-prose2 space-y-10">
           {SECTIONS.map((s) => (
-            <section key={s.heading}>
+            <section key={s.heading} id={slug(s.heading)} className="scroll-mt-24">
               <h2 className="font-serif text-h3 font-medium">{s.heading}</h2>
               <div className="mt-3 text-base text-fg2">{s.body}</div>
             </section>

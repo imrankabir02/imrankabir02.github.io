@@ -311,6 +311,23 @@ export const PROJECTS: Project[] = [
     technologies: ["Flutter", "Supabase", "Row Level Security", "MapLibre", "GitHub Actions"],
   },
   {
+    title: "MoneyOS — Private Money Tracker",
+    ownership: "SOLO",
+    status: "Closed testing",
+    outcome:
+      "A finance app with no server at all — and still a backup that survives a lost phone.",
+    context: "Flutter · SQLite · AES-256 · Android",
+    appLink: "/moneyos",
+    description:
+      "An offline-first personal finance app for Android, in English and Bangla: expenses, budgets, bills, goals, debts & dues and shopping lists. Records never leave the phone; backups are encrypted on the device, to a passphrase-locked file or the user's own Google Drive.",
+    highlights: [
+      "Reads pasted bKash and bank SMS on the device and pairs both halves of a transfer",
+      "Debts with fees, interest and per-person netting that moves only the difference",
+      "15 schema migrations, 940+ tests, and Play Store screenshots rendered from the real screens",
+    ],
+    technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
+  },
+  {
     title: "Gatepass — Approval Workflow",
     ownership: "BACKEND",
     status: "In production",
