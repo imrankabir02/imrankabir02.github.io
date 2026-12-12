@@ -4,9 +4,14 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-// While the app is in closed testing PLAY_URL is empty and the status note
-// shows. Once it is live, put the Play Store link here: the hero then shows a
-// "Get it on Google Play" button and the "How to get it" answer changes.
+// The app's Play Store page, and the opt-in page testers join through first.
+const STORE_URL = "https://play.google.com/store/apps/details?id=com.kabirbro.moneyos";
+const TEST_URL = "https://play.google.com/apps/testing/com.kabirbro.moneyos";
+
+// While the app is in closed testing PLAY_URL is empty: the hero shows the
+// status, "Join the test" and the store page. Once it is public, set PLAY_URL
+// to STORE_URL: the hero then shows one "Get it on Google Play" button and the
+// "How to get it" answer changes.
 const PLAY_URL = "";
 const STATUS = "Closed testing on Google Play — public release coming soon";
 
@@ -259,11 +264,20 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ) : (
       <>
-        MoneyOS is in closed testing on Google Play. To join, email{" "}
+        MoneyOS is in closed testing on Google Play, by invitation. Email{" "}
         <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
           {MY_DETAILS.email}
         </a>{" "}
-        with the Gmail address you use on Play, and you will get an invite link.
+        with the Gmail address you use on Play. Once you are added, open{" "}
+        <a href={TEST_URL} className={link}>
+          the test page
+        </a>{" "}
+        on your phone with that account, tap <strong>Become a tester</strong>, then
+        install from{" "}
+        <a href={STORE_URL} className={link}>
+          Google Play
+        </a>
+        .
       </>
     ),
   },
@@ -347,10 +361,33 @@ export default function MoneyOSPage() {
               Get it on Google Play
             </a>
           ) : (
-            <p className="inline-flex items-center gap-3 rounded-full border border-line px-4 py-2 text-sm text-fg2">
-              <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
-              {STATUS}
-            </p>
+            <>
+              <p className="inline-flex items-center gap-3 rounded-full border border-line px-4 py-2 text-sm text-fg2">
+                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
+                {STATUS}
+              </p>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a
+                  href={TEST_URL}
+                  className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+                >
+                  Join the test
+                </a>
+                <a
+                  href={STORE_URL}
+                  className="inline-flex items-center rounded-full border border-line px-6 py-3 text-sm font-medium text-fg transition-colors hover:border-accent"
+                >
+                  View on Google Play
+                </a>
+              </div>
+              <p className="mt-3 max-w-prose2 text-sm text-fg3">
+                Testing is by invitation. Not on the list yet?{" "}
+                <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
+                  Send your Play Gmail
+                </a>{" "}
+                and you will be added.
+              </p>
+            </>
           )}
         </div>
 
