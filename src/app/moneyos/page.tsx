@@ -18,7 +18,7 @@ const FACTS = [
   ["Sign-up", "Not needed"],
   ["Internet", "Not needed"],
   ["Languages", "English · বাংলা"],
-  ["Needs", "Android 6.0 or newer"],
+  ["Needs", "Android 7.0 or newer"],
 ];
 
 // Real app screens with made-up sample data (public/moneyos/screens/).
