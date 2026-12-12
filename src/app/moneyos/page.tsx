@@ -4,10 +4,22 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-// Shown while the app is in closed testing. When it is live on Google Play,
-// set PLAY_URL to its store link and the button replaces the note.
+// While the app is in closed testing PLAY_URL is empty and the status note
+// shows. Once it is live, put the Play Store link here: the hero then shows a
+// "Get it on Google Play" button and the "How to get it" answer changes.
 const PLAY_URL = "";
 const STATUS = "Closed testing on Google Play — public release coming soon";
+
+const link = "text-accent underline underline-offset-4 hover:text-fg";
+
+const FACTS = [
+  ["Price", "Free"],
+  ["Ads", "None"],
+  ["Sign-up", "Not needed"],
+  ["Internet", "Not needed"],
+  ["Languages", "English · বাংলা"],
+  ["Needs", "Android 6.0 or newer"],
+];
 
 // Real app screens with made-up sample data (public/moneyos/screens/).
 const SCREENS = [
@@ -21,58 +33,279 @@ const SCREENS = [
   { src: "/moneyos/screens/08.webp", alt: "Calculator with a tape" },
 ];
 
-const GROUPS: { heading: string; items: string[] }[] = [
+type Feature = { id: string; heading: string; lead: string; points: string[] };
+
+const FEATURES: Feature[] = [
   {
-    heading: "Everyday",
-    items: [
-      "Income and expenses in a few taps — or just say “tea 20 cash”, in English or Bangla",
-      "Cash, bank, cards, bKash and Nagad, with transfers and running balances",
-      "Paste bKash and bank messages; each becomes a transaction to confirm, read on the phone",
-      "A calculator with a tape, and sums like 1000+15% in every amount box",
+    id: "accounts",
+    heading: "Accounts & balances",
+    lead: "Every place your money lives, each with its own running balance.",
+    points: [
+      "Cash, bank accounts, credit cards and mobile wallets such as bKash and Nagad",
+      "Each account has its own currency; cards have a credit limit and a payment day",
+      "Transfers between your own accounts, so moving money is never counted as spending",
+      "Match to real balance: type what is really there, and the difference is recorded as a visible correction",
+      "A monthly “check your balances” card, so the app and your wallet never drift apart",
     ],
   },
   {
-    heading: "Debts & dues",
-    items: [
-      "Money lent and borrowed, with repayments, fees, interest and reminders",
-      "People view: the net amount per person, and Settle up in one tap",
-      "Split a bill with friends and track each share",
+    id: "adding",
+    heading: "Adding income & expenses",
+    lead: "Fast enough to do at the shop counter.",
+    points: [
+      "Amount, category, account, date, time and a note — with suggestions from what you add most",
+      "Type it in one line: “tea 20 cash” or “salary 50k” fills the whole form",
+      "Voice entry in English and Bangla: just say it",
+      "Photograph a receipt and keep it with the transaction",
+      "Sums in every amount box, like a shop calculator: 450+180+160, or 1000+15%",
+      "Repeating income and expenses (salary, rent, subscriptions) that record themselves when due",
+      "History by month, with filters, a calendar view and search",
     ],
   },
   {
-    heading: "Plan",
-    items: [
-      "Monthly budgets, bills with reminders, and savings goals",
-      "Shopping lists with a running total against the plan, and Shop again with last prices",
-      "Insights: where most money goes, month against month",
+    id: "messages",
+    heading: "bKash & bank messages",
+    lead: "Paste the SMS your bank or bKash sends, and MoneyOS turns it into a transaction for you to confirm.",
+    points: [
+      "Paste one message or a whole pile at once; nothing is saved until you tap Add",
+      "Understands bKash (money received, bill payments with fees, loans, bank deposits), Eastern Bank alerts and card alerts",
+      "Spots transfers between your own accounts — a bank debit and the bKash receipt for it are shown once",
+      "The transaction ID is kept, so a message pasted twice is flagged “already added”",
+      "One-time passwords are recognised and never read as a payment",
+      "Read on your phone by rules — the messages are never uploaded. MoneyOS does not read your inbox; you choose what to paste",
     ],
   },
   {
-    heading: "Private by design",
-    items: [
-      "No account, no ads, no analytics, no server — the developer never sees your data",
-      "App lock, and a switch to hide amounts when the app opens",
-      "Encrypted backups: a passphrase-locked file, or your own Google Drive",
+    id: "charges",
+    heading: "Charges & fees",
+    lead: "The small charges that usually go missing are recorded properly.",
+    points: [
+      "Save each account’s usual send and cash-out charge, fixed or as a percentage",
+      "It is filled in on transfers, loans and repayments, and recorded as its own expense under Fees & Charges",
+      "When adding an expense from bKash, one switch adds the account’s charge too",
     ],
+  },
+  {
+    id: "debts",
+    heading: "Debts & dues (দেনা-পাওনা)",
+    lead: "Who owes you, and whom you owe — with every repayment and charge.",
+    points: [
+      "Money lent and borrowed, with due dates, partial repayments and reminders",
+      "Lent more or borrowed more on the same debt; add interest or a late fee",
+      "A sending fee can be your expense, or added to what they owe",
+      "Paying more than is owed is allowed: the extra is recorded as interest",
+      "People view: the net amount per person across all their debts",
+      "Settle up: debts in both directions cancel out, and only the difference goes through your account",
+      "Split a bill: you pay, friends’ shares become money owed to you",
+    ],
+  },
+  {
+    id: "budgets",
+    heading: "Budgets, bills & goals",
+    lead: "Plan the month, and see early when it is going off course.",
+    points: [
+      "Budgets per category with progress bars and a warning before you cross them",
+      "Budgets count the bills still to come, so “what is left” is honest",
+      "Bills with reminders before, on and after the due date; pay, skip a month, or undo",
+      "Savings goals with a target date and a monthly plan; goal money is set aside, not mixed with what is free to spend",
+    ],
+  },
+  {
+    id: "lists",
+    heading: "Shopping lists",
+    lead: "Plan the bazar with estimates, and record what you paid as you go.",
+    points: [
+      "Items with estimated prices, grouped by category",
+      "Bought it: record the price and account in one step, or tick it off now and record later",
+      "Shopping mode: a running total of the cart against the plan, with a warning when it goes over",
+      "Shop again: a fresh copy of the list with last time’s prices as the new estimates",
+    ],
+  },
+  {
+    id: "insights",
+    heading: "Insights & reports",
+    lead: "Plain answers to “where did my money go?”.",
+    points: [
+      "Today, week, month, year or any range: spending by category, income against expense, trends",
+      "This month against last, the categories that moved, and the month-end forecast at this pace",
+      "A report: biggest expenses, what you spend on most often, unexpected spending, the busiest day",
+      "An optional Sunday-evening summary and a quiet month-end recap",
+      "Export to CSV, Excel or PDF",
+    ],
+  },
+  {
+    id: "tools",
+    heading: "Calculator & shortcuts",
+    lead: "The little tools you reach for every day.",
+    points: [
+      "A calculator with + − × ÷, brackets and %, and a tape of your sums with a total",
+      "“Add as expense / income” from the result, or open it from any amount box",
+      "App-icon shortcuts: Add expense, Add income, Transfer, Calculator",
+      "A Quick-add home-screen widget",
+    ],
+  },
+  {
+    id: "backup",
+    heading: "Backup & moving phones",
+    lead: "Your data is yours to keep, and to take with you.",
+    points: [
+      "Save a backup file locked with a passphrase you choose, and send it anywhere — Files, WhatsApp, email, any cloud",
+      "Or back up to your own Google Drive, encrypted on the phone first (AES-256)",
+      "Scheduled backups, so you do not have to remember",
+      "Restore on a new phone from the file or from Drive, right from the welcome screen",
+    ],
+  },
+  {
+    id: "privacy-security",
+    heading: "Privacy & security",
+    lead: "A money app should be the most private app on your phone.",
+    points: [
+      "No account, no ads, no analytics, no crash reporting, no server — the developer never receives your data",
+      "Fingerprint or face app lock, with auto-lock",
+      "Hide amounts: every amount shows as •••• until you tap the eye",
+    ],
+  },
+  {
+    id: "yours",
+    heading: "Made to feel like yours",
+    lead: "Small settings that make it fit how you count money.",
+    points: [
+      "English or Bangla, with dates and numbers to match",
+      "Lakh-style grouping (1,58,410) or international (158,410)",
+      "Your own categories, icons and colours; reorder or hide the cards on Home",
+      "Light and dark themes, and 19 accent colours",
+      "Optional habit nudges — days logged, badges, a monthly challenge — that never reward spending, and switch off in one tap",
+    ],
+  },
+];
+
+const STEPS = [
+  {
+    title: "Install and pick your language",
+    body: "English or বাংলা, and your currency. No sign-up and no email.",
+  },
+  {
+    title: "Add your accounts",
+    body: "Cash, bank, bKash, cards — with what is in them today.",
+  },
+  {
+    title: "Record as you go",
+    body: "Type, tap, say it, or paste a bKash message. Balances update by themselves.",
+  },
+  {
+    title: "Save a backup",
+    body: "A passphrase-locked file or your own Google Drive, so a lost phone never means lost records.",
+  },
+];
+
+const FAQ: { q: string; a: React.ReactNode }[] = [
+  {
+    q: "Is MoneyOS free?",
+    a: "Yes. It is free, with no ads and nothing locked. If optional extras are ever added, everything that is free today stays free.",
+  },
+  {
+    q: "Does it need the internet?",
+    a: "No. Everything works offline. The internet is used only if you choose to back up to Google Drive.",
+  },
+  {
+    q: "Who can see my data?",
+    a: "Only you. Your records are stored on your phone. There is no MoneyOS server and no account, so the developer cannot see them even if asked.",
+  },
+  {
+    q: "Does it read my SMS automatically?",
+    a: "No. MoneyOS never reads your inbox and does not ask for SMS permission. You copy a bKash or bank message and paste it in; only that text is read, on your phone.",
+  },
+  {
+    q: "Does it connect to my bank or bKash account?",
+    a: "No. It does not move money or log in anywhere. It is a ledger: it shows what you record.",
+  },
+  {
+    q: "Which banks and wallets does message reading understand?",
+    a: "bKash, Eastern Bank (EBL) alerts and common card alerts today. Other messages are simply not recognised — you can still add those transactions by hand in seconds.",
+  },
+  {
+    q: "What if I lose my phone or buy a new one?",
+    a: "Restore from your backup file (with its passphrase) or from your Google Drive backup on the new phone. Without a backup the data cannot be recovered — so turn on scheduled backups.",
+  },
+  {
+    q: "I forgot my backup passphrase. Can you recover it?",
+    a: "No one can. The passphrase is never stored or sent anywhere — that is what keeps the file safe. Keep it somewhere you trust.",
+  },
+  {
+    q: "Can I use it outside Bangladesh, or with other currencies?",
+    a: "Yes. Choose your currency when you start; each account can have its own. It works in English anywhere.",
+  },
+  {
+    q: "How do I delete my data?",
+    a: (
+      <>
+        Uninstall the app to remove everything on the phone, and delete any
+        backups you made. Step-by-step:{" "}
+        <Link href="/moneyos/privacy/#deleting-your-data" className={link}>
+          deleting your data
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
+    q: "How can I get it now?",
+    a: PLAY_URL ? (
+      <>
+        <a href={PLAY_URL} className={link}>
+          Install it from Google Play
+        </a>
+        .
+      </>
+    ) : (
+      <>
+        MoneyOS is in closed testing on Google Play. To join, email{" "}
+        <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
+          {MY_DETAILS.email}
+        </a>{" "}
+        with the Gmail address you use on Play, and you will get an invite link.
+      </>
+    ),
+  },
+  {
+    q: "I found a bug or have an idea.",
+    a: (
+      <>
+        Please write to{" "}
+        <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20feedback`} className={link}>
+          {MY_DETAILS.email}
+        </a>{" "}
+        — every message is read.
+      </>
+    ),
   },
 ];
 
 export const metadata: Metadata = {
   title: "MoneyOS — Know your money",
   description:
-    "MoneyOS is a private, offline-first money tracker for Android: expenses, budgets, debts & dues, shopping lists and bKash messages, in English and Bangla. No ads.",
+    "MoneyOS is a free, private, offline money tracker for Android: expenses, budgets, bills, debts & dues, shopping lists and bKash messages, in English and Bangla. No ads, no sign-up.",
   alternates: { canonical: "/moneyos/" },
   openGraph: {
     type: "website",
     url: "https://imrankabir02.github.io/moneyos/",
     title: "MoneyOS — Know your money",
     description:
-      "A private, offline-first money tracker for Android. Built by Mridha Imran Kabir.",
+      "A free, private money tracker for Android, in English and Bangla. Built by Mridha Imran Kabir.",
     images: [{ url: "/og.png", width: 1200, height: 630 }],
   },
 };
 
-const link = "text-accent underline underline-offset-4 hover:text-fg";
+function SectionLabel({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-4">
+      <h2 id={id} className="label text-fg3">
+        {children}
+      </h2>
+      <span className="rule flex-1" />
+    </div>
+  );
+}
 
 export default function MoneyOSPage() {
   return (
@@ -80,6 +313,7 @@ export default function MoneyOSPage() {
       <AppPageHeader />
 
       <main className="shell py-section">
+        {/* ── Hero ─────────────────────────────────────────── */}
         <div className="flex items-center gap-4">
           <span className="label text-accent">App</span>
           <span className="label text-fg3">Android</span>
@@ -99,9 +333,9 @@ export default function MoneyOSPage() {
         </div>
 
         <p className="mt-6 max-w-prose2 text-pretty font-serif text-deck italic text-fg2">
-          Know your money. A private money tracker that keeps your records on your
-          phone — expenses, budgets, debts &amp; dues and shopping lists, in English
-          and বাংলা. No account, no ads, no tracking.
+          Know your money. A free, private money tracker that keeps your records
+          on your phone — expenses, budgets, bills, debts &amp; dues and shopping
+          lists, in English and বাংলা.
         </p>
 
         <div className="mt-8">
@@ -120,11 +354,19 @@ export default function MoneyOSPage() {
           )}
         </div>
 
-        <section aria-labelledby="screens" className="mt-14">
-          <h2 id="screens" className="label text-fg3">
-            Screens
-          </h2>
-          <ul className="-mx-4 mt-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4">
+        <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3">
+          {FACTS.map(([k, v]) => (
+            <div key={k}>
+              <dt className="label text-fg3">{k}</dt>
+              <dd className="mt-1 text-base text-fg">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* ── Screens ──────────────────────────────────────── */}
+        <section aria-labelledby="screens" className="mt-16">
+          <SectionLabel id="screens">Screens</SectionLabel>
+          <ul className="-mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4">
             {SCREENS.map((s) => (
               <li key={s.src} className="shrink-0 snap-start">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -140,31 +382,136 @@ export default function MoneyOSPage() {
             ))}
           </ul>
           <p className="mt-2 text-sm text-fg3">
-            Real app screens with made-up sample data.
+            Real app screens with made-up sample data. Swipe for more.
           </p>
         </section>
 
-        <section aria-labelledby="features" className="mt-14">
-          <h2 id="features" className="label text-fg3">
-            What it does
-          </h2>
-          <div className="mt-6 grid max-w-4xl gap-10 sm:grid-cols-2">
-            {GROUPS.map((g) => (
-              <div key={g.heading}>
-                <h3 className="font-serif text-h3 font-medium">{g.heading}</h3>
-                <ul className="mt-4 space-y-3">
-                  {g.items.map((f) => (
-                    <li key={f} className="flex gap-4">
-                      <span className="label mt-1 text-accent">—</span>
-                      <span className="text-base text-fg2">{f}</span>
-                    </li>
-                  ))}
-                </ul>
+        {/* ── Why ──────────────────────────────────────────── */}
+        <section aria-labelledby="why" className="mt-16">
+          <SectionLabel id="why">Why MoneyOS</SectionLabel>
+          <div className="mt-6 grid max-w-4xl gap-8 sm:grid-cols-3">
+            {[
+              ["Private", "Your records never leave your phone unless you back them up — and then only encrypted, to a place you choose."],
+              ["Made for how we pay", "bKash and bank messages, send and cash-out charges, money lent to friends, the weekly bazar."],
+              ["Quick", "One line, one tap, or one sentence out loud. A record takes seconds, so you actually keep it up."],
+            ].map(([h, b]) => (
+              <div key={h}>
+                <h3 className="font-serif text-h3 font-medium">{h}</h3>
+                <p className="mt-2 text-base text-fg2">{b}</p>
               </div>
             ))}
           </div>
         </section>
 
+        {/* ── Contents ─────────────────────────────────────── */}
+        <nav aria-label="Features" className="mt-16">
+          <SectionLabel id="contents">Everything it does</SectionLabel>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {FEATURES.map((f) => (
+              <li key={f.id}>
+                <a
+                  href={`#${f.id}`}
+                  className="inline-block rounded-full border border-line px-3 py-1.5 text-sm text-fg2 transition-colors hover:border-accent hover:text-fg"
+                >
+                  {f.heading}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {/* ── Features ─────────────────────────────────────── */}
+        <div className="mt-12 grid max-w-5xl gap-x-12 gap-y-14 md:grid-cols-2">
+          {FEATURES.map((f) => (
+            <section key={f.id} id={f.id} className="scroll-mt-24">
+              <h3 className="font-serif text-h3 font-medium">{f.heading}</h3>
+              <p className="mt-2 text-base italic text-fg2">{f.lead}</p>
+              <ul className="mt-4 space-y-3">
+                {f.points.map((p) => (
+                  <li key={p} className="flex gap-4">
+                    <span className="label mt-1 text-accent">—</span>
+                    <span className="text-base text-fg2">{p}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        {/* ── Getting started ──────────────────────────────── */}
+        <section aria-labelledby="start" className="mt-20">
+          <SectionLabel id="start">Getting started</SectionLabel>
+          <ol className="mt-6 grid max-w-5xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title}>
+                <span className="font-serif text-h2 text-accent">{i + 1}</span>
+                <h3 className="mt-1 font-medium text-fg">{s.title}</h3>
+                <p className="mt-2 text-sm text-fg2">{s.body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* ── Privacy in short ─────────────────────────────── */}
+        <section aria-labelledby="privacy" className="mt-20">
+          <SectionLabel id="privacy">Your privacy, in short</SectionLabel>
+          <ul className="mt-6 max-w-prose2 space-y-3">
+            {[
+              "MoneyOS collects nothing. There are no analytics, ads, crash reports or servers.",
+              "Pasted messages are read on the phone and never sent anywhere.",
+              "Google Drive backups are encrypted before they leave the phone, and the app can see only the files it created.",
+              "The microphone is used only while voice entry is listening; the camera only for a receipt you choose to photograph.",
+            ].map((p) => (
+              <li key={p} className="flex gap-4">
+                <span className="label mt-1 text-accent">—</span>
+                <span className="text-base text-fg2">{p}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5">
+            <Link href="/moneyos/privacy/" className={link}>
+              Read the full privacy policy →
+            </Link>
+          </p>
+        </section>
+
+        {/* ── Bangla summary ───────────────────────────────── */}
+        <section aria-labelledby="bangla" lang="bn" className="mt-20">
+          <SectionLabel id="bangla">সংক্ষেপে বাংলায়</SectionLabel>
+          <div className="mt-6 max-w-prose2 space-y-4 text-lg leading-loose text-fg2">
+            <p>
+              MoneyOS আপনার প্রতিদিনের হিসাবের নিরাপদ খাতা। আয়-ব্যয়, বাজেট, বিল,
+              সঞ্চয়ের লক্ষ্য, দেনা-পাওনা আর বাজারের তালিকা, সব এক জায়গায়। বিকাশ বা
+              ব্যাংকের মেসেজ পেস্ট করলেই লেনদেন তৈরি হয়ে যায়, আর মুখে বলেও খরচ লেখা
+              যায়।
+            </p>
+            <p>
+              অ্যাপটি সম্পূর্ণ ফ্রি, কোনো বিজ্ঞাপন নেই, সাইন-আপ লাগে না, ইন্টারনেটও
+              লাগে না। আপনার সব তথ্য থাকে শুধু আপনার ফোনে। চাইলে পাসফ্রেজ দিয়ে লক করা
+              ব্যাকআপ ফাইল বা নিজের Google Drive-এ এনক্রিপ্টেড ব্যাকআপ রাখতে পারবেন।
+            </p>
+          </div>
+        </section>
+
+        {/* ── FAQ ──────────────────────────────────────────── */}
+        <section aria-labelledby="faq" className="mt-20">
+          <SectionLabel id="faq">Questions</SectionLabel>
+          <div className="mt-4 max-w-prose2 divide-y divide-line">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-fg">
+                  {f.q}
+                  <span className="label text-fg3 transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                <div className="mt-3 text-base text-fg2">{f.a}</div>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        {/* ── Footer links ─────────────────────────────────── */}
         <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-8">
           <Link href="/moneyos/privacy/" className={link}>
             Privacy policy
