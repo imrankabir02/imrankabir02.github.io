@@ -33,9 +33,12 @@ const FACTS = [
 
 // Real app screens with made-up sample data (public/moneyos/screens/).
 const SCREENS = [
-  { src: "/moneyos/screens/01.webp", alt: "Home: net worth, money in and out, and what needs attention" },
+  { src: "/moneyos/screens/01.webp", alt: "Home: net worth with the Tally up button, money in and out, and what needs attention" },
+  { src: "/moneyos/screens/09.webp", alt: "Tally up: cash is ৳650 short, lunch is added back and ৳350 is left to explain" },
   { src: "/moneyos/screens/02.webp", alt: "Adding an expense with category and account" },
+  { src: "/moneyos/screens/11.webp", alt: "One form with three expenses in its list, ready to save together" },
   { src: "/moneyos/screens/03.webp", alt: "A pasted bKash message turned into a transaction" },
+  { src: "/moneyos/screens/10.webp", alt: "Accounts with a shop tab: what is owed to the corner shop and when it is due" },
   { src: "/moneyos/screens/04.webp", alt: "People: who owes whom, per person" },
   { src: "/moneyos/screens/05.webp", alt: "Budgets with progress bars" },
   { src: "/moneyos/screens/06.webp", alt: "Shopping mode: cart total against the plan" },
