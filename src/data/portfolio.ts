@@ -319,11 +319,11 @@ export const PROJECTS: Project[] = [
     context: "Flutter · SQLite · AES-256 · Android",
     appLink: "/moneyos",
     description:
-      "An offline-first personal finance app for Android, in English and Bangla: expenses, budgets, bills, goals, debts & dues and shopping lists. Records never leave the phone; backups are encrypted on the device, to a passphrase-locked file or the user's own Google Drive.",
+      "An offline-first personal finance app for Android, in English and Bangla: expenses, budgets, bills, goals, debts & dues, shop credit tabs (বাকির খাতা) and shopping lists. Records never leave the phone; backups are encrypted on the device, to a passphrase-locked file or the user's own Google Drive.",
     highlights: [
-      "Reads pasted bKash and bank SMS on the device and pairs both halves of a transfer",
-      "Debts with fees, interest and per-person netting that moves only the difference",
-      "15 schema migrations, 940+ tests, and Play Store screenshots rendered from the real screens",
+      "Reads pasted or shared bKash and bank SMS on the device and pairs both halves of a transfer, with no SMS permission",
+      "Tally up: counts the gap between the app and a real wallet down to zero by category, keeps the rest as Uncategorized, and can undo any tally",
+      "16 database versions with tested migrations, 1,100+ tests, and Play Store screenshots rendered from the real screens",
     ],
     technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
   },

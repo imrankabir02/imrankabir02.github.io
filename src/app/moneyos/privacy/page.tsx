@@ -4,7 +4,7 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-const UPDATED = "12 December 2026";
+const UPDATED = "17 December 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -113,8 +113,8 @@ const SECTIONS: Section[] = [
           lock on.
         </li>
         <li>
-          <strong>Notifications:</strong> only for the budget, bill and daily
-          reminders you enable.
+          <strong>Notifications:</strong> only for the budget, bill, Tally up and
+          daily reminders you enable.
         </li>
         <li>
           <strong>Internet:</strong> only for Google Drive backup, if you use it.
@@ -134,12 +134,16 @@ const SECTIONS: Section[] = [
     ),
   },
   {
-    heading: "Messages you paste",
+    heading: "Messages you paste or share",
     body: (
       <p>
-        Bank and bKash messages you paste are read on your device to suggest a
-        transaction. They are not sent anywhere, one-time passwords are ignored,
-        and only the transaction you confirm is kept.
+        Bank and bKash messages you paste, or share to MoneyOS from your
+        messages app, are read on your device to suggest a transaction. They are
+        not sent anywhere, and one-time passwords are ignored. A shared message
+        waits on your phone until you add it or skip it, and is then removed;
+        waiting messages are not included in backups. Only the transactions you
+        confirm are kept. MoneyOS does not read your inbox and asks for no SMS
+        permission.
       </p>
     ),
   },

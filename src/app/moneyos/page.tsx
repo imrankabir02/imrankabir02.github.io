@@ -54,8 +54,32 @@ const FEATURES: Feature[] = [
       "Cash, bank accounts, credit cards and mobile wallets such as bKash and Nagad",
       "Each account has its own currency; cards have a credit limit and a payment day",
       "Transfers between your own accounts, so moving money is never counted as spending",
-      "Match to real balance: type what is really there, and the difference is recorded as a visible correction",
+      "Net worth leaves debts and dues out by default, with the total including them right below; one switch counts them in",
       "A monthly “check your balances” card, so the app and your wallet never drift apart",
+    ],
+  },
+  {
+    id: "tally",
+    heading: "Tally up (হিসাব মেলান)",
+    lead: "When the app says ৳5,000 but your wallet has ৳3,800, find out where it went.",
+    points: [
+      "Type what is really in the account; the gap shows straight away",
+      "Add the expenses you forgot, category by category, and watch the gap count down to zero",
+      "Whatever you cannot place is kept as Uncategorized, and waits on Home until you sort it into categories, or leave it",
+      "Or mark the gap as not spending, a plain balance correction",
+      "Past tallies are kept with what they changed, and any one can be undone",
+      "One tap from the net worth card, from every account and from the add menu, plus an optional weekly reminder",
+    ],
+  },
+  {
+    id: "shop-tabs",
+    heading: "Shop tabs (বাকির খাতা)",
+    lead: "Buy on credit at the grocer, the hotel or the tea stall? Keep a tab for each shop.",
+    points: [
+      "Pick the shop as the account when you buy: the spending counts in its category, and your cash stays as it is",
+      "What you owe each shop shows in its own group on Accounts, and counts in You owe and net worth",
+      "Pay settles the tab in full or in part, from cash, bKash or a bank",
+      "An optional usual pay day, shown on Home when it comes near",
     ],
   },
   {
@@ -65,6 +89,9 @@ const FEATURES: Feature[] = [
     points: [
       "Amount, category, account, date, time and a note — with suggestions from what you add most",
       "Type it in one line: “tea 20 cash” or “salary 50k” fills the whole form",
+      "Several at once: type “lunch 250, rickshaw 60”, or tap Add more; each line can have its own account and currency, and Save all saves them together",
+      "Choose whether New expense starts on Type it or Amount, and what the + button opens",
+      "Missing a category? Make one from the picker with New, without leaving the form",
       "Voice entry in English and Bangla: just say it",
       "Photograph a receipt and keep it with the transaction",
       "Sums in every amount box, like a shop calculator: 450+180+160, or 1000+15%",
@@ -78,11 +105,12 @@ const FEATURES: Feature[] = [
     lead: "Paste the SMS your bank or bKash sends, and MoneyOS turns it into a transaction for you to confirm.",
     points: [
       "Paste one message or a whole pile at once; nothing is saved until you tap Add",
+      "Or share a message to MoneyOS from your messages app: it waits on Home until you add it or skip it",
       "Understands bKash (money received, bill payments with fees, loans, bank deposits), Eastern Bank alerts and card alerts",
       "Spots transfers between your own accounts — a bank debit and the bKash receipt for it are shown once",
       "The transaction ID is kept, so a message pasted twice is flagged “already added”",
       "One-time passwords are recognised and never read as a payment",
-      "Read on your phone by rules — the messages are never uploaded. MoneyOS does not read your inbox; you choose what to paste",
+      "Read on your phone by rules — the messages are never uploaded. MoneyOS does not read your inbox and asks for no SMS permission; you choose what to paste or share",
     ],
   },
   {
@@ -155,6 +183,17 @@ const FEATURES: Feature[] = [
     ],
   },
   {
+    id: "guide",
+    heading: "Help when you start",
+    lead: "Learn it by using it, with your own entries and no demo data.",
+    points: [
+      "A one-minute tour of the + button, the tabs, Tally up and settings; skip it any time",
+      "A “Get to know MoneyOS” list on Home: nine first steps that tick themselves off as you do them",
+      "A short guide note the first time you open each screen",
+      "Replay the tour, or bring the list and notes back, from Help",
+    ],
+  },
+  {
     id: "backup",
     heading: "Backup & moving phones",
     lead: "Your data is yours to keep, and to take with you.",
@@ -182,7 +221,8 @@ const FEATURES: Feature[] = [
     points: [
       "English or Bangla, with dates and numbers to match",
       "Lakh-style grouping (1,58,410) or international (158,410)",
-      "Your own categories, icons and colours; reorder or hide the cards on Home",
+      "Your own categories, icons and colours; hide the ones you never use, built-in ones too, without losing old entries",
+      "Reorder or hide the cards on Home",
       "Light and dark themes, and 19 accent colours",
       "Optional habit nudges — days logged, badges, a monthly challenge — that never reward spending, and switch off in one tap",
     ],
@@ -192,7 +232,7 @@ const FEATURES: Feature[] = [
 const STEPS = [
   {
     title: "Install and pick your language",
-    body: "English or বাংলা, and your currency. No sign-up and no email.",
+    body: "English or বাংলা, and your currency. No sign-up and no email. A one-minute tour shows you around.",
   },
   {
     title: "Add your accounts",
@@ -200,7 +240,7 @@ const STEPS = [
   },
   {
     title: "Record as you go",
-    body: "Type, tap, say it, or paste a bKash message. Balances update by themselves.",
+    body: "Type, tap, say it, or paste or share a bKash message. Tally up now and then to stay matched with your wallet.",
   },
   {
     title: "Save a backup",
@@ -223,7 +263,15 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Does it read my SMS automatically?",
-    a: "No. MoneyOS never reads your inbox and does not ask for SMS permission. You copy a bKash or bank message and paste it in; only that text is read, on your phone.",
+    a: "No. MoneyOS never reads your inbox and does not ask for SMS permission. You paste a bKash or bank message in, or share it to MoneyOS from your messages app; only that text is read, on your phone.",
+  },
+  {
+    q: "The app and my wallet don’t match. What do I do?",
+    a: "Use Tally up (হিসাব মেলান), on the net worth card or on any account. Type what is really there, add the expenses you forgot by category until the gap is zero, and keep the rest as Uncategorized to sort out later.",
+  },
+  {
+    q: "Can I keep track of credit at a shop (বাকি)?",
+    a: "Yes. Add each shop as a Shop tab. Buying there counts as spending in its category without touching your cash, and you see what you owe each shop until you pay it.",
   },
   {
     q: "Does it connect to my bank or bKash account?",
@@ -307,7 +355,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
 export const metadata: Metadata = {
   title: "MoneyOS — Know your money",
   description:
-    "MoneyOS is a free, private, offline money tracker for Android: expenses, budgets, bills, debts & dues, shopping lists and bKash messages, in English and Bangla. No ads, no sign-up.",
+    "MoneyOS is a free, private, offline money tracker for Android: expenses, budgets, bills, debts & dues, Tally up, shop tabs (বাকির খাতা), shopping lists and bKash messages, in English and Bangla. No ads, no sign-up.",
   alternates: { canonical: "/moneyos/" },
   openGraph: {
     type: "website",
@@ -357,8 +405,8 @@ export default function MoneyOSPage() {
 
         <p className="mt-6 max-w-prose2 text-pretty font-serif text-deck italic text-fg2">
           Know your money. A free, private money tracker that keeps your records
-          on your phone — expenses, budgets, bills, debts &amp; dues and shopping
-          lists, in English and বাংলা.
+          on your phone — expenses, budgets, bills, debts &amp; dues, shop tabs
+          and shopping lists, in English and বাংলা.
         </p>
 
         <div className="mt-8">
@@ -443,7 +491,7 @@ export default function MoneyOSPage() {
           <div className="mt-6 grid max-w-4xl gap-8 sm:grid-cols-3">
             {[
               ["Private", "Your records never leave your phone unless you back them up — and then only encrypted, to a place you choose."],
-              ["Made for how we pay", "bKash and bank messages, send and cash-out charges, money lent to friends, the weekly bazar."],
+              ["Made for how we pay", "bKash and bank messages, send and cash-out charges, money lent to friends, credit at the corner shop, the weekly bazar."],
               ["Quick", "One line, one tap, or one sentence out loud. A record takes seconds, so you actually keep it up."],
             ].map(([h, b]) => (
               <div key={h}>
@@ -509,7 +557,7 @@ export default function MoneyOSPage() {
           <ul className="mt-6 max-w-prose2 space-y-3">
             {[
               "MoneyOS collects nothing. There are no analytics, ads, crash reports or servers.",
-              "Pasted messages are read on the phone and never sent anywhere.",
+              "Messages you paste or share are read on the phone and never sent anywhere.",
               "Google Drive backups are encrypted before they leave the phone, and the app can see only the files it created.",
               "The microphone is used only while voice entry is listening; the camera only for a receipt you choose to photograph.",
             ].map((p) => (
@@ -532,9 +580,15 @@ export default function MoneyOSPage() {
           <div className="mt-6 max-w-prose2 space-y-4 text-lg leading-loose text-fg2">
             <p>
               MoneyOS আপনার প্রতিদিনের হিসাবের নিরাপদ খাতা। আয়-ব্যয়, বাজেট, বিল,
-              সঞ্চয়ের লক্ষ্য, দেনা-পাওনা আর বাজারের তালিকা, সব এক জায়গায়। বিকাশ বা
-              ব্যাংকের মেসেজ পেস্ট করলেই লেনদেন তৈরি হয়ে যায়, আর মুখে বলেও খরচ লেখা
-              যায়।
+              সঞ্চয়ের লক্ষ্য, দেনা-পাওনা, দোকানের বাকির খাতা আর বাজারের তালিকা, সব এক
+              জায়গায়। বিকাশ বা ব্যাংকের মেসেজ পেস্ট বা শেয়ার করলেই লেনদেন তৈরি হয়ে যায়,
+              আর মুখে বলেও খরচ লেখা যায়। এক ফর্মে একসাথে কয়েকটা খরচও লেখা যায়।
+            </p>
+            <p>
+              ওয়ালেটের টাকার সাথে অ্যাপের হিসাব না মিললে “হিসাব মেলান” খুলুন: আসলে কত
+              আছে লিখুন, ভুলে যাওয়া খরচ ক্যাটাগরি ধরে যোগ করুন, যা মনে পড়ে না তা
+              “ক্যাটাগরি ছাড়া” থাকবে, পরে ভাগ করা যাবে। নতুনদের জন্য আছে এক মিনিটের
+              ট্যুর আর শুরু করার তালিকা।
             </p>
             <p>
               অ্যাপটি সম্পূর্ণ ফ্রি, কোনো বিজ্ঞাপন নেই, সাইন-আপ লাগে না, ইন্টারনেটও
