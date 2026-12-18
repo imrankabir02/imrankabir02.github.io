@@ -48,8 +48,8 @@ const APPS = [
     key: "monefy",
     name: "Monefy",
     by: "Reflective Technologies",
-    feel: "One screen with a spending circle and quick add buttons, so a record takes a tap or two.",
-    bestFor: "People who only want to jot down spending quickly, without accounts or planning.",
+    feel: "Kept simple: quick entry and spending charts on the main screen, praised by reviewers for a pleasant design.",
+    bestFor: "People who mainly want to jot down spending quickly, with little planning.",
   },
   {
     key: "gb",
@@ -217,7 +217,7 @@ const TABLE: Row[] = [
 const REASONS = [
   {
     title: "Nothing to pay, nothing to watch",
-    body: "Every feature is free, with no ads and no Premium tier. Six of the seven apps keep their best parts behind a paid plan, and three show ads in their free versions.",
+    body: "Every feature is free, with no ads and no Premium tier. All seven of the other apps sell paid plans, YNAB has no free plan at all, and three show ads in their free versions.",
   },
   {
     title: "Your records stay with you",
@@ -225,11 +225,11 @@ const REASONS = [
   },
   {
     title: "Built for bKash, not for foreign banks",
-    body: "Bank sync in the big apps works with banks in the US, Europe or East Asia. In Bangladesh money moves through bKash, Nagad and SMS alerts, so MoneyOS reads those messages, keeps the send and cash-out charges, and pairs a bank debit with its bKash receipt.",
+    body: "The bank sync these apps sell is built for banks abroad, such as in the US, Canada, the UK, the EU and parts of East Asia, and none of their listings mention bKash. In Bangladesh money moves through bKash, Nagad and SMS alerts, so MoneyOS reads those messages, keeps the send and cash-out charges, and pairs a bank debit with its bKash receipt.",
   },
   {
     title: "The way we really spend",
-    body: "A tab at the corner shop, money lent to a friend, the weekly bazar list, a wallet that doesn’t match the app. None of the seven listings has shop tabs, a bazar shopping mode or anything like Tally up.",
+    body: "A tab at the corner shop, money lent to a friend, the weekly bazar list, a wallet that doesn’t match the app. MoneyOS has a place for each, and none of the seven listings mention shop tabs or a way to add forgotten expenses until the wallet matches.",
   },
   {
     title: "Bangla, all the way through",
@@ -459,10 +459,7 @@ export default function MoneyOSComparePage() {
               "Paste or share a bKash or bank SMS and get a transaction to confirm, without giving the app SMS permission",
               "Send and cash-out charges saved for each account, and recorded as their own expense",
               "Shop tabs (বাকির খাতা): buy on credit at a shop, keep your cash as it is, and pay the tab later",
-              "Tally up (হিসাব মেলান): type what is really in your wallet and add the forgotten expenses until the gap is zero",
-              "Shopping lists with a bazar mode: a running cart total against the plan",
-              "Sums in any amount box, like a shop calculator: 450+180+160",
-              "Lakh-style numbers and Bangla voice entry",
+              "Tally up (হিসাব মেলান): type what is really in your wallet and add the forgotten expenses by category until the gap is zero",
             ].map((p) => (
               <li key={p} className="flex gap-4">
                 <span className="label mt-1 text-accent">—</span>
@@ -493,14 +490,14 @@ export default function MoneyOSComparePage() {
               Money Manager, Wallet, Money Lover, Spendee, Monefy, Goodbudget আর
               YNAB, জনপ্রিয় এই সাতটা অ্যাপের সাথে MoneyOS মিলিয়ে দেখা হয়েছে। এগুলো
               ভালো অ্যাপ, তবে বেশিরভাগই কার্ড আর বিদেশি ব্যাংকের লেনদেনের জন্য বানানো।
-              ভালো ফিচারগুলো টাকা দিয়ে কিনতে হয়, কয়েকটাতে বিজ্ঞাপন আছে, আর সবাই কোনো না
+              সবগুলোরই পেইড প্ল্যান আছে, কয়েকটাতে বিজ্ঞাপন আছে, আর সবাই কোনো না
               কোনো তথ্য সংগ্রহ করে।
             </p>
             <p>
               MoneyOS পুরোপুরি ফ্রি, বিজ্ঞাপন নেই, সাইন-আপ লাগে না, কোনো তথ্য নেয় না।
               বিকাশ আর ব্যাংকের মেসেজ থেকে লেনদেন, সেন্ড আর ক্যাশ-আউট চার্জ, দোকানের
-              বাকির খাতা, দেনা-পাওনা, বাজারের তালিকা আর “হিসাব মেলান”, এগুলো ওই সাতটা
-              অ্যাপের কোনোটার বিবরণে নেই। বাংলায় লেখা, বাংলায় বলা আর লাখ হিসেবে সংখ্যা,
+              বাকির খাতা আর “হিসাব মেলান”, এগুলো ওই সাতটা অ্যাপের কোনোটার বিবরণে
+              নেই। দেনা-পাওনা আর বাজারের তালিকাও আছে। বাংলায় লেখা, বাংলায় বলা আর লাখ হিসেবে সংখ্যা,
               সবই আছে।
             </p>
             <p>
