@@ -277,6 +277,19 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "Yes. Add each shop as a Shop tab. Buying there counts as spending in its category without touching your cash, and you see what you owe each shop until you pay it.",
   },
   {
+    q: "How is it different from other money apps?",
+    a: (
+      <>
+        It is free with no ads, needs no account, collects nothing, and is made
+        for bKash, shop tabs and cash. See{" "}
+        <Link href="/moneyos/compare/" className={link}>
+          MoneyOS compared with seven popular money apps
+        </Link>
+        .
+      </>
+    ),
+  },
+  {
     q: "Does it connect to my bank or bKash account?",
     a: "No. It does not move money or log in anywhere. It is a ledger: it shows what you record.",
   },
@@ -503,6 +516,11 @@ export default function MoneyOSPage() {
               </div>
             ))}
           </div>
+          <p className="mt-8">
+            <Link href="/moneyos/compare/" className={link}>
+              How MoneyOS compares with Money Manager, Wallet, YNAB and other popular apps →
+            </Link>
+          </p>
         </section>
 
         {/* ── Contents ─────────────────────────────────────── */}
