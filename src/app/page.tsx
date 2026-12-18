@@ -1,33 +1,31 @@
 import Nav from "@/components/ui/Nav";
 import Footer from "@/components/ui/Footer";
 import Hero from "@/components/sections/Hero";
-import About from "@/components/sections/About";
-import Skills from "@/components/sections/Skills";
-import Experience from "@/components/sections/Experience";
+import Overview from "@/components/sections/Overview";
 import Projects from "@/components/sections/Projects";
+import Experience from "@/components/sections/Experience";
+import Skills from "@/components/sections/Skills";
+import About from "@/components/sections/About";
 import Education from "@/components/sections/Education";
 import Contact from "@/components/sections/Contact";
-import SceneLoader from "@/components/scene/SceneLoader";
-import HopRail from "@/components/scene/HopRail";
 
+// Recruiter order: who he is and what he builds, then the work by area, then
+// the career, the toolbox, the longer story, and how to get in touch.
 export default function Home() {
   return (
     <>
-      <SceneLoader />
-      <HopRail />
       <Nav />
-      <main className="relative z-10">
+      <main>
         <Hero />
-        <About />
-        <Skills />
-        <Experience />
+        <Overview />
         <Projects />
+        <Experience />
+        <Skills />
+        <About />
         <Education />
         <Contact />
       </main>
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      <Footer />
     </>
   );
 }

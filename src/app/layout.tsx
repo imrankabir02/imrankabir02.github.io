@@ -33,7 +33,7 @@ const OG_IMAGE = {
   alt: `${MY_DETAILS.name} — ${MY_DETAILS.title}`,
 };
 const DESCRIPTION =
-  "Backend engineer working in Django, FastAPI, Laravel, and TypeScript, with Flutter apps on the side — multi-tenant data isolation, background jobs that survive bad input, PostGIS and real-time systems, and the deployments underneath them.";
+  "Backend engineer in Django, FastAPI and Laravel who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Work grouped by backend, Android, frontend and data.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,6 +49,10 @@ export const metadata: Metadata = {
     "Laravel",
     "TypeScript",
     "Flutter",
+    "Android",
+    "Kotlin",
+    "Jetpack Compose",
+    "React",
     "Supabase",
     "PostGIS",
     "Next.js",
@@ -93,7 +97,7 @@ const JSON_LD = {
   sameAs: [MY_DETAILS.github],
   worksFor: { "@type": "Organization", name: MY_DETAILS.company },
   address: { "@type": "PostalAddress", addressLocality: MY_DETAILS.address },
-  knowsAbout: ["Django", "FastAPI", "Laravel", "TypeScript", "Flutter", "PostgreSQL", "PostGIS", "Celery", "Docker"],
+  knowsAbout: ["Django", "FastAPI", "Laravel", "TypeScript", "Kotlin", "Android", "Flutter", "React", "PostgreSQL", "PostGIS", "Celery", "Docker"],
 };
 
 export const viewport = {

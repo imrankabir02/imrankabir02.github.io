@@ -1,6 +1,7 @@
 # Mridha Imran Kabir — Portfolio
 
-Personal site for a backend engineer, deployed to GitHub Pages at
+Personal site for a backend engineer who also ships Android apps and
+full-stack products, deployed to GitHub Pages at
 **[imrankabir02.github.io](https://imrankabir02.github.io)**.
 
 Built as a static export: no database, no CMS, no runtime API. All content lives
@@ -8,17 +9,18 @@ in one typed TypeScript module, and pushing to `main` rebuilds and redeploys.
 
 ## Design
 
-An editorial, typographic layout rather than the usual card-and-gradient
-template — the work here is backend systems, which don't photograph well, so the
-page leads with problems, decisions, and tradeoffs instead of screenshots.
+Recruiter-first: the top of the page answers "who is this and what does he
+build" before any detail.
 
-| Choice | Why |
+| Part | What it does |
 |---|---|
-| Sans body (Inter) + mono micro-labels (JetBrains Mono) | Mono carries the metadata — section indices, years, ownership tags, tech chips — so the prose stays clean |
-| Amber accent on near-black, used sparingly | The colour of a warning light, for someone whose pitch is "systems that tell you when they break" |
-| Dark default, light theme toggle | Stored in `localStorage`, applied pre-paint so there's no flash |
-| Ownership + outcome on every entry | `LEAD` / `SOLE` / `SOLO` / `BACKEND`, plus a one-line result — the two things a reviewer actually scans for |
-| Hairline rules, no drop shadows | Structure comes from alignment and rhythm, not decoration |
+| Hero + "At a glance" panel | Name, one-line headline, current role, years, main stack, education |
+| "What I build" strip | The four work areas (Backend, Android & mobile, Frontend & full-stack, Data & AI) with counts, each a jump link |
+| Work, by area | Each area opens with featured projects shown in full; the rest are compact cards with details one click away |
+| Experience, Skills, About, Education, Contact | Skills are grouped by the same areas as the work |
+
+Paper-light by default with a dark toggle, Newsreader for display, Inter for
+body, JetBrains Mono for metadata, one blueprint-blue accent.
 
 ## Stack
 
@@ -28,12 +30,16 @@ page leads with problems, decisions, and tradeoffs instead of screenshots.
 - GitHub Actions → GitHub Pages
 
 Zero runtime JS dependencies beyond React: the scroll reveals, scrollspy, and
-theme toggle are ~100 lines of plain browser API.
+theme toggle are plain browser API; the "More detail" toggles are native
+`<details>` elements, so they work without JavaScript.
 
 ## Editing content
 
 Everything on the page — bio, skills, roles, projects, education, contact —
-comes from **`src/data/portfolio.ts`**. Edit it, commit, push:
+comes from **`src/data/portfolio.ts`**. Each project has a `category`
+(`backend`, `mobile`, `fullstack`, `data`); `featured: true` puts it first and in
+full, and `hidden: true` keeps it in the file but off the page. Edit it, commit,
+push:
 
 ```bash
 npm install
@@ -56,8 +62,8 @@ src/
 │   ├── page.tsx          # section composition
 │   └── globals.css       # design tokens (light + dark), reveal, primitives
 ├── components/
-│   ├── sections/         # Hero, About, Skills, Experience, Projects, Education, Contact
-│   └── ui/               # Nav, Section, Reveal, Badge, ThemeToggle, Footer
+│   ├── sections/         # Hero, Overview, Projects, Experience, Skills, About, Education, Contact
+│   └── ui/               # Nav, Section, Reveal, Badge, CategoryIcon, ThemeToggle, Footer
 ├── data/portfolio.ts     # ← all content lives here
 └── lib/utils.ts
 ```

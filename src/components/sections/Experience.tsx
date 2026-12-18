@@ -12,16 +12,16 @@ export default function Experience() {
   return (
     <Section
       id="experience"
-      index="03"
+      index="02"
       eyebrow="Experience"
-      title="Where I've built things"
+      title="Where I've worked"
     >
       <div className="border-t border-line">
         {EXPERIENCES.map((job, i) => {
           const href = COMPANY_LINKS[job.company];
           return (
             <Reveal key={`${job.company}-${job.year}`} delay={i * 0.05}>
-              <article className="group grid gap-6 border-b border-line py-10 transition-colors hover:bg-elev/60 md:grid-cols-[15rem_1fr] md:gap-10 md:px-4">
+              <article className="group grid gap-6 border-b border-line py-8 transition-colors hover:bg-elev/60 md:grid-cols-[15rem_1fr] md:gap-10 md:px-4">
                 <div className="flex items-start justify-between gap-4 md:block">
                   <div>
                     <p className="label text-fg3">{job.year}</p>

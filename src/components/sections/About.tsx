@@ -1,6 +1,6 @@
 import Section from "../ui/Section";
 import Reveal from "../ui/Reveal";
-import { ABOUT_TEXT, EXPERIENCES, PROJECTS } from "@/data/portfolio";
+import { ABOUT_TEXT, SKILLSETS } from "@/data/portfolio";
 
 // The masthead already carries paragraph one; About picks up from paragraph two.
 const BODY = ABOUT_TEXT.split(/\n\s*\n/)
@@ -8,23 +8,14 @@ const BODY = ABOUT_TEXT.split(/\n\s*\n/)
   .map((p) => p.trim())
   .filter(Boolean);
 
-const FACTS = [
-  { value: String(EXPERIENCES.length), label: "Roles held" },
-  { value: String(PROJECTS.length), label: "Systems shipped" },
-  { value: "2024", label: "Shipping since" },
-];
-
 export default function About() {
   return (
-    <Section id="about" index="01" eyebrow="About" title="The 2am details">
-      <div className="grid gap-14 lg:grid-cols-[1.5fr_1fr] lg:gap-20">
+    <Section id="about" index="04" eyebrow="About" title="The 2am details">
+      <div className="grid gap-14 lg:grid-cols-[1.4fr_1fr] lg:gap-20">
         <Reveal>
           <div className="space-y-6">
             {BODY.map((paragraph) => (
-              <p
-                key={paragraph.slice(0, 24)}
-                className="text-pretty text-base text-fg2"
-              >
+              <p key={paragraph.slice(0, 24)} className="text-pretty text-base text-fg2">
                 {paragraph}
               </p>
             ))}
@@ -32,19 +23,20 @@ export default function About() {
         </Reveal>
 
         <Reveal delay={0.08} className="lg:self-start">
-          <dl className="border-t border-line">
-            {FACTS.map((fact) => (
-              <div
-                key={fact.label}
-                className="flex items-baseline justify-between border-b border-line py-5"
+          <h3 className="label text-fg3">What I am good at</h3>
+          <ol className="mt-4 border-t border-line">
+            {SKILLSETS.map((skill, i) => (
+              <li
+                key={skill}
+                className="flex items-baseline gap-4 border-b border-line py-3"
               >
-                <dt className="label text-fg3">{fact.label}</dt>
-                <dd className="tnum font-mono text-metric font-medium text-accent">
-                  {fact.value}
-                </dd>
-              </div>
+                <span className="label tnum text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="text-sm text-fg2">{skill}</span>
+              </li>
             ))}
-          </dl>
+          </ol>
         </Reveal>
       </div>
     </Section>

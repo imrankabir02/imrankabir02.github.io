@@ -27,8 +27,31 @@ export interface SkillGroup {
   items: string[];
 }
 
+export type CategoryId = "backend" | "mobile" | "fullstack" | "data";
+
+export interface Category {
+  id: CategoryId;
+  /** Short name for chips and the nav. */
+  name: string;
+  /** Section heading. */
+  title: string;
+  /** One or two sentences a recruiter can read in five seconds. */
+  summary: string;
+  /** The tools this area actually used, most important first. */
+  stack: string[];
+}
+
 export interface Project {
   title: string;
+  category: CategoryId;
+  /**
+   * Kept in the data but not shown on the site. Weak, duplicate or
+   * off-topic entries go here instead of being deleted, so they can come
+   * back with one line.
+   */
+  hidden?: boolean;
+  /** Shown large at the top of its category. */
+  featured?: boolean;
   ownership: string;
   status: string;
   metric?: string;
@@ -37,16 +60,21 @@ export interface Project {
   org?: string;
   context: string;
   note?: string;
+  /** Live product, store page, case-study page or DOI. */
   appLink?: string;
+  /** Label for appLink; defaults to "Live site". */
+  appLinkLabel?: string;
+  /** Public source code. */
+  repoLink?: string;
   description: string;
   highlights?: string[];
   technologies: string[];
-  featured?: boolean;
 }
 
 export const MY_DETAILS = {
   name: "Mridha Imran Kabir",
   title: "Backend Engineer",
+  headline: "Backend engineer who also ships Android apps and full-stack products",
   role: "IT Engineer at",
   company: "BIFPCL",
   companyLink: "https://www.bifpcl.com/",
@@ -56,11 +84,11 @@ export const MY_DETAILS = {
   availability: "Open to full-time remote roles",
 } as const;
 
-export const ABOUT_TEXT = `Backend engineer in Django, Laravel, and FastAPI. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.
+export const ABOUT_TEXT = `Backend engineer in Django, FastAPI and Laravel, who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.
 
 I care about the 2am details — idempotent jobs, per-row error isolation, tenant data the database itself keeps from leaking, indexes chosen for the real query. I've owned systems end to end — a multi-tenant SaaS backend, a broad internal platform, workflow engines, data pipelines — from schema design through migration, deployment, and the Linux boxes they run on.
 
-Outside work I build in TypeScript and Flutter: a licensed warehouse/POS system on NestJS, a live-tracking app on Supabase and Postgres policies, a marketplace on PostGIS, and a published open dataset of Bangladesh's electricity demand.`;
+Outside the day job I build across the stack: Android apps in Kotlin and Flutter, a licensed warehouse/POS system on NestJS and React, a live alumni portal on Django and Next.js, and a published open dataset of Bangladesh's electricity demand.`;
 
 export const SKILLSETS: string[] = [
   "REST API design",
@@ -75,22 +103,63 @@ export const SKILLSETS: string[] = [
   "Offline-first & licence-based app design",
 ];
 
+// Grouped the same way as the work, so a reader can match a skill to the
+// projects that used it.
 export const SKILL_GROUPS: SkillGroup[] = [
   {
-    heading: "Languages",
-    items: ["Python", "TypeScript", "PHP", "Dart", "JavaScript"],
+    heading: "Backend",
+    items: ["Python", "Django", "DRF", "FastAPI", "Laravel", "NestJS", "Celery", "Redis", "REST APIs", "WebSockets"],
   },
   {
-    heading: "Frameworks",
-    items: ["Django", "Laravel", "FastAPI", "NestJS", "Next.js", "React", "Flutter"],
+    heading: "Android & mobile",
+    items: ["Kotlin", "Jetpack Compose", "Room", "Flutter", "Dart", "SQLite", "Supabase", "MapLibre"],
+  },
+  {
+    heading: "Frontend",
+    items: ["TypeScript", "React", "Next.js", "Vite", "Tailwind CSS", "Livewire"],
   },
   {
     heading: "Data",
-    items: ["PostgreSQL", "PostGIS", "TimescaleDB", "MySQL", "MSSQL", "SQLite", "Supabase", "Redis"],
+    items: ["PostgreSQL", "PostGIS", "TimescaleDB", "MySQL", "MSSQL", "Row-Level Security", "PDF extraction", "Hybrid search (BM25 + vectors)"],
   },
   {
-    heading: "Infrastructure",
-    items: ["Docker", "Celery", "Nginx", "Linux", "WebSockets", "GitHub Actions", "GitLab CI", "AWS", "Git"],
+    heading: "DevOps",
+    items: ["Docker", "Nginx", "Linux", "GitHub Actions", "GitLab CI", "AWS"],
+  },
+];
+
+export const CATEGORIES: Category[] = [
+  {
+    id: "backend",
+    name: "Backend",
+    title: "Backend systems",
+    summary:
+      "My main line of work: APIs, background jobs, multi-tenant data and the deployments under them, for an employer, a SaaS client and my own projects.",
+    stack: ["Django", "FastAPI", "Laravel", "PostgreSQL", "MSSQL", "Celery", "Redis", "Docker"],
+  },
+  {
+    id: "mobile",
+    name: "Android",
+    title: "Android & mobile apps",
+    summary:
+      "Apps people install: native Kotlin with Jetpack Compose, and Flutter apps that work offline or on live data.",
+    stack: ["Kotlin", "Jetpack Compose", "Room", "Flutter", "SQLite", "Supabase"],
+  },
+  {
+    id: "fullstack",
+    name: "Frontend & full-stack",
+    title: "Frontend & full-stack products",
+    summary:
+      "Products where I built both sides: the web or desktop frontend and the API behind it.",
+    stack: ["TypeScript", "React", "Next.js", "NestJS", "Django", "Supabase"],
+  },
+  {
+    id: "data",
+    name: "Data & AI",
+    title: "Data & AI",
+    summary:
+      "Pipelines that turn messy documents into data people can trust, from a published open dataset to grounded document drafting.",
+    stack: ["Python", "Scrapers", "PDF extraction", "FastAPI", "Chroma", "BM25"],
   },
 ];
 
@@ -186,14 +255,21 @@ export const EDUCATIONS: Education[] = [
   },
 ];
 
-// Ordered strongest first. Backend systems don't photograph well, so each card is
-// a short problem → decision → tradeoff, not a screenshot. Keep them tight: one- or
+// Each project belongs to one category; within a category, featured entries
+// show first, then the rest in array order. Each card is a short
+// problem → decision → tradeoff, not a screenshot. Keep them tight: one- or
 // two-sentence description, at most three highlights. Employer/client systems are
 // named (`org`) and described at the engineering level only — architecture and
 // decisions, never data, secrets, repositories, or internal infrastructure.
+//
+// Hidden for now (`hidden: true`), kept so they can come back:
+// - Income & Expense Tracker: an earlier build of MoneyOS, so it repeats it.
+// - Supervisor Radar, content-maker: personal tools, not what a hiring reader needs.
+// - BanglaHealth: an unfinished prototype; the hospital system shows the same skills.
 export const PROJECTS: Project[] = [
   {
     title: "CloudHR",
+    category: "backend",
     featured: true,
     ownership: "LEAD",
     status: "In production",
@@ -220,6 +296,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "BIFPCL Operations Platform",
+    category: "backend",
     featured: true,
     ownership: "SOLE",
     status: "In production",
@@ -241,6 +318,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Bangladesh Electricity Demand Dataset",
+    category: "data",
     featured: true,
     ownership: "SOLO",
     status: "Published",
@@ -250,6 +328,7 @@ export const PROJECTS: Project[] = [
       "Public PDFs with no API, turned into tidy tables that check themselves.",
     context: "Python · Web scraping · PDF extraction · Zenodo",
     appLink: "https://doi.org/10.5281/zenodo.21783853",
+    appLinkLabel: "Dataset on Zenodo",
     description:
       "Daily electricity demand, generation and load-shedding data for Bangladesh, reconstructed from PDF reports that BPDB and NLDC publish with no bulk download and no API. Scrapers and extractors turn them into tidy CSVs at system, zone, power-station and substation level, from 2019 to 2026, with a dataset paper in preparation.",
     highlights: [
@@ -261,6 +340,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "WPOS — Warehouse & POS with Central Licensing",
+    category: "fullstack",
     ownership: "SOLO",
     status: "In development",
     outcome:
@@ -278,6 +358,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Varalagbe — Local Micro-Job Marketplace",
+    category: "fullstack",
     ownership: "SOLO",
     status: "Pre-launch",
     outcome:
@@ -294,30 +375,16 @@ export const PROJECTS: Project[] = [
     technologies: ["TypeScript", "Hono", "Supabase", "PostGIS", "Flutter", "pg_cron"],
   },
   {
-    title: "TripTrack — Live Transport Tracking",
-    ownership: "SOLO",
-    status: "Live",
-    outcome:
-      "A whole backend with no server to run — the database's own rules decide who sees what.",
-    context: "Flutter · Supabase · MapLibre",
-    appLink: "/triptrack",
-    description:
-      "A private, approval-based transport app for a closed community of passengers, drivers and a transport authority. Passengers watch their bus live on a map, drivers broadcast GPS during a trip, and admins approve registrations and schedule trips. Access is enforced by Postgres Row Level Security rather than a custom server.",
-    highlights: [
-      "One Flutter app, three roles; the screens follow the signed-in user's role",
-      "Schema, RLS policies and RPC functions in migrations, with RLS tests on plain PostgreSQL",
-      "Bus-near-my-stoppage alerts, trip scheduling on the Bangladesh working week, Android APKs per ABI",
-    ],
-    technologies: ["Flutter", "Supabase", "Row Level Security", "MapLibre", "GitHub Actions"],
-  },
-  {
     title: "MoneyOS — Private Money Tracker",
+    category: "mobile",
+    featured: true,
     ownership: "SOLO",
     status: "Closed testing",
     outcome:
       "A finance app with no server at all — and still a backup that survives a lost phone.",
     context: "Flutter · SQLite · AES-256 · Android",
     appLink: "/moneyos",
+    appLinkLabel: "App page & screenshots",
     description:
       "An offline-first personal finance app for Android, in English and Bangla: expenses, budgets, bills, goals, debts & dues, shop credit tabs (বাকির খাতা) and shopping lists. Records never leave the phone; backups are encrypted on the device, to a passphrase-locked file or the user's own Google Drive.",
     highlights: [
@@ -328,7 +395,46 @@ export const PROJECTS: Project[] = [
     technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
   },
   {
+    title: "Chess Clock — Chess, Ludo & Tournament Clock",
+    category: "mobile",
+    ownership: "SOLO",
+    status: "Open source",
+    outcome:
+      "A full chess engine and a Ludo game in native Kotlin, with tests that prove the moves are legal.",
+    context: "Kotlin · Jetpack Compose · Room · Android",
+    repoLink: "https://github.com/imrankabir02/chess-timer",
+    description:
+      "A native Android board-game app with three modes: rules-correct chess against a friend or a computer bot at three levels, Ludo for two to four seats with computer players, and a tournament clock with saved time controls. Two phones can also play each other over Nearby Connections.",
+    highlights: [
+      "Legal move generation with pins, castling rules, en passant and under-promotion, checked by perft tests",
+      "Every chess ending, including threefold repetition, the fifty-move rule and the FIDE flag-fall draw rule",
+      "MVVM with Coroutines, Room for saved presets, unit and screenshot tests, and an Android CI build",
+    ],
+    technologies: ["Kotlin", "Jetpack Compose", "Room", "Coroutines", "Nearby Connections", "GitHub Actions"],
+  },
+  {
+    title: "TripTrack — Live Transport Tracking",
+    category: "mobile",
+    featured: true,
+    ownership: "SOLO",
+    status: "Live",
+    outcome:
+      "A whole backend with no server to run — the database's own rules decide who sees what.",
+    context: "Flutter · Supabase · MapLibre",
+    appLink: "/triptrack",
+    appLinkLabel: "App page & APK",
+    description:
+      "A private, approval-based transport app for a closed community of passengers, drivers and a transport authority. Passengers watch their bus live on a map, drivers broadcast GPS during a trip, and admins approve registrations and schedule trips. Access is enforced by Postgres Row Level Security rather than a custom server.",
+    highlights: [
+      "One Flutter app, three roles; the screens follow the signed-in user's role",
+      "Schema, RLS policies and RPC functions in migrations, with RLS tests on plain PostgreSQL",
+      "Bus-near-my-stoppage alerts, trip scheduling on the Bangladesh working week, Android APKs per ABI",
+    ],
+    technologies: ["Flutter", "Supabase", "Row Level Security", "MapLibre", "GitHub Actions"],
+  },
+  {
     title: "Gatepass — Approval Workflow",
+    category: "backend",
     ownership: "BACKEND",
     status: "In production",
     outcome:
@@ -347,6 +453,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Vendor Procurement Portal",
+    category: "backend",
     ownership: "BACKEND",
     status: "In production",
     metric: "2",
@@ -368,6 +475,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Hospital Patient Service System",
+    category: "backend",
     ownership: "SOLO",
     status: "In development",
     outcome:
@@ -386,6 +494,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Log Ingestion & Monitoring",
+    category: "backend",
     ownership: "BACKEND",
     status: "In production",
     outcome:
@@ -404,15 +513,16 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Reliable Background Import System",
+    category: "backend",
     featured: true,
     ownership: "SOLO",
-    status: "Private repo",
+    status: "Open source",
     metric: "54",
     metricLabel: "TESTS",
     outcome:
       "One bad row can no longer abort the run — failures stay queryable and re-exportable.",
     context: "Laravel · MySQL · Redis queues",
-    note: "Private repository — happy to walk through the code on request.",
+    repoLink: "https://github.com/imrankabir02/ReliableBackgroundImportSystem",
     description:
       "Monica CRM imports contacts synchronously in-request — the whole file loaded into memory, timing out past a few hundred rows. I rebuilt it as an async pipeline: the CSV streams row by row, work chains across queue jobs, and each row's outcome is recorded independently so one bad record can't abort the run.",
     highlights: [
@@ -424,6 +534,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Legal Document Intelligence Pipeline",
+    category: "data",
     ownership: "SOLO",
     status: "Private repo",
     metric: "57",
@@ -443,6 +554,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Shifttrek — Workforce Management Platform",
+    category: "backend",
     ownership: "BACKEND",
     status: "Live",
     outcome: "In production and serving live scheduling workflows today.",
@@ -455,6 +567,7 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "CV Studio",
+    category: "fullstack",
     ownership: "SOLO",
     status: "Live",
     metric: "0",
@@ -474,6 +587,8 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Income & Expense Tracker",
+    category: "mobile",
+    hidden: true,
     ownership: "SOLO",
     status: "Live",
     metric: "0",
@@ -493,6 +608,8 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "Supervisor Radar",
+    category: "data",
+    hidden: true,
     ownership: "SOLO",
     status: "In use",
     outcome:
@@ -510,6 +627,8 @@ export const PROJECTS: Project[] = [
   },
   {
     title: "content-maker — Automated Video Pipeline",
+    category: "data",
+    hidden: true,
     ownership: "SOLO",
     status: "In use",
     outcome:
@@ -525,23 +644,29 @@ export const PROJECTS: Project[] = [
     technologies: ["TypeScript", "Remotion", "Gemini / Claude API", "Telegram Bot API", "GitHub Actions"],
   },
   {
-    title: "Khulna University CSE Alumni Portal",
+    title: "CSEKUAS — Khulna University CSE Alumni Portal",
+    category: "fullstack",
+    featured: true,
     ownership: "SOLO",
-    status: "Prototype",
+    status: "Live",
     outcome:
       "A modular monolith where each domain is its own app and could be extracted later.",
-    context: "Django · Next.js · PostgreSQL · Celery",
-    note: "Community project · walkthrough on request.",
+    context: "Django · DRF · Next.js · PostgreSQL · Docker",
+    appLink: "https://csekuas.org",
+    note: "Community project · code is private — walkthrough on request.",
     description:
       "A verified-membership network for the department's alumni, replacing a static directory. Directory, mentorship, job board with referrals, events, forums and a moderation and verification portal sit in separate Django apps behind one deployable unit.",
     highlights: [
       "Verification and moderation queues with an audit log",
       "Transactional email through Celery so slow SMTP never blocks a response; images transcoded to WebP on ingest",
+      "Docker Compose deploy with automatic HTTPS, encrypted backups with a tested restore, and a CI coverage gate",
     ],
     technologies: ["Django", "DRF", "Next.js", "PostgreSQL", "Redis", "Celery"],
   },
   {
     title: "BanglaHealth — Health Records Prototype",
+    category: "backend",
+    hidden: true,
     ownership: "SOLO",
     status: "Prototype",
     metric: "~20",
@@ -561,3 +686,11 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+
+export const VISIBLE_PROJECTS = PROJECTS.filter((project) => !project.hidden);
+
+/** Visible projects in one category, featured first, otherwise in array order. */
+export function projectsIn(category: CategoryId): Project[] {
+  const list = VISIBLE_PROJECTS.filter((project) => project.category === category);
+  return [...list.filter((p) => p.featured), ...list.filter((p) => !p.featured)];
+}

@@ -193,32 +193,6 @@ body {
     transform: none;
   }
 
-  /* The hero's request line types itself out once. */
-  .type-in {
-    display: inline-block;
-    overflow: hidden;
-    white-space: nowrap;
-    vertical-align: bottom;
-    animation: type-in 1.4s steps(28, end) 0.3s both;
-  }
-  @keyframes type-in {
-    from { max-width: 0; }
-    to { max-width: 100%; }
-  }
-  .caret {
-    animation: caret 1s steps(1) infinite;
-  }
-  @keyframes caret {
-    50% { opacity: 0; }
-  }
-
-  /* The 3D stack fades in when its chunk arrives, never pops. */
-  .stack-canvas:not(.is-ready) {
-    visibility: hidden;
-  }
-  .stack-canvas {
-    transition: opacity 0.4s linear;
-  }
   html.js .reveal.is-visible {
     opacity: 1;
     transform: none;
