@@ -84,8 +84,8 @@ export const MY_DETAILS = {
   availability: "Open to full-time remote roles",
   // Hero portrait. Leave empty until a real photo is added under public/,
   // e.g. "/kabir.jpg"; the frame only renders when this is set.
-  photo: "" as string,
-  photoAlt: "Mridha Imran Kabir",
+  photo: "/kabir.webp" as string,
+  photoAlt: "Illustrated portrait of Mridha Imran Kabir",
 } as const;
 
 export const ABOUT_TEXT = `Backend engineer in Django, FastAPI and Laravel, who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.

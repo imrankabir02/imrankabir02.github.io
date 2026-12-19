@@ -98,8 +98,8 @@ export default function Hero() {
                 <img
                   src={MY_DETAILS.photo}
                   alt={MY_DETAILS.photoAlt}
-                  width={704}
-                  height={704}
+                  width={720}
+                  height={720}
                   className="block aspect-square w-full object-cover"
                 />
               </figure>
