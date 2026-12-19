@@ -86,6 +86,24 @@ export default function Hero() {
           </div>
 
           <Reveal delay={0.12} className="lg:pt-2">
+            {MY_DETAILS.photo ? (
+              <figure className="mb-6 border border-line bg-elev">
+                <figcaption className="flex items-center gap-1.5 border-b border-line px-4 py-2.5">
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-line-strong" />
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-line-strong" />
+                  <span aria-hidden className="h-2 w-2 rounded-full bg-line-strong" />
+                  <span className="ml-2 font-mono text-[11px] text-fg3">~/kabir</span>
+                </figcaption>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={MY_DETAILS.photo}
+                  alt={MY_DETAILS.photoAlt}
+                  width={704}
+                  height={704}
+                  className="block aspect-square w-full object-cover"
+                />
+              </figure>
+            ) : null}
             <aside aria-label="At a glance" className="border border-line bg-elev">
               <p className="label border-b border-line px-5 py-3 text-fg3">
                 At a glance

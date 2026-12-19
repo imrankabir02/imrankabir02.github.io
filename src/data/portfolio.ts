@@ -82,6 +82,10 @@ export const MY_DETAILS = {
   address: "Khulna, Bangladesh",
   github: "https://github.com/imrankabir02",
   availability: "Open to full-time remote roles",
+  // Hero portrait. Leave empty until a real photo is added under public/,
+  // e.g. "/kabir.jpg"; the frame only renders when this is set.
+  photo: "" as string,
+  photoAlt: "Mridha Imran Kabir",
 } as const;
 
 export const ABOUT_TEXT = `Backend engineer in Django, FastAPI and Laravel, who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.
@@ -165,13 +169,13 @@ export const CATEGORIES: Category[] = [
 
 export const EXPERIENCES: Experience[] = [
   {
-    year: "July 2026 - Present",
+    year: "July 2026 - November 2026",
     role: "Backend Engineer (Contract)",
     company: "CloudHub",
     ownership: "LEAD",
     outcome:
-      "I own the backend architecture and the design docs that justify it.",
-    description: `Lead backend author on a multi-tenant B2B SaaS platform. Tenant isolation is enforced in the database with PostgreSQL Row-Level Security, so a missing WHERE clause fails closed instead of leaking another tenant's data. Also built a transactional outbox for reliable notifications, TimescaleDB time-series ingestion, and concurrency-safe scheduling. I own the backend architecture and its design docs.`,
+      "I owned the backend architecture and the design docs that justified it.",
+    description: `Lead backend author on a multi-tenant B2B SaaS platform for the length of the contract. Tenant isolation is enforced in the database with PostgreSQL Row-Level Security, so a missing WHERE clause fails closed instead of leaking another tenant's data. Also built a transactional outbox for reliable notifications, TimescaleDB time-series ingestion, and concurrency-safe scheduling. I owned the backend architecture and its design docs.`,
     technologies: [
       "FastAPI",
       "PostgreSQL",
@@ -275,11 +279,11 @@ export const PROJECTS: Project[] = [
     status: "In production",
     outcome:
       "Tenant isolation the database itself enforces — a missed WHERE clause fails closed, not open.",
-    org: "Lead Backend Engineer · CloudHub",
+    org: "Lead Backend Engineer · CloudHub (2026)",
     context: "FastAPI · PostgreSQL · TimescaleDB",
     note: "Client product · code is private — walkthrough on request.",
     description:
-      "A multi-tenant B2B SaaS I'm the lead backend author on. The whole design turns on tenant isolation — enforced in the database with PostgreSQL Row-Level Security, so a forgotten WHERE clause fails closed instead of leaking another tenant's data.",
+      "A multi-tenant B2B SaaS whose backend I led during my CloudHub contract (July to November 2026). The whole design turns on tenant isolation — enforced in the database with PostgreSQL Row-Level Security, so a forgotten WHERE clause fails closed instead of leaking another tenant's data.",
     highlights: [
       "Tenant isolation via database-enforced Row-Level Security, not app-layer filtering",
       "Transactional outbox so notifications survive a broker outage",
@@ -503,7 +507,7 @@ export const PROJECTS: Project[] = [
     context: "Django · Celery · Docker · Telegram alerts",
     note: "Client product · architecture only — walkthrough on request.",
     description:
-      "A log-ingestion and monitoring product for network operators. My work is on reliability and correctness: isolating ingestion failures, making search return only the right subscriber's logs, and alerting operators on problems and recovery.",
+      "A log-ingestion and monitoring product for network operators. My work was on reliability and correctness: isolating ingestion failures, making search return only the right subscriber's logs, and alerting operators on problems and recovery.",
     highlights: [
       "Ingestion isolates per-index failures and raises an alert instead of stalling",
       "Search and router filters matched on exact host and per-router identity, not on IP prefixes or reused addresses",
