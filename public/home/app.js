@@ -9,21 +9,27 @@ const onPower = [];
 /* ---------- The switch: load shedding ---------- */
 const switches = $$('[data-power-switch]');
 const label = () => switches.forEach(b => b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(powered())));
+let turning = false, goal = powered();
 function setPower(on, from) {
-  if (on === powered()) return;
-  const apply = () => { root.dataset.power = on ? 'on' : 'off'; label(); onPower.forEach(f => f(on)); };
-  if (!from || calm.matches || !document.startViewTransition) return apply();
+  if (on === goal) return;
+  goal = on;
+  const apply = () => { if (goal === powered()) return; root.dataset.power = goal ? 'on' : 'off'; label(); onPower.forEach(f => f(goal)); };
+  // A second press while the light is still spreading switches at once, inside the spreading circle.
+  // Restarting or skipping a running transition can crash the tab.
+  if (turning || !from || calm.matches || !document.startViewTransition) return apply();
   const b = from.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
   const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  const vt = document.startViewTransition(apply);
+  const vt = document.startViewTransition(apply), over = () => { turning = false; };
+  turning = true;
+  vt.finished.then(over, over);
   vt.ready.then(() => root.animate(
     { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
     { duration: 620, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
 }
 let chosen = false; try { chosen = !!localStorage.getItem('kabir-power'); } catch {}
 switches.forEach(b => b.addEventListener('click', () => {
-  setPower(!powered(), b); chosen = true;
-  try { localStorage.setItem('kabir-power', powered() ? 'on' : 'off'); } catch {}
+  const on = !goal; setPower(on, b); chosen = true;
+  try { localStorage.setItem('kabir-power', on ? 'on' : 'off'); } catch {}
 }));
 const themeWatch = new MutationObserver(() => { const t = root.dataset.theme; if (t && !chosen) setPower(t !== 'dark'); });
 themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
@@ -63,8 +69,9 @@ label();
   const ro = new ResizeObserver(lay); ro.observe(hero);
   document.fonts?.ready.then(lay);
   seen(hero, v => runs.forEach(a => v ? a.play() : a.pause()));
-  onPower.push(on => {
-    if (calm.matches || scrollY > innerHeight) return;
+  onPower.push(() => {
+    // Birds on the wire take off. Birds already in the air fly on: the switch changes the light, not their way.
+    if (calm.matches || scrollY > innerHeight || crows.some(c => c.classList.contains('up'))) return;
     crows.forEach((c, i) => {
       const p = places[i]; if (!p) return;
       const s = i === 1 ? -1 : 1, here = `translate(${p.x}px,${p.y}px) scaleX(${s})`;
@@ -517,8 +524,8 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     const a = bus.animate([[0, 0], [.09, .24], [.13, .24], [.28, .5], [.32, .5], [.52, .76], [.6, .76], [.8, 1], [1, 1]].map(([o, x]) => ({ offset: o, transform: `translateX(${x * 100}%)`, easing: 'ease-in-out' })), { duration: 15000, iterations: Infinity });
     a.pause(); let t;
     const look = () => { const p = (a.currentTime || 0) % 15000 / 15000; ping.classList.toggle('on', p > .4 && p < .62); };
-    const run = v => { clearInterval(t); if (v && powered()) { a.play(); t = setInterval(look, 250); } else a.pause(); };
-    let vis = false; seen(r, v => { vis = v; run(v); }); onPower.push(() => run(vis));
+    const run = v => { clearInterval(t); if (v) { a.play(); t = setInterval(look, 250); } else a.pause(); };
+    seen(r, run);
   }
 }
 
@@ -939,6 +946,17 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   const home = $('.home');
   $$('.win,.dropw', home).forEach(w => { const x = +(w.getAttribute('x') || w.getAttribute('d').match(/M([\d.]+)/)[1]); w.style.transitionDelay = `${100 + x * .72}ms`; });
   seen(home, v => home.classList.toggle('lit', v), { threshold: .82 });
+  // The line above the houses runs from the first drop to the last. Where the window cuts the village off in the middle of
+  // a house, it runs on to the edge towards that house. The wire from above joins it in between.
+  const line = $('.svc', home), drops = $$('.dropw', home).map(d => [+d.getAttribute('d').match(/M([\d.]+)/)[1], +d.dataset.h]);
+  const lay = () => {
+    const W = home.clientWidth, s = Math.max(W / 1600, home.clientHeight / 400), px = x => (x - 800) * s + W / 2, half = 1.25 * s;
+    const shown = drops.filter(([x, h]) => px(x + h) > 0 && px(x - h) < W); if (!shown.length) return;
+    const corner = $('.last .wire').offsetLeft + 24, first = px(shown[0][0]), last = px(shown.at(-1)[0]);
+    const from = Math.max(0, Math.min(corner - 2, first - half)), to = Math.min(W, Math.max(corner + 2, last + half));
+    line.style.cssText = `--a:${from.toFixed(1)}px;--b:${(W - to).toFixed(1)}px;--o:${(corner - from).toFixed(1)}px`;
+  };
+  new ResizeObserver(lay).observe(home);
   const b = $('#copy'); b.addEventListener('click', () => navigator.clipboard.writeText($('.mail a').textContent).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select the address above'; }).then(() => setTimeout(() => b.textContent = 'Copy the address', 2200)));
 }
 }
