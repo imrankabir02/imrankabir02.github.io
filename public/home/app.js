@@ -90,6 +90,89 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   $$('a[href^="#p-"]').forEach(a => a.addEventListener('click', () => { const el = $(a.getAttribute('href')); if (el?.tagName === 'DETAILS') el.open = true; }));
 }
 
+/* ---------- CloudHR: one workday, two companies, one database ---------- */
+{
+  // Minutes after midnight. Breaks are unpaid; offline time is still on duty.
+  const T0 = 510, T1 = 1110, OFF = [655, 677];
+  const ROADS = { 1: [[95, 218], [200, 218], [200, 112], [285, 112]], 2: [[425, 218], [500, 218], [500, 112], [545, 112]] };
+  const FOLK = [
+    { n: 'Shirin', co: 1, in: 544, out: 1066, brk: [790, 830], rate: 240, at: [22, 4], trip: [[630, 0], [700, 1], [900, 1], [950, 0]] },
+    { n: 'Dipu', co: 1, in: 540, out: 1060, brk: [780, 810], rate: 240, at: [-25, 16] },
+    { n: 'Mita', co: 1, in: 560, out: 1040, brk: [800, 830], rate: 300, at: [-14, -24], trip: [[850, 0], [905, 1], [965, 1], [1015, 0]] },
+    { n: 'Anis', co: 2, in: 530, out: 1040, brk: [780, 810], rate: 300, at: [-22, 6] },
+    { n: 'Kona', co: 2, in: 575, out: 1060, brk: [790, 820], rate: 300, at: [20, -4], trip: [[660, 0], [715, 1], [930, 1], [985, 0]] },
+  ];
+  const S = FOLK[0], town = $('#town'), map = $('.map', town), folk = $('.folk', town), range = $('#hrr'), lit = $('.lit24'), play = $('#hrplay'), lift = $('#lift');
+  const hm = m => `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`, clock = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const within = (t, a, b) => Math.max(0, Math.min(t, b) - a), set = (el, v) => { if (el.textContent !== v) el.textContent = v; };
+  FOLK.forEach(p => {
+    p.dot = document.createElement('i'); p.dot.className = 'pp c' + p.co; p.dot.textContent = p.n[0]; folk.append(p.dot);
+    p.tile = document.createElement('li'); p.tile.innerHTML = `<b>${p.n}</b><span></span><strong></strong><i><u></u></i>`; $(p.co === 1 ? '#mine' : '#theirs').append(p.tile);
+    [p.h, p.pay, p.fill] = [$('span', p.tile), $('strong', p.tile), $('u', p.tile)];
+    const r = ROADS[p.co]; p.seg = [0, 1, 2].map(i => Math.hypot(r[i + 1][0] - r[i][0], r[i + 1][1] - r[i][1])); p.len = p.seg[0] + p.seg[1] + p.seg[2];
+  });
+  const place = (p, t) => {
+    let f = 0; (p.trip || []).forEach(([a, x], i, l) => { const nx = l[i + 1]; if (nx && t >= a) f = x + (nx[1] - x) * Math.min(1, (t - a) / (nx[0] - a)); });
+    const r = ROADS[p.co]; let d = f * p.len, i = 0; while (i < 2 && d > p.seg[i]) d -= p.seg[i++];
+    const k = d / p.seg[i], [x, y] = r[i], [u, v] = r[i + 1], o = Math.max(1 - f * 6, 0); // beside each other at the office, on the road outside it
+    return [x + (u - x) * k + p.at[0] * o, y + (v - y) * k + p.at[1] * o];
+  };
+  const pct = m => ((m - T0) / (T1 - T0) * 100).toFixed(2) + '%';
+  const bars = [[S.in, S.out, 'on'], [...OFF, 'gap'], [...S.brk, 'brk']].map(([a, b, c]) => `<i class="${c}" style="left:${pct(a)};width:${((b - a) / (T1 - T0) * 100).toFixed(2)}%"></i>`).join('');
+  $$('.segs').forEach(s => { s.innerHTML = bars; });
+  let scale = 1, t = S.out, raf = 0, open = false, timers = [];
+  function show(m, playing) {
+    t = m = Math.round(m);
+    const write = !playing || m % 4 === 0 || m === S.out; // while it plays, the figures tick every four minutes
+    FOLK.forEach(p => {
+      const duty = m >= p.in && m < p.out, gone = p === S && m >= OFF[0] && m < OFF[1], rest = m >= p.brk[0] && m < p.brk[1];
+      const state = !duty ? 'off' : gone ? 'gone' : rest ? 'rest' : 'on';
+      if (p.dot.dataset.s !== state) p.dot.dataset.s = state;
+      const [x, y] = place(p, gone ? OFF[0] : m); p.dot.style.transform = `translate(${(x * scale).toFixed(1)}px,${(y * scale).toFixed(1)}px)`;
+      if (!write) return;
+      const work = within(m, p.in, p.out) - within(m, ...p.brk);
+      set(p.h, hm(work)); set(p.pay, '৳' + Math.round(work * p.rate / 60).toLocaleString('en-US')); p.fill.style.transform = `scaleX(${(work / 490).toFixed(3)})`;
+    });
+    town.classList.toggle('busy', m >= 530 && m < 1066);
+    const off = within(m, ...OFF), brk = within(m, ...S.brk), work = within(m, S.in, S.out) - brk;
+    set($('#hrt'), clock(m)); set($('#s1'), hm(work - off)); set($('#s2'), hm(off)); set($('#s3'), hm(brk));
+    set($('#hrs'), m < S.in ? 'Shirin is not at work yet, so no location is collected.' : m >= S.out ? 'Shirin has clocked out, and location stops with the shift.'
+      : m >= OFF[0] && m < OFF[1] ? 'Shirin\'s phone lost its signal. The map keeps the last known place.' : m >= S.brk[0] && m < S.brk[1] ? 'Shirin is on a break. The paid hours wait.'
+      : m < 630 ? 'Shirin has clocked in at the office.' : m < 700 ? 'Shirin is on the road to a client.' : m < 900 ? 'Shirin is with the client.' : m < 950 ? 'Shirin is on the way back.' : 'Shirin is back at the office.');
+    if (+range.value !== m) range.value = m;
+    range.setAttribute('aria-valuetext', clock(m));
+    lit.style.clipPath = `inset(0 ${(100 - (m - T0) / (T1 - T0) * 100).toFixed(2)}% 0 0)`;
+  }
+  const shutter = v => {
+    open = v; town.classList.toggle('open', v); $('#theirs').setAttribute('aria-hidden', String(!v));
+    set(lift, v ? 'Bring it down' : 'Lift the shutter');
+    set($('#rsay'), v ? 'A leak. Kingfisher Tea can now see where Paper Boats\' people are, and what they earn.' : 'Both companies fill one database, and Kingfisher Tea sees only its own people.');
+  };
+  const quiet = () => { timers.forEach(clearTimeout); timers = []; };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; set(play, 'Play the day'); };
+  // The first showing ends by lifting the shutter for a moment, so the whole story plays by itself.
+  const go = tour => {
+    quiet();
+    if (calm.matches) return show([S.in, OFF[0], OFF[1], 700, S.brk[0], S.brk[1], 950, S.out].find(x => x > t) ?? T0);
+    let at = t >= S.out ? T0 : t, last = 0; set(play, 'Pause');
+    const step = now => {
+      at += last ? Math.min(50, now - last) * .046 : 0; last = now; const m = Math.min(at, S.out); if (Math.round(m) !== t) show(m, true);
+      if (at < S.out) { raf = requestAnimationFrame(step); return; }
+      stop(); if (tour && !open) timers = [setTimeout(() => shutter(true), 900), setTimeout(() => shutter(false), 5400)];
+    };
+    raf = requestAnimationFrame(step);
+  };
+  play.addEventListener('click', () => raf ? stop() : go());
+  if (calm.matches) play.textContent = 'Next event';
+  range.addEventListener('input', () => { if (raf) stop(); quiet(); show(+range.value); });
+  $$('#day [data-t]').forEach(b => b.addEventListener('click', () => { if (raf) stop(); quiet(); show(+b.dataset.t); }));
+  lift.addEventListener('click', () => { quiet(); shutter(!open); });
+  new ResizeObserver(() => { scale = map.clientWidth / 600; show(t); }).observe(map);
+  scale = map.clientWidth / 600; show(t); shutter(false);
+  let first = true;
+  seen(town, v => { town.classList.toggle('seen', v); if (v && first && !calm.matches) { first = false; if (!raf && t === S.out) go(true); } else if (!v && raf) stop(); }, { threshold: .6 });
+}
+
 /* ---------- The import queue ---------- */
 {
   const ROWS = 50, JOBS = 12, TRIES = 3, WORK = 2300;
@@ -208,7 +291,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
 /* ---------- MoneyOS on the phone ---------- */
 {
-  const pin = $('.pin'), caps = $$('.caps .c'), shots = $$('.screen img'), phone = $('.phone'), steps = $('.steps');
+  const pin = $('.track'), caps = $$('.caps .c'), shots = $$('.screen img'), phone = $('.phone'), steps = $('.steps');
   const names = ['Overview', 'SMS', 'Tally up', 'Shop tab', 'Insights'], tilt = [[-16, 4], [-6, 2], [9, -1], [15, 3], [0, 0]];
   let now = -1, tops = [];
   const show = i => {
@@ -220,7 +303,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   };
   names.forEach((n, i) => {
     const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', n);
-    b.addEventListener('click', () => scrollTo({ top: pin.offsetTop + (pin.offsetHeight - innerHeight) * (i / 4), behavior: calm.matches ? 'auto' : 'smooth' })); steps.append(b);
+    b.addEventListener('click', () => scrollTo({ top: pin.getBoundingClientRect().top + scrollY + (pin.offsetHeight - innerHeight) * (i / 4), behavior: calm.matches ? 'auto' : 'smooth' })); steps.append(b);
   });
   // Five invisible marks down the section say which screen is due. No scroll handler.
   const io = new IntersectionObserver(es => { es.forEach(e => tops[e.target.dataset.i] = e.isIntersecting); const i = tops.lastIndexOf(true); if (i >= 0) show(i); }, { rootMargin: '0px 0px -50% 0px' });

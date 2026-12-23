@@ -175,7 +175,7 @@ export const EXPERIENCES: Experience[] = [
     ownership: "LEAD",
     outcome:
       "I owned the backend architecture and the design docs that justified it.",
-    description: `Lead backend author on a multi-tenant B2B SaaS platform for the length of the contract. Tenant isolation is enforced in the database with PostgreSQL Row-Level Security, so a missing WHERE clause fails closed instead of leaking another tenant's data. Also built a transactional outbox for reliable notifications, TimescaleDB time-series ingestion, and concurrency-safe scheduling. I owned the backend architecture and its design docs.`,
+    description: `Led a multi-tenant B2B SaaS platform for the length of the contract, working mainly on the backend. Tenant isolation is enforced in the database with PostgreSQL Row-Level Security, so a missing WHERE clause fails closed instead of leaking another tenant's data. Also built a transactional outbox for reliable notifications, TimescaleDB time-series ingestion, and concurrency-safe scheduling. I owned the backend architecture and its design docs.`,
     technologies: [
       "FastAPI",
       "PostgreSQL",
@@ -279,11 +279,13 @@ export const PROJECTS: Project[] = [
     status: "In production",
     outcome:
       "Tenant isolation the database itself enforces — a missed WHERE clause fails closed, not open.",
-    org: "Lead Backend Engineer · CloudHub (2026)",
+    org: "Project Lead · CloudHub (2026)",
+    appLink: "https://cloudhr.com.bd",
+    appLinkLabel: "Public site",
     context: "FastAPI · PostgreSQL · TimescaleDB",
     note: "Client product · code is private — walkthrough on request.",
     description:
-      "A multi-tenant B2B SaaS whose backend I led during my CloudHub contract (July to November 2026). The whole design turns on tenant isolation — enforced in the database with PostgreSQL Row-Level Security, so a forgotten WHERE clause fails closed instead of leaking another tenant's data.",
+      "A multi-tenant B2B SaaS for HR, attendance, field tracking and payroll. I led the project during my CloudHub contract (July to November 2026), working mainly on the backend. The whole design turns on tenant isolation — enforced in the database with PostgreSQL Row-Level Security, so a forgotten WHERE clause fails closed instead of leaking another tenant's data.",
     highlights: [
       "Tenant isolation via database-enforced Row-Level Security, not app-layer filtering",
       "Transactional outbox so notifications survive a broker outage",

@@ -66,15 +66,54 @@
   <div class="in">
     <h2 class="node">{{backendTitle}}</h2>
     <p class="sum">{{backendSum}}</p>
-    <article class="app ds">
-    <header><div><h3>{{jobName}}</h3><p>{{jobOut}}</p></div></header>
+    <article class="app ds hr" id="p-cloudhr">
+    <header><div><h3>{{hrName}}</h3><p>{{hrOut}}</p><p class="st">{{hrState}}</p></div></header>
+    <div class="q branch" id="day">
+      <div class="q-text">
+        <h4>One workday, two companies, one database</h4>
+        <p>Shirin works at Kingfisher Tea. Play the day: clock in, a client visit, a lost signal, a break, clock out. The hours turn into pay along the way. Then lift the shutter, and see what Shirin's manager must never see.</p>
+        <p class="now"><b id="hrt">17:46</b><span id="hrs" role="status">Shirin has clocked out, and location stops with the shift.</span></p>
+        <p class="acts evs"><button class="btn" type="button" id="hrplay">Play the day</button><button class="btn" type="button" data-t="544">Clock in</button><button class="btn" type="button" data-t="662">Offline</button><button class="btn" type="button" data-t="800">Break</button><button class="btn" type="button" data-t="1066">Clock out</button></p>
+      </div>
+      <div class="day">
+        <div class="town" id="town">
+          <div class="map" aria-hidden="true">
+            <svg viewBox="0 0 600 300">
+              <path class="riv" d="M0 0H600V22C520 50 440 14 330 34S120 74 0 46Z"/>
+              <path class="lane" d="M0 118H200M30 118V300M200 218V300M330 34V300M330 160H440M600 160H500M400 160V34"/>
+              <path class="road" d="M95 218H200V112H285M425 218H500V112H545"/>
+              <path class="feed" d="M95 262V300M425 262V300"/>
+              <circle class="zone" cx="95" cy="218" r="50"/><circle class="zone" cx="285" cy="112" r="40"/><circle class="zone z2" cx="425" cy="218" r="50"/><circle class="zone z2" cx="545" cy="112" r="40"/>
+              <g class="bld"><path d="M69 146h52v36H69zM261 56h48v30h-48zM399 146h52v36h-52zM521 56h48v30h-48z"/><path class="roof" d="M62 146l13-15h40l13 15zM254 56l12-13h38l12 13zM392 146l13-15h40l13 15zM514 56l12-13h38l12 13z"/></g>
+              <g class="tree"><circle cx="160" cy="152" r="13"/><circle cx="177" cy="164" r="10"/><circle cx="262" cy="226" r="13"/><circle cx="455" cy="86" r="12"/><circle cx="560" cy="236" r="13"/><circle cx="36" cy="82" r="11"/></g>
+            </svg>
+            <i class="drip" style="left:15.83%"></i><i class="drip d2" style="left:70.83%"></i>
+            <span class="pl co">Kingfisher Tea</span><span class="pl co c2">Paper Boats</span>
+          </div>
+          <div class="store">
+            <p>One shared database</p>
+            <ul id="mine"></ul><ul id="theirs" aria-hidden="true"></ul>
+          </div>
+          <div class="folk" aria-hidden="true"></div>
+          <div class="hide" aria-hidden="true"><div class="shut"><div class="plate"><svg viewBox="0 0 40 46" width="34" height="39"><path d="M11 20v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#0e211f" stroke-width="5"/><rect x="4" y="19" width="32" height="25" rx="5" fill="#0e211f"/><circle cx="20" cy="31" r="4" fill="#f5c62c"/></svg><b>Paper Boats</b><span>hidden from Kingfisher Tea</span></div></div></div>
+        </div>
+        <div class="bar24"><div class="segs dim" aria-hidden="true"></div><div class="segs lit24" aria-hidden="true"></div><input type="range" id="hrr" min="510" max="1110" step="1" value="1066" aria-label="Time of day"></div>
+        <dl class="sums"><div><dt class="k1">Shirin online</dt><dd id="s1">7h 40m</dd></div><div><dt class="k2">Offline</dt><dd id="s2">0h 22m</dd></div><div><dt class="k3">Break</dt><dd id="s3">0h 40m</dd></div></dl>
+        <div class="wall"><button class="btn" type="button" id="lift">Lift the shutter</button><p id="rsay" role="status"></p></div>
+      </div>
+    </div>
+    <p class="note">The shutter stands in for Row-Level Security. People, companies, places and pay are invented, and this is not the product's own screen. Breaks are unpaid here, and offline time still counts as work.</p>
+    {{hr}}
+    </article>
+    <article class="app ds" id="p-reliable-background-import-system">
+    <header><div><h3>{{jobName}}</h3><p>{{jobOut}}</p><p class="st">{{jobState}}</p></div></header>
     <div class="q branch">
       <div class="q-text">
         <h4>Pull the plug on a worker</h4>
         <p>A file of 600 contacts is being imported. It is split into jobs of 50 rows, and three workers share the queue. Tap a worker while it is busy: its job goes back in line and another worker finishes it.</p>
         <p class="acts"><button class="btn" type="button" id="badrow">Slip in a bad row</button><button class="btn" type="button" id="restart">Start over</button></p>
         <p class="say" id="say" role="status">The import is running.</p>
-        <p class="note">A simplified, sped-up demo in your browser, using the project's own rules: 50 rows a job, three tries each, and every bad row kept for a corrected file. <a href="#p-reliable-background-import-system">Read about the project</a></p>
+        <p class="note">A simplified, sped-up demo in your browser, using the project's own rules: 50 rows a job, three tries each, and every bad row kept for a corrected file.</p>
       </div>
       <div class="floor" id="floor">
         <div class="queue"><span>Queue</span><b id="qn">12 jobs waiting</b></div>
@@ -89,26 +128,27 @@
         <div class="chips" aria-hidden="true"></div>
       </div>
     </div>
+    {{job}}
     </article>
   </div>
 </section>
 <section class="f white">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="in">{{backendRows}}</div>
+  <div class="in"><h3 class="rest-h">More backend systems</h3>{{backendRows}}</div>
 </section>
 
 <section class="f sky pin" id="mobile">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="stage">
+  <div class="track"><div class="stage">
     <div class="in">
       <div class="cap">
         <h2 class="node">{{mobileTitle}}</h2>
         <div class="caps">
           <div class="c on"><h3>MoneyOS keeps your money on your phone</h3><p>Expenses, budgets, bills, goals, debts and shopping lists, in English and Bangla. Offline first, with no server at all.</p></div>
-          <div class="c"><h3>It reads a pasted bKash SMS</h3><p>Bank and bKash messages become transactions on the device. It pairs both halves of a transfer and never asks for SMS permission.</p></div>
-          <div class="c"><h3>Tally up finds the cash you forgot</h3><p>It counts the gap between the app and your real wallet down to zero, category by category. Any tally can be undone.</p></div>
+          <div class="c"><h3>It reads a pasted bKash SMS</h3><p>Pasted or shared bank and bKash messages become transactions on the device. It pairs both halves of a transfer and never asks for SMS permission.</p></div>
+          <div class="c"><h3>Tally up finds the cash you forgot</h3><p>It counts the gap between the app and your real wallet down to zero, category by category. What is left stays as Uncategorized, and any tally can be undone.</p></div>
           <div class="c"><h3>It keeps the shop tab, the <span lang="bn">বাকির খাতা</span></h3><p>What you owe the corner shop and when it is due, next to your bank and bKash balances.</p></div>
-          <div class="c"><h3>And it survives a lost phone</h3><p>Backups are encrypted on the device. Behind that: 16 database versions with tested migrations, and more than 1,100 tests.</p></div>
+          <div class="c"><h3>And it survives a lost phone</h3><p>Backups are encrypted on the device, to a passphrase-locked file or your own Google Drive. Behind that: 16 database versions with tested migrations, and more than 1,100 tests.</p></div>
         </div>
         <div class="steps" role="group" aria-label="MoneyOS screens"></div>
       </div>
@@ -123,14 +163,15 @@
         <button class="lang" type="button" id="lang" aria-pressed="false"><span lang="bn">বাংলা</span></button>
       </div>
     </div>
+  </div></div>
+  <div class="in foot" id="p-moneyos"><img src="/home/img/moneyos.webp" width="72" height="72" alt="">
+    <div><h3>MoneyOS</h3>{{moneyLinks}}{{moneyTech}}<p class="note">These are the app's real screens with made-up sample data, and the Play Store pictures are rendered from the same screens.</p></div>
   </div>
 </section>
 
 <section class="f white">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
   <div class="in">
-    <article class="app" id="p-moneyos"><header><img src="/home/img/moneyos.webp" width="72" height="72" alt=""><div><h3>MoneyOS</h3><p>{{moneyOut}}</p></div></header>{{money}}<p class="note">The screens above are the real app with made-up sample data.</p></article>
-
     <article class="app" id="p-triptrack"><header><img src="/home/img/triptrack.webp" width="72" height="72" alt=""><div><h3>TripTrack</h3><p>{{tripOut}}</p></div></header>
       <div class="route branch" role="img" aria-label="Illustration: a bus moves along a route and an alert appears as it nears your stop">
         <i class="road"></i><i class="stop" style="left:0%"></i><i class="stop" style="left:24%"></i><i class="stop" style="left:50%"></i><i class="stop you" style="left:76%"></i><i class="stop" style="left:100%"></i>
@@ -161,14 +202,14 @@
   <div class="in">
     <h2 class="node">{{fullstackTitle}}</h2>
     <p class="sum">{{fullstackSum}}</p>
-    <article class="app ds">
-    <header><div><h3>{{posName}}</h3><p>{{posOut}}</p></div></header>
+    <article class="app ds" id="p-wpos">
+    <header><div><h3>{{posName}}</h3><p>{{posOut}}</p><p class="st">{{posState}}</p></div></header>
     <div class="lic branch">
       <div class="lic-t">
         <h4>Forge this licence</h4>
         <p>WPOS runs on the customer's own server, so nobody is there to stop them editing the licence. The signature does that. Change anything, even one digit, and the check fails.</p>
         <p class="acts"><button class="btn" type="button" id="forge">Give it 30 terminals</button><button class="btn" type="button" id="unforge">Put it back</button></p>
-        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses. <a href="#p-wpos">Read about the project</a></p>
+        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses.</p>
       </div>
       <div class="paper" id="paper">
         <label for="lictext">Licence</label>
@@ -177,12 +218,13 @@
         <p class="stamp" id="stamp" role="status">Checking the signature</p>
       </div>
     </div>
+    {{pos}}
     </article>
   </div>
 </section>
 <section class="f white">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="in">{{fullstackRows}}</div>
+  <div class="in"><h3 class="rest-h">More full-stack products</h3>{{fullstackRows}}</div>
 </section>
 
 <section class="f must" id="data">
@@ -206,7 +248,7 @@
 </section>
 <section class="f white">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="in">{{dataRows}}</div>
+  <div class="in"><h3 class="rest-h">More data and AI work</h3>{{dataRows}}</div>
 </section>
 
 <section class="f sky" id="experience">

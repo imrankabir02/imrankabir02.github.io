@@ -27,10 +27,11 @@ const links = p => {
   return l.length ? `<p class="links">${l.join('')}</p>` : '';
 };
 const detail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div><div>${p.highlights ? `<ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul>` : ''}${tech(p.technologies)}</div></div>`;
-const appDetail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}</div><details class="more" open><summary>How it is built</summary><ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul>${tech(p.technologies)}</details></div>`;
+const state = p => esc(p.org ? p.org.split(' · ').pop() + ', ' + p.status.toLowerCase() : p.status);
+const appDetail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div><details class="more" open><summary>How it is built</summary><ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul>${tech(p.technologies)}</details></div>`;
 const row = p => {
   const [n, sub] = split(p.title);
-  return `<details class="proj" id="${slug(p.title)}"><summary><i class="lever" aria-hidden="true"></i><span class="t"><b>${esc(n)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="o">${bn(p.outcome)}</span><span class="s">${esc(p.org ? p.org.split(' · ').pop() + ', ' + p.status.toLowerCase() : p.status)}</span></summary>${detail(p)}</details>`;
+  return `<details class="proj" id="${slug(p.title)}"><summary><i class="lever" aria-hidden="true"></i><span class="t"><b>${esc(n)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="o">${bn(p.outcome)}</span><span class="s">${state(p)}</span></summary>${detail(p)}</details>`;
 };
 const rows = (id, skip = []) => `<div class="projs">${D.projectsIn(id).filter(p => !skip.includes(slug(p.title))).map(row).join('')}</div>`;
 const cat = id => D.CATEGORIES.find(c => c.id === id);
@@ -60,15 +61,17 @@ const V = { title: esc(title), head, v,
   now: `${esc(me.role)} ${esc(me.company)}`, companyLink: me.companyLink,
   far: layers.far, mid: layers.mid, near: layers.near, sky: layers.sky, village, pole, crow,
   count: WORDS[D.VISIBLE_PROJECTS.length] || D.VISIBLE_PROJECTS.length,
-  index: D.CATEGORIES.map(c => `<div class="col"><i class="drop" aria-hidden="true"></i><h3><a href="#${c.id}">${esc(c.name)}</a></h3><ul>${D.projectsIn(c.id).map(p => `<li><a href="#${slug(p.title)}">${esc(split(p.title)[0])}</a></li>`).join('')}</ul></div>`).join(''),
+  // Areas only: every project is named once, in its own block or row further down.
+  index: D.CATEGORIES.map(c => { const n = D.projectsIn(c.id).length; return `<div class="col"><i class="drop" aria-hidden="true"></i><h3><a href="#${c.id}">${esc(c.name)}</a></h3><p class="n">${n} projects</p><p>${c.stack.slice(0, 5).map(esc).join(', ')}</p></div>`; }).join(''),
   ...Object.fromEntries(D.CATEGORIES.flatMap(c => [[c.id + 'Title', esc(c.title)], [c.id + 'Sum', esc(c.summary)], [c.id + 'Stack', tech(c.stack)]])),
-  backendRows: rows('backend'),
-  fullstackRows: rows('fullstack'),
+  backendRows: rows('backend', ['p-cloudhr', 'p-reliable-background-import-system']),
+  fullstackRows: rows('fullstack', ['p-wpos']),
   dataRows: rows('data', ['p-bangladesh-electricity-demand-dataset']),
-  jobName: esc(split(get('p-reliable-background-import-system').title)[0]), jobOut: esc(get('p-reliable-background-import-system').outcome),
-  posName: esc(split(get('p-wpos').title).join(': ')), posOut: esc(get('p-wpos').outcome),
+  hrName: esc(get('p-cloudhr').title), hrOut: esc(get('p-cloudhr').outcome), hrState: state(get('p-cloudhr')), hr: appDetail(get('p-cloudhr')),
+  jobName: esc(split(get('p-reliable-background-import-system').title)[0]), jobOut: esc(get('p-reliable-background-import-system').outcome), jobState: state(get('p-reliable-background-import-system')), job: appDetail(get('p-reliable-background-import-system')),
+  posName: esc(split(get('p-wpos').title).join(': ')), posOut: esc(get('p-wpos').outcome), posState: state(get('p-wpos')), pos: appDetail(get('p-wpos')),
   dataName: esc(cat('data').title), setName: esc(get('p-bangladesh-electricity-demand-dataset').title), setOut: esc(get('p-bangladesh-electricity-demand-dataset').outcome), set: appDetail(get('p-bangladesh-electricity-demand-dataset')),
-  money: appDetail(get('p-moneyos')), moneyOut: esc(get('p-moneyos').outcome),
+  moneyLinks: links(get('p-moneyos')), moneyTech: tech(get('p-moneyos').technologies),
   trip: appDetail(get('p-triptrack')), tripOut: esc(get('p-triptrack').outcome),
   chess: appDetail(get('p-chess-clock')), chessOut: esc(get('p-chess-clock').outcome),
   jobs: exp.map(job).join(''), edus: D.EDUCATIONS.map(edu).join(''),
@@ -77,6 +80,8 @@ const V = { title: esc(title), head, v,
   skills: D.SKILL_GROUPS.map(g => `<div><h3>${esc(g.heading)}</h3><p>${g.items.map(esc).join(', ')}</p></div>`).join(''),
 };
 let html = fs.readFileSync(path.join(root, 'home/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in V)) throw new Error('missing ' + k); return V[k]; });
+const ids = D.VISIBLE_PROJECTS.map(p => slug(p.title)).filter(i => html.split(`id="${i}"`).length !== 2);
+if (ids.length) throw new Error('not on the page exactly once: ' + ids);
 const hidden = D.PROJECTS.filter(p => p.hidden).filter(p => html.includes(esc(split(p.title)[0])));
 if (hidden.length) throw new Error('hidden project on page: ' + hidden.map(p => p.title));
 fs.mkdirSync(out, { recursive: true });
