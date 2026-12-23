@@ -78,7 +78,7 @@ label();
 }
 
 /* ---------- Phones: keep each app's engineering notes one tap away ---------- */
-if (matchMedia('(max-width: 860px)').matches) $$('.app .more').forEach(d => d.open = false);
+if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = false);
 
 /* ---------- Work index: open a project row when its link is used ---------- */
 {

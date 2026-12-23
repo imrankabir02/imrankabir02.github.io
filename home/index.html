@@ -182,18 +182,25 @@
 <section class="f must" id="data">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
   <div class="in">
-    <h2 class="node">The four lowest evenings are four cyclones</h2>
-    <p class="sum">Bangladesh's evening peak demand, every day from October 2019 to August 2026, from the open dataset I built out of 2,469 daily PDF reports. Drag across it.</p>
-    <div class="read" aria-live="off"><p class="mw"><b id="mw">4,554</b> MW</p><p class="dt"><b id="dt">27 May 2024</b><span id="ev"></span></p><dl><div><dt>Supplied</dt><dd id="gen"></dd></div><div><dt id="shl">Load shed</dt><dd id="shed"></dd></div><div class="tmp" hidden><dt>Hottest</dt><dd id="tmp"></dd></div></dl></div>
-    <div class="chart branch" id="chart"><canvas></canvas><i class="cur" aria-hidden="true"><b></b></i></div>
-    <input class="scrub" id="scrub" type="range" min="0" max="100" value="0" aria-label="Day">
-    <div class="acts ev-b" id="evs"></div>
-    <p class="note">Gaps are days with no usable report. Red bars hanging below the line are load shedding in MW, printed in the reports until December 2024; from 2025 they give unserved energy instead. One report, 3 April 2022, prints 6,041 MW although supply met demand that evening, so its bar is left out. Source: BPDB and NLDC daily reports, <a href="https://doi.org/10.5281/zenodo.21783853">dataset on Zenodo</a>, CC BY 4.0.</p>
+    <h2 class="node">{{dataName}}</h2>
+    <p class="sum">{{dataSum}}</p>
+    <article class="app ds" id="p-bangladesh-electricity-demand-dataset">
+      <header><div><h3>{{setName}}</h3><p>{{setOut}}</p></div></header>
+      <h4 id="gt">Almost seven years of Bangladesh's electricity demand</h4>
+      <p class="gs">The evening peak, October 2019 to August 2026, taken from 2,469 daily PDF reports. Drag across the graph to read a day.</p>
+      <div class="read" aria-live="off"><p class="mw"><b id="mw">4,554</b> MW</p><p class="dt"><b id="dt">27 May 2024</b><span id="ev"></span></p><dl><div><dt>Supplied</dt><dd id="gen"></dd></div><div><dt id="shl">Load shed</dt><dd id="shed"></dd></div><div class="tmp" hidden><dt>Hottest</dt><dd id="tmp"></dd></div></dl></div>
+      <div class="chart branch" id="chart" role="group" aria-labelledby="gt"><canvas></canvas><i class="cur" aria-hidden="true"><b></b></i></div>
+      <input class="scrub" id="scrub" type="range" min="0" max="100" value="0" aria-label="Day">
+      <p class="find"><b>What it shows:</b> the four lowest evenings are four cyclones. Tap one to see it.</p>
+      <div class="acts ev-b" id="evs"></div>
+      <p class="note">Some days are missing or have no usable figure, and show as gaps. Red bars hanging below the line are load shedding in MW, printed in the reports until December 2024; from 2025 they give unserved energy instead. One report, 3 April 2022, prints 6,041 MW although supply met demand that evening, so its bar is left out. Source: BPDB and NLDC daily reports, <a href="https://doi.org/10.5281/zenodo.21783853">dataset on Zenodo</a>, CC BY 4.0.</p>
+      {{set}}
+    </article>
   </div>
 </section>
 <section class="f white">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="in"><p class="sum first">{{dataSum}}</p>{{dataRows}}</div>
+  <div class="in">{{dataRows}}</div>
 </section>
 
 <section class="f sky" id="experience">

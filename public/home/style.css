@@ -276,8 +276,10 @@ html:not(.js) .caps .c{grid-area:auto;opacity:1;transform:none}html:not(.js) .sc
 .cur{position:absolute;left:0;top:0;bottom:22px;width:0;border-left:2px solid var(--red);will-change:transform}
 .cur b{position:absolute;left:-9px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--red);border:3px solid var(--must);will-change:transform}
 .scrub{width:100%;margin:6px 0 0;height:44px;accent-color:var(--red);background:none;display:block}
-.ev-b{margin:6px 0 24px}.ev-b .btn[aria-pressed=true]{background:var(--ink);color:var(--must);border-color:var(--ink)}
+.ev-b{margin:12px 0 24px}.ev-b .btn[aria-pressed=true]{background:var(--ink);color:var(--must);border-color:var(--ink)}
 .must .btn:hover{color:var(--must)}
+.ds{margin-top:clamp(28px,4vw,48px);padding-top:clamp(24px,3vw,36px);border-top:3px solid var(--ink)}.ds header{margin-bottom:clamp(20px,3vw,34px)}
+.ds h4{font-size:clamp(20px,2.2vw,28px)}.gs{margin-top:6px;max-width:44em}.ds .read{margin-top:20px}.find{margin-top:12px;font-size:18px;line-height:1.4}.ds .d{margin-top:26px;padding-top:26px;border-top:2px solid var(--track)}
 @media(max-width:600px){.ev-b .btn{padding:6px 12px;min-height:44px;font-size:15px}.dt{flex-basis:100%;order:-1}.mw b{min-width:0}.tmp{display:none}}
 
 /* Experience */
