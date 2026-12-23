@@ -181,6 +181,46 @@
     <p class="note">A simplified picture with an invented worker, not the company's own screen. The desks, their number and the 90 days are made up.</p>
     {{gate}}
     </article>
+    <article class="app ds" id="p-hospital-patient-service-system">
+    <header><div><h3>{{hosName}}</h3><p>{{hosOut}}</p><p class="st">{{hosState}}</p></div></header>
+    <div class="q branch">
+      <div class="q-text">
+        <h4>One patient, one ID</h4>
+        <p>Rahela gets one ID on the first visit, and every page of the treatment goes behind it. You are the doctor: look up the ID, order a test, write the prescription in Bangla. Months later Rahela comes back with no papers at all. Type the ID again.</p>
+        <p class="say posay" id="hosay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="hoplay">Play it for me</button></p>
+      </div>
+      <div>
+        <div class="ho" id="ho">
+          <div class="ho-hall" aria-hidden="true">
+            <svg viewBox="0 0 600 168">
+              <path fill="var(--hw)" d="M0 0h600v168H0z"/><g fill="var(--hr)"><path data-r="0" d="M24 26h126v112H24z"/><path data-r="1" d="M166 26h126v112H166z"/><path data-r="2" d="M308 26h126v112H308z"/><path data-r="3" d="M450 26h126v112H450z"/></g>
+              <path fill="var(--hf)" d="M0 138h600v30H0z"/><path fill="var(--hl)" d="M0 138h600v4H0z"/>
+              <path fill="var(--hd)" d="M88 104h54v34H88zM486 104h56v34h-56zM230 112h54v6h-54zM234 118h5v20h-5zM275 118h5v20h-5zM372 108h54v6h-54zM376 114h5v24h-5zM417 114h5v24h-5z"/>
+              <g><path fill="#1d62a8" d="M100 104V92a13 13 0 0 1 26 0v12z"/><circle cx="113" cy="70" r="9" fill="#8b5a3a"/><path fill="#22160f" d="M104 70a9 10 0 0 1 18 0q-9-6-18 0z"/></g>
+              <g><path fill="#fff" stroke="#9fb4b8" stroke-width="1.500" d="M246 112V90a14 14 0 0 1 28 0v22z"/><path fill="none" stroke="#24405f" stroke-width="2" d="M254 80q0 14 6 14t6-14"/><circle cx="260" cy="67" r="9" fill="#a9714a"/><path fill="#22160f" d="M251 66a9 10 0 0 1 18 0q-9-7-18 0z"/></g>
+              <path fill="#24405f" d="M396 104h18v4h-18zM402 104V84h6v20zM398 78h12v10h-12zM400 70l8 0 0 8-8 0z"/><path fill="#d61f2c" d="M382 96h5v12h-5z"/><path fill="#9fd0e6" d="M388 90h5v18h-5z"/>
+              <path fill="#fff" d="M530 44h38v64h-38z"/><path fill="var(--hd)" d="M530 63h38v3h-38zM530 84h38v3h-38z"/><path fill="#0c6b45" d="M534 50h8v13h-8zM556 71h8v13h-8zM535 92h8v14h-8z"/><path fill="#c41523" d="M545 52h7v11h-7zM534 73h7v11h-7z"/><path fill="#e08a00" d="M555 50h8v13h-8zM545 72h8v12h-8zM547 92h16v14h-16z"/>
+              <g transform="translate(22 0)"><path fill="#0c8a55" d="M474 104V92a13 13 0 0 1 26 0v12z"/><circle cx="487" cy="70" r="9" fill="#8b5a3a"/><path fill="#22160f" d="M478 70a9 10 0 0 1 18 0q-9-6-18 0z"/></g>
+            </svg>
+            <ol class="ho-signs"><li>Desk</li><li>Doctor</li><li>Lab</li><li>Pharmacy</li></ol>
+            <svg class="ho-pt" viewBox="0 0 40 84"><path fill="#6d2a5c" d="M8 80l4-44a9 9 0 0 1 18 0l4 44z"/><path fill="#d86a9a" d="M9 18a11 12 0 0 1 22 0l3 26-9-8-5-14-5 14-9 8z"/><circle cx="20" cy="19" r="7.500" fill="#a9714a"/><g class="ho-bag"><path fill="#fffdf6" stroke="#0c8a55" stroke-width="2" d="M26 48h13v16H26z"/><path stroke="#0c8a55" stroke-width="2.500" d="M32.500 52v8M28.500 56h8"/></g></svg>
+            <svg class="ho-fly" viewBox="0 0 26 32"><path fill="#fffdf6" stroke="#14211f" stroke-width="2" d="M2 2h16l6 6v22H2z"/><path stroke="#c41523" stroke-width="3" d="M7 13h11"/><path stroke="#8a9995" stroke-width="2" d="M7 19h12M7 24h8"/></svg>
+          </div>
+          <form class="ho-find" autocomplete="off"><label for="hoid">Patient ID</label><input id="hoid" name="hoid" inputmode="numeric" maxlength="5" placeholder="5 digits"><button class="btn" type="submit">Find</button></form>
+          <div class="ho-chart">
+            <p class="ho-empty" id="hoempty"></p>
+            <p class="ho-card"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#f3dbe6" d="M0 0h40v40H0z"/><path fill="#6d2a5c" d="M6 40q0-14 14-14t14 14z"/><path fill="#d86a9a" d="M8 30V17a12 12 0 0 1 24 0v13l-6-4H14z"/><circle cx="20" cy="18" r="7.500" fill="#a9714a"/></svg><b>Rahela</b><span id="hovis"></span><strong>20417</strong></p>
+            <ol class="ho-pages" aria-label="Rahela’s chart"></ol>
+          </div>
+        </div>
+        <div class="verd"><button class="btn sun" type="button" id="hoa">Give an ID</button></div>
+      </div>
+    </div>
+    <p class="note">A simplified picture, not the client's own screen. Rahela, the doctor, the ID, the results and the medicines are invented, and nothing here is medical advice.</p>
+    {{hos}}
+    </article>
+
     <article class="app ds" id="p-reliable-background-import-system">
     <header><div><h3>{{jobName}}</h3><p>{{jobOut}}</p><p class="st">{{jobState}}</p></div></header>
     <div class="q branch">
@@ -208,11 +248,7 @@
     </article>
   </div>
 </section>
-<section class="f white">
-  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  {{backendRows}}
-</section>
-
+{{backendRows}}
 <section class="f sky" id="mobile">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
   <div class="in">
@@ -361,10 +397,7 @@
     </article>
   </div>
 </section>
-<section class="f white">
-  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  {{fullstackRows}}
-</section>
+{{fullstackRows}}
 
 <section class="f must" id="data">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
@@ -385,10 +418,7 @@
     </article>
   </div>
 </section>
-<section class="f white">
-  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  {{dataRows}}
-</section>
+{{dataRows}}
 
 <section class="f sky" id="experience">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>

@@ -498,6 +498,7 @@ export const PROJECTS: Project[] = [
     description:
       "An integrated patient service system covering registration, queueing, consultation, investigations, inpatient care and billing. Visits get a daily serial token and a WebSocket-driven display board shows the queue live.",
     highlights: [
+      "One unique ID per patient: every visit, report and prescription is found by it, and prescriptions are written in Bangla",
       "Consultations stay draft until signed, then lock; later changes are addenda, not edits",
       "Signed orders route to the owning department's worklist; inpatient charting, bedside ordering and medication administration records",
       "Role-based staff UI, invoices and payments with revenue analytics, plus characterization tests around lab and pharmacy flows",

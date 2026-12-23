@@ -463,6 +463,93 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   seen(box, v => { visible = v; if (!v) return; if (due) { due = false; auto = true; at = -1; step(); } else if (job) later(job, 500); }, { threshold: .55 });
 }
 
+/* ---------- Hospital: one patient, one ID ---------- */
+{
+  // Rahela, the ID, the results and the medicines are invented. The rule shown is the real one: a patient keeps one ID
+  // for every visit, and the notes, the reports, the prescriptions and the pharmacy all hang on it.
+  const ID = '20417', ICON = { doc: 'M7 2h3v6a3.500 3.500 0 0 0 7 0V2h3v6a6.500 6.500 0 0 1-5 6.300V16a4 4 0 0 1-8 0v-1.700A2.500 2.500 0 1 1 9 14v2a2 2 0 0 0 4 0v-1.700A6.500 6.500 0 0 1 7 8z', lab: 'M9 2h7v3h-1v5l6 10a1.500 1.500 0 0 1-1.300 2H5.300A1.500 1.500 0 0 1 4 20l6-10V5H9zM10 15h5l-1.700-3h-1.600z', rx: 'M4 2h10l6 6v14H4zM13 4v5h5zM7 12h10v2H7zM7 16h7v2H7z', med: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', back: 'M12 3a9 9 0 1 1-8.700 6.700l2.900.8A6 6 0 1 0 12 6v3L7 4.500 12 0z' };
+  const PAGE = [
+    ['doc', 'Doctor', '#24405f', 'tired by noon', '<p>Tired by noon, for two weeks. Blood test ordered.</p><p class="ho-ok">Signed and locked. Later changes are added below it.</p>'],
+    ['lab', 'Lab', '#c41523', 'one value low', '<div class="ho-bars"><b>Test A</b><i style="--v:58%"></i><span>fine</span><b>Test B</b><i style="--v:44%"></i><span>fine</span><b>Test C</b><i style="--v:17%"></i><span>low</span></div><p class="ho-ok">Sent to the doctor by itself.</p>'],
+    ['rx', 'Prescription', '#1d62a8', 'in Bangla', '<div class="ho-rx" lang="bn"><h5><span>নাম: রাহেলা</span><span>আইডি: ২০৪১৭</span></h5><ol><li>১.<b>শিউলি সিরাপ</b><span>রাতে খাওয়ার পরে</span></li><li>২.<b>কদম বড়ি</b><span>সকালে নাশতার পরে</span></li></ol><p>কাগজ হারালেও আইডি বললেই হবে।</p></div>'],
+    ['med', 'Pharmacy', '#0c6b45', 'medicine given', '<p>Received from the doctor, under the same ID.</p><p><span lang="bn">শিউলি সিরাপ</span> <span class="ho-ok">given</span><br><span lang="bn">কদম বড়ি</span> <span class="ho-ok">given</span></p>'],
+    ['back', 'Visit 2', '#6d42a8', 'five months later', '<p>Feeling well. Came with no papers, only the ID, and the doctor read the first visit first.</p><p class="ho-ok">Same ID, same chart.</p>'],
+  ];
+  const box = $('#ho'), hall = $('.ho-hall', box), chart = $('.ho-chart', box), list = $('.ho-pages', box), pt = $('.ho-pt', box), fly = $('.ho-fly', box), form = $('.ho-find', box), field = $('#hoid'), A = $('#hoa'), play = $('#hoplay');
+  // ph: where the story is. n: pages in the chart. open: the page being read. at: where Rahela stands (-1 is outside). found: the chart is on the screen.
+  const NEW = () => ({ ph: 'new', n: 0, open: -1, at: -1, id: 0, found: 0, bag: 0, visit: 1 });
+  let S = NEW(), auto = false, still = true, visible = false, due = !calm.matches, timer = 0, job = null, at = -1, keys = 0, k = 1;
+  const li = PAGE.map(([ic, name, c, sum, html], i) => {
+    const e = document.createElement('li'); e.style.cssText = `--c:${c};z-index:${i + 1}`;
+    e.innerHTML = `<button type="button" aria-expanded="false" aria-controls="hopg${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${ICON[ic]}"/></svg>${name}<span>${sum}</span></button><div class="ho-pg" id="hopg${i}">${html}</div>`;
+    list.append(e); return e;
+  });
+  const rx = $('.ho-rx', box), text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, say = t => text($('#hosay'), t);
+  const flag = (e, key, v) => v ? e.dataset[key] = 1 : delete e.dataset[key];
+  const NEXT = { new: 'Give an ID', id: 'Look up 20417', talk: 'Order a blood test', lab: 'At the lab', report: 'Write the prescription', rx: 'Send to the pharmacy', away: 'Five months later', back: 'Look up 20417', done: 'Start again' };
+
+  function draw() {
+    const rh = li[0].firstChild.offsetHeight, ph = li[0].lastChild.offsetHeight;
+    li.forEach((e, i) => {
+      const on = S.found && i < S.n, was = e.dataset.in === '1', open = on && S.open === i, y = i * rh + (S.open >= 0 && i > S.open ? ph : 0);
+      e.dataset.in = on ? 1 : 0; e.dataset.open = open ? 1 : 0; e.firstChild.setAttribute('aria-expanded', String(open));
+      // Pages unfold from the card downwards, and fold back up from the last one.
+      e.style.transitionDelay = on && !was ? `${unroll ? i * 170 : 0}ms` : !on && was ? `${(PAGE.length - 1 - i) * 70}ms` : '0ms';
+      e.style.transform = on ? `translateY(${y}px)` : `translateY(${Math.max(0, i - 1) * rh}px) rotateX(-86deg)`;
+    });
+    flag(chart, 'id', S.found || S.ph === 'id'); flag(chart, 'n', S.found && S.n);
+    text($('#hoempty'), S.found ? 'No history yet. The chart is empty.' : S.ph === 'id' ? 'A new ID, with nothing behind it yet.' : S.id ? 'Put away. Only the ID opens it.' : 'No chart is open.');
+    text($('#hovis'), !S.found ? 'new' : S.visit === 1 ? '1 visit' : '2 visits');
+    box.dataset.at = S.at; box.dataset.bag = S.bag; pt.style.transform = `translateX(${((S.at < 0 ? -60 : 40 + S.at * 142) * k).toFixed(1)}px)`;
+    text(A, NEXT[S.ph]); A.setAttribute('aria-disabled', String(S.ph === 'lab')); text(play, calm.matches ? 'Next step' : auto ? 'Stop' : 'Play it for me');
+  }
+  let unroll = false;
+  const set = (s, t) => { S = { ...S, ...s }; draw(); if (t) say(t); };
+  const paper = (a, b) => { if (!still) fly.animate([{ transform: `translate(${(60 + a * 142) * k}px,0)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(60 + (a + b) / 2 * 142) * k}px,${-16 * k}px)`, offset: .5 }, { opacity: 1, offset: .85 }, { transform: `translate(${(60 + b * 142) * k}px,0)`, opacity: 0 }], { duration: 1100, easing: 'ease-in-out' }); };
+  // The digits go in one by one, then the chart opens. A visitor's own typing goes through the same door.
+  function type(done) { const me = ++keys; if (still) { field.value = ID; return done(); } let i = 0; field.value = ''; const t = () => { if (me !== keys) return; field.value = ID.slice(0, ++i); i < ID.length ? setTimeout(t, 130) : setTimeout(() => me === keys && done(), 260); }; t(); }
+
+  const card = () => { keys++; field.value = ''; set({ ...NEW(), ph: 'id', id: 1, at: 0 }, 'Rahela’s first visit. The desk gives one ID, 20417, and it stays the same on every later visit.'); };
+  const look = () => set({ ph: 'talk', at: 1, found: 1 }, 'The doctor looks up the ID. There is no history yet, so they start by talking.');
+  const order = () => { set({ ph: 'lab', at: 2, n: 1, open: 0 }, 'The doctor signs the note, and the test goes to the lab. The first page is in the chart.'); };
+  const report = () => { paper(2, 1); set({ ph: 'report', at: 1, n: 2, open: 1 }, 'The report goes back to the doctor by itself, onto the same chart. Rahela carries nothing.'); };
+  const write = () => { rx.classList.remove('wr'); void rx.offsetWidth; rx.classList.toggle('wr', !still); set({ ph: 'rx', n: 3, open: 2 }, 'With the history and the report in view, the doctor writes the prescription, in Bangla, so that Rahela can read it.'); };
+  const give = () => { paper(1, 3); rx.classList.remove('wr'); set({ ph: 'away', at: 3, n: 4, open: 3, bag: 1 }, 'The pharmacy already has it, and gives the medicine. Four pages, one ID.'); };
+  const home = () => { keys++; field.value = ''; unroll = false; set({ ph: 'back', at: -1, found: 0, open: -1, bag: 0 }, 'Five months pass, and the papers are long lost.'); };
+  const come = () => set({ at: 1 }, 'Rahela is back, with empty hands. All there is to go by is the ID: 20417.');
+  const again = () => { unroll = true; set({ ph: 'done', at: 1, found: 1, open: 2, visit: 2, n: 5 }, 'One ID, and the whole first visit unfolds: the note, the report, the prescription, the pharmacy. Tap any page to read it.'); setTimeout(() => { unroll = false; }, 1000); };
+  const leave = () => { home(); if (still) come(); else setTimeout(() => S.ph === 'back' && !S.found && come(), 1700); };
+  const find = () => ({ id: look, back: again })[S.ph];
+
+  const SHOW = [[card, 3400], [() => type(look), 3700], [order, 3000], [report, 3900], [write, 5200], [give, 3600], [home, 2400], [come, 2900], [() => type(again), 0]];
+  // One clock for the show; it waits while the scene is off the screen.
+  const later = (f, ms) => { clearTimeout(timer); job = f; timer = setTimeout(() => { if (visible) { job = null; f(); } }, ms); };
+  const drop = () => { clearTimeout(timer); job = null; };
+  function step() {
+    at = (at + 1) % SHOW.length; const [f, ms] = SHOW[at]; f();
+    if (!auto) return; if (ms) later(step, ms); else { auto = false; draw(); }
+  }
+  const lab = () => { if (S.ph === 'lab') later(report, 2400); };
+  const mine = f => () => { due = false; auto = false; at = -1; drop(); f(); draw(); lab(); }; // a press takes over from the show
+  play.addEventListener('click', () => { due = false; drop(); if (calm.matches) step(); else if (auto) { auto = false; draw(); lab(); } else { auto = true; at = -1; step(); } });
+  A.addEventListener('click', mine(() => { if (S.ph === 'back' && S.at < 0) come(); ({ new: card, id: () => type(look), talk: order, report: write, rx: give, away: leave, back: () => type(again), done: card })[S.ph]?.(); }));
+  li.forEach((e, i) => e.firstChild.addEventListener('click', mine(() => { rx.classList.remove('wr'); set({ open: S.open === i ? -1 : i }); })));
+  form.addEventListener('submit', e => { e.preventDefault(); mine(() => {
+    keys++; const v = field.value.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+    if (!v) return say('Type the five digits first. Rahela’s ID is 20417.');
+    if (v !== ID) return say(`No patient has the ID ${v.slice(0, 5)}. Rahela’s is 20417.`);
+    if (!S.id) return say('Nobody has this ID yet. Give Rahela an ID first.');
+    find() ? find()() : S.found ? say('This is the chart of 20417, and there is only one.') : again();
+  })(); });
+  field.addEventListener('focus', () => { due = false; if (auto) { auto = false; drop(); draw(); } keys++; });
+
+  const measure = () => { const s = still; still = true; box.classList.add('still'); k = hall.clientWidth / 600; box.style.setProperty('--k', k); draw(); void box.offsetWidth; still = s; box.classList.toggle('still', s); };
+  // Opens on a full chart, before the first showing.
+  S = { ph: 'done', n: 5, open: 2, at: 1, id: 1, found: 1, bag: 0, visit: 2 }; field.value = ID; measure(); say('Everything about Rahela is behind one ID. Tap a page to read it.'); still = calm.matches; box.classList.toggle('still', still);
+  let w0 = hall.clientWidth; new ResizeObserver(() => { if (hall.clientWidth !== w0) { w0 = hall.clientWidth; measure(); } }).observe(hall);
+  seen(box, v => { visible = v; if (!v) return; if (due) { due = false; auto = true; at = -1; step(); } else if (job) later(job, 500); }, { threshold: .55 });
+}
+
 /* ---------- MoneyOS: where did the month go? ---------- */
 {
   const IC = {

@@ -36,7 +36,7 @@ const row = p => {
 // The projects of an area that have no scene of their own. No heading and no section when none is left.
 const rows = (id, one, many, skip) => {
   const l = D.projectsIn(id).filter(p => !skip.includes(slug(p.title)));
-  return l.length ? `<div class="in"><h3 class="rest-h">${l.length > 1 ? many : one}</h3><div class="projs">${l.map(row).join('')}</div></div>` : '';
+  return l.length ? `<section class="f white">\n  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>\n  <div class="in"><h3 class="rest-h">${l.length > 1 ? many : one}</h3><div class="projs">${l.map(row).join('')}</div></div>\n</section>` : '';
 };
 const cat = id => D.CATEGORIES.find(c => c.id === id);
 const get = s => D.VISIBLE_PROJECTS.find(p => slug(p.title) === s);
@@ -68,10 +68,11 @@ const V = { title: esc(title), head, v,
   // Areas only: every project is named once, in its own block or row further down.
   index: D.CATEGORIES.map(c => { const n = D.projectsIn(c.id).length; return `<div class="col"><i class="drop" aria-hidden="true"></i><h3><a href="#${c.id}">${esc(c.name)}</a></h3><p class="n">${n} projects</p><p>${c.stack.slice(0, 5).map(esc).join(', ')}</p></div>`; }).join(''),
   ...Object.fromEntries(D.CATEGORIES.flatMap(c => [[c.id + 'Title', esc(c.title)], [c.id + 'Sum', esc(c.summary)], [c.id + 'Stack', tech(c.stack)]])),
-  backendRows: rows('backend', 'Another backend system', 'More backend systems', ['p-cloudhr', 'p-gatepass', 'p-bifpcl-operations-platform', 'p-reliable-background-import-system']),
+  backendRows: rows('backend', 'Another backend system', 'More backend systems', ['p-cloudhr', 'p-gatepass', 'p-bifpcl-operations-platform', 'p-hospital-patient-service-system', 'p-reliable-background-import-system']),
   fullstackRows: rows('fullstack', 'Another full-stack product', 'More full-stack products', ['p-csekuas', 'p-wpos']),
   dataRows: rows('data', 'More data and AI work', 'More data and AI work', ['p-bangladesh-electricity-demand-dataset']),
   hrName: esc(get('p-cloudhr').title), hrOut: esc(get('p-cloudhr').outcome), hrState: state(get('p-cloudhr')), hr: appDetail(get('p-cloudhr')),
+  hosName: esc(get('p-hospital-patient-service-system').title), hosOut: esc(get('p-hospital-patient-service-system').outcome), hosState: state(get('p-hospital-patient-service-system')), hos: appDetail(get('p-hospital-patient-service-system')),
   svcName: esc(get('p-bifpcl-operations-platform').title), svcOut: esc(get('p-bifpcl-operations-platform').outcome), svcState: state(get('p-bifpcl-operations-platform')), svc: appDetail(get('p-bifpcl-operations-platform')),
   gateName: esc(split(get('p-gatepass').title).join(': ')), gateOut: esc(get('p-gatepass').outcome), gateState: state(get('p-gatepass')), gate: appDetail(get('p-gatepass')),
   jobName: esc(split(get('p-reliable-background-import-system').title)[0]), jobOut: esc(get('p-reliable-background-import-system').outcome), jobState: state(get('p-reliable-background-import-system')), job: appDetail(get('p-reliable-background-import-system')),
