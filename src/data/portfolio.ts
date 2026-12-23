@@ -270,6 +270,7 @@ export const EDUCATIONS: Education[] = [
 // - Income & Expense Tracker: an earlier build of MoneyOS, so it repeats it.
 // - Supervisor Radar, content-maker: personal tools, not what a hiring reader needs.
 // - BanglaHealth: an unfinished prototype; the hospital system shows the same skills.
+// - Vendor Procurement Portal, Log Ingestion & Monitoring, Shifttrek, Varalagbe: put away for now (Dec 2026).
 export const PROJECTS: Project[] = [
   {
     title: "CloudHR",
@@ -366,6 +367,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Varalagbe — Local Micro-Job Marketplace",
     category: "fullstack",
+    hidden: true,
     ownership: "SOLO",
     status: "Pre-launch",
     outcome:
@@ -463,6 +465,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Vendor Procurement Portal",
     category: "backend",
+    hidden: true,
     ownership: "BACKEND",
     status: "In production",
     metric: "2",
@@ -504,6 +507,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Log Ingestion & Monitoring",
     category: "backend",
+    hidden: true,
     ownership: "BACKEND",
     status: "In production",
     outcome:
@@ -564,6 +568,7 @@ export const PROJECTS: Project[] = [
   {
     title: "Shifttrek — Workforce Management Platform",
     category: "backend",
+    hidden: true,
     ownership: "BACKEND",
     status: "Live",
     outcome: "In production and serving live scheduling workflows today.",

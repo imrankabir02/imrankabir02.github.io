@@ -33,7 +33,11 @@ const row = p => {
   const [n, sub] = split(p.title);
   return `<details class="proj" id="${slug(p.title)}"><summary><i class="lever" aria-hidden="true"></i><span class="t"><b>${esc(n)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="o">${bn(p.outcome)}</span><span class="s">${state(p)}</span></summary>${detail(p)}</details>`;
 };
-const rows = (id, skip = []) => `<div class="projs">${D.projectsIn(id).filter(p => !skip.includes(slug(p.title))).map(row).join('')}</div>`;
+// The projects of an area that have no scene of their own. No heading and no section when none is left.
+const rows = (id, one, many, skip) => {
+  const l = D.projectsIn(id).filter(p => !skip.includes(slug(p.title)));
+  return l.length ? `<div class="in"><h3 class="rest-h">${l.length > 1 ? many : one}</h3><div class="projs">${l.map(row).join('')}</div></div>` : '';
+};
 const cat = id => D.CATEGORIES.find(c => c.id === id);
 const get = s => D.VISIBLE_PROJECTS.find(p => slug(p.title) === s);
 const M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -64,9 +68,9 @@ const V = { title: esc(title), head, v,
   // Areas only: every project is named once, in its own block or row further down.
   index: D.CATEGORIES.map(c => { const n = D.projectsIn(c.id).length; return `<div class="col"><i class="drop" aria-hidden="true"></i><h3><a href="#${c.id}">${esc(c.name)}</a></h3><p class="n">${n} projects</p><p>${c.stack.slice(0, 5).map(esc).join(', ')}</p></div>`; }).join(''),
   ...Object.fromEntries(D.CATEGORIES.flatMap(c => [[c.id + 'Title', esc(c.title)], [c.id + 'Sum', esc(c.summary)], [c.id + 'Stack', tech(c.stack)]])),
-  backendRows: rows('backend', ['p-cloudhr', 'p-gatepass', 'p-bifpcl-operations-platform', 'p-reliable-background-import-system']),
-  fullstackRows: rows('fullstack', ['p-csekuas', 'p-wpos']),
-  dataRows: rows('data', ['p-bangladesh-electricity-demand-dataset']),
+  backendRows: rows('backend', 'Another backend system', 'More backend systems', ['p-cloudhr', 'p-gatepass', 'p-bifpcl-operations-platform', 'p-reliable-background-import-system']),
+  fullstackRows: rows('fullstack', 'Another full-stack product', 'More full-stack products', ['p-csekuas', 'p-wpos']),
+  dataRows: rows('data', 'More data and AI work', 'More data and AI work', ['p-bangladesh-electricity-demand-dataset']),
   hrName: esc(get('p-cloudhr').title), hrOut: esc(get('p-cloudhr').outcome), hrState: state(get('p-cloudhr')), hr: appDetail(get('p-cloudhr')),
   svcName: esc(get('p-bifpcl-operations-platform').title), svcOut: esc(get('p-bifpcl-operations-platform').outcome), svcState: state(get('p-bifpcl-operations-platform')), svc: appDetail(get('p-bifpcl-operations-platform')),
   gateName: esc(split(get('p-gatepass').title).join(': ')), gateOut: esc(get('p-gatepass').outcome), gateState: state(get('p-gatepass')), gate: appDetail(get('p-gatepass')),
@@ -85,7 +89,7 @@ const V = { title: esc(title), head, v,
 let html = fs.readFileSync(path.join(root, 'home/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => { if (!(k in V)) throw new Error('missing ' + k); return V[k]; });
 const ids = D.VISIBLE_PROJECTS.map(p => slug(p.title)).filter(i => html.split(`id="${i}"`).length !== 2);
 if (ids.length) throw new Error('not on the page exactly once: ' + ids);
-const hidden = D.PROJECTS.filter(p => p.hidden).filter(p => html.includes(esc(split(p.title)[0])));
+const hidden = D.PROJECTS.filter(p => p.hidden).filter(p => html.replace(V.jobs, '').includes(esc(split(p.title)[0]))); // the work history may still name one
 if (hidden.length) throw new Error('hidden project on page: ' + hidden.map(p => p.title));
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(path.join(out, 'index.html'), html);
