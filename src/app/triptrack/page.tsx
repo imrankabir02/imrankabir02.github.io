@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Download } from "lucide-react";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import Footer from "@/components/ui/Footer";
@@ -69,26 +68,26 @@ export default function TripTrackPage() {
     <>
       <header className="border-b border-line">
         <nav className="shell flex h-16 items-center justify-between gap-6">
-          <Link
+          <a
             href="/"
             className="font-serif text-xl font-medium tracking-tight text-fg transition-colors hover:text-accent"
           >
             Imran Kabir<span className="text-accent">.</span>
-          </Link>
+          </a>
           <div className="flex items-center gap-6">
             <ul className="hidden items-center gap-6 sm:flex">
               {[
-                ["About", "/#about"],
                 ["Work", "/#work"],
+                ["Experience", "/#experience"],
                 ["Contact", "/#contact"],
               ].map(([label, href]) => (
                 <li key={href}>
-                  <Link
+                  <a
                     href={href}
                     className="label text-fg3 transition-colors hover:text-fg"
                   >
                     {label}
-                  </Link>
+                  </a>
                 </li>
               ))}
             </ul>
@@ -184,12 +183,12 @@ export default function TripTrackPage() {
         <div className="mt-16 flex items-center gap-4 border-t border-line pt-8">
           <p className="text-sm text-fg2">
             Made by {MY_DETAILS.name}.{" "}
-            <Link
+            <a
               href="/"
               className="text-accent underline underline-offset-4 hover:text-fg"
             >
               View portfolio →
-            </Link>
+            </a>
           </p>
         </div>
       </main>

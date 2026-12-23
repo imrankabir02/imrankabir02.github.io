@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-power="on">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{head}}
+<link rel="preload" href="/home/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home/style.css?v={{v}}">
+<script>
+(function () {
+  var r = document.documentElement, s = null;
+  try { s = localStorage.getItem('kabir-power'); } catch (e) {}
+  var t = r.dataset.theme, dark = t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.power = s || (dark ? 'off' : 'on');
+  r.classList.add('js');
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="top">
+  <a class="me" href="#top">Imran Kabir</a>
+  <nav aria-label="Main">
+    <a href="#work">Work</a><a href="#backend" class="wide">Backend</a><a href="#mobile" class="wide">Android</a><a href="#fullstack" class="wide">Full-stack</a><a href="#data" class="wide">Data</a><a href="#experience" class="mid">Experience</a><a href="#contact">Email</a><a href="{{github}}" class="mid">GitHub</a>
+  </nav>
+  <button class="sw" type="button" role="switch" aria-checked="true" aria-label="Power" data-power-switch><span class="sw-t" aria-hidden="true"></span><i aria-hidden="true"></i></button>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="scene" aria-hidden="true">{{sky}}{{far}}{{mid}}{{near}}</div>
+  <svg class="lines" aria-hidden="true"><path class="w1"/><path class="w2"/></svg>
+  <div class="hero-in">
+    <div class="intro">
+      <h1>{{name}}</h1>
+      <p class="lead">{{headline}}.</p>
+      <p class="facts">{{avail}}. Now <a href="{{companyLink}}">{{now}}</a>, in {{address}}.</p>
+      <p class="acts"><a class="btn main" href="#work">See the work</a><a class="btn" href="mailto:{{email}}">Email me</a><a class="btn" href="{{github}}">GitHub</a></p>
+    </div>
+    <div class="hoarding">
+      <div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="board"><img src="/kabir.webp" width="720" height="720" alt="{{alt}}" fetchpriority="high"><b class="shade" aria-hidden="true"></b><b class="cone" aria-hidden="true"></b></div>
+      <div class="posts" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="polebox">{{pole}}
+    <button class="knife" type="button" data-power-switch aria-label="Main switch: cut or restore the power"><i class="blade" aria-hidden="true"></i></button>
+    <p class="knife-t" aria-hidden="true"><b class="on">Cut the power</b><b class="off">Bring it back</b></p>
+  </div>
+  <div class="crows" aria-hidden="true"><span class="crow">{{crow}}</span><span class="crow">{{crow}}</span><span class="crow">{{crow}}</span></div>
+  <i class="pulse" aria-hidden="true"></i><i class="pulse" aria-hidden="true"></i>
+</section>
+
+<section class="f white" id="work">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">{{count}} projects on four lines</h2>
+    <p class="sum">{{about1}}</p>
+    <div class="busbar branch"><i class="bus" aria-hidden="true"></i><div class="cols">{{index}}</div></div>
+  </div>
+</section>
+
+<section class="f green" id="backend">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">{{backendTitle}}</h2>
+    <p class="sum">{{backendSum}}</p>
+    <div class="q branch">
+      <div class="q-text">
+        <h3>Pull the plug on a worker</h3>
+        <p>A file of 600 contacts is being imported. It is split into jobs of 50 rows, and three workers share the queue. Tap a worker while it is busy: its job goes back in line and another worker finishes it.</p>
+        <p class="acts"><button class="btn" type="button" id="badrow">Slip in a bad row</button><button class="btn" type="button" id="restart">Start over</button></p>
+        <p class="say" id="say" role="status">The import is running.</p>
+        <p class="note">A simplified, sped-up demo in your browser, using the rules of my <a href="https://github.com/imrankabir02/ReliableBackgroundImportSystem">Reliable Background Import System</a>: 50 rows a job, three tries each, and every bad row kept for a corrected file.</p>
+      </div>
+      <div class="floor" id="floor">
+        <div class="queue"><span>Queue</span><b id="qn">12 jobs waiting</b></div>
+        <i class="bb b1" aria-hidden="true"></i>
+        <div class="workers">
+          <button type="button" class="worker" aria-pressed="true"><span class="wn">Worker 1</span><span class="bay" aria-hidden="true"></span><span class="pg" aria-hidden="true"><i></i></span><span class="ws">Idle</span></button>
+          <button type="button" class="worker" aria-pressed="true"><span class="wn">Worker 2</span><span class="bay" aria-hidden="true"></span><span class="pg" aria-hidden="true"><i></i></span><span class="ws">Idle</span></button>
+          <button type="button" class="worker" aria-pressed="true"><span class="wn">Worker 3</span><span class="bay" aria-hidden="true"></span><span class="pg" aria-hidden="true"><i></i></span><span class="ws">Idle</span></button>
+        </div>
+        <i class="bb b2" aria-hidden="true"></i>
+        <div class="tables"><div class="tb ok"><span>contacts</span><b id="ok">0</b><small>rows saved</small></div><div class="tb er"><span>import_errors</span><b id="er">0</b><small id="erm">nothing yet</small></div></div>
+        <div class="chips" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="f white">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">{{backendRows}}</div>
+</section>
+
+<section class="f sky pin" id="mobile">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="stage">
+    <div class="in">
+      <div class="cap">
+        <h2 class="node">{{mobileTitle}}</h2>
+        <div class="caps">
+          <div class="c on"><h3>MoneyOS keeps your money on your phone</h3><p>Expenses, budgets, bills, goals, debts and shopping lists, in English and Bangla. Offline first, with no server at all.</p></div>
+          <div class="c"><h3>It reads a pasted bKash SMS</h3><p>Bank and bKash messages become transactions on the device. It pairs both halves of a transfer and never asks for SMS permission.</p></div>
+          <div class="c"><h3>Tally up finds the cash you forgot</h3><p>It counts the gap between the app and your real wallet down to zero, category by category. Any tally can be undone.</p></div>
+          <div class="c"><h3>It keeps the shop tab, the <span lang="bn">বাকির খাতা</span></h3><p>What you owe the corner shop and when it is due, next to your bank and bKash balances.</p></div>
+          <div class="c"><h3>And it survives a lost phone</h3><p>Backups are encrypted on the device. Behind that: 16 database versions with tested migrations, and more than 1,100 tests.</p></div>
+        </div>
+        <div class="steps" role="group" aria-label="MoneyOS screens"></div>
+      </div>
+      <div class="phone-w">
+        <div class="phone"><div class="screen">
+          <img src="/home/img/m1-en.webp" width="560" height="1065" alt="MoneyOS home: net worth, money in and out, and what needs attention">
+          <img src="/home/img/m2-en.webp" width="560" height="1065" alt="A pasted bKash message turned into a transaction" loading="lazy">
+          <img src="/home/img/m3-en.webp" width="560" height="1065" alt="Tally up: the cash gap still left to explain" loading="lazy">
+          <img src="/home/img/m4-en.webp" width="560" height="1065" alt="Accounts with a shop tab and its due date" loading="lazy">
+          <img src="/home/img/m5-en.webp" width="560" height="1065" alt="Insights for the month" loading="lazy">
+        </div></div>
+        <button class="lang" type="button" id="lang" aria-pressed="false"><span lang="bn">বাংলা</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="f white">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <article class="app" id="p-moneyos"><header><img src="/home/img/moneyos.webp" width="72" height="72" alt=""><div><h3>MoneyOS</h3><p>{{moneyOut}}</p></div></header>{{money}}<p class="note">The screens above are the real app with made-up sample data.</p></article>
+
+    <article class="app" id="p-triptrack"><header><img src="/home/img/triptrack.webp" width="72" height="72" alt=""><div><h3>TripTrack</h3><p>{{tripOut}}</p></div></header>
+      <div class="route branch" role="img" aria-label="Illustration: a bus moves along a route and an alert appears as it nears your stop">
+        <i class="road"></i><i class="stop" style="left:0%"></i><i class="stop" style="left:24%"></i><i class="stop" style="left:50%"></i><i class="stop you" style="left:76%"></i><i class="stop" style="left:100%"></i>
+        <span class="you-t">Your stop</span><span class="ping">Your bus is near</span>
+        <div class="busw"><svg viewBox="0 0 74 40"><path d="M4 32V9q0-6 6-6h50q8 0 9 8l2 12v9z" fill="var(--red)"/><path d="M9 9h12v10H9zM24 9h12v10H24zM39 9h12v10H39zM54 9h7q3 0 4 4l1 6H54z" fill="var(--glass)"/><path d="M4 25h67v3H4z" fill="#fff" opacity=".85"/><circle cx="19" cy="33" r="6" fill="var(--ink)"/><circle cx="56" cy="33" r="6" fill="var(--ink)"/><circle cx="19" cy="33" r="2.4" fill="#fff"/><circle cx="56" cy="33" r="2.4" fill="#fff"/></svg></div>
+      </div>
+      <p class="note">An illustration of the alert, not live data.</p>
+      {{trip}}</article>
+
+    <article class="app" id="p-chess-clock"><header><img src="/home/img/chess.webp" width="72" height="72" alt=""><div><h3>Chess Clock</h3><p>{{chessOut}}</p></div></header>
+      <div class="ch">
+        <div class="bd branch" id="board" role="group" aria-label="Chess board. Pick a piece, then a marked square."></div>
+        <div class="ch-t">
+          <h4>Try to make an illegal move</h4>
+          <p>Pick a piece and only its legal squares light up, as in the app. This position hides three rules that are easy to get wrong.</p>
+          <p class="acts"><button class="btn" type="button" data-pick="18">The knight</button><button class="btn" type="button" data-pick="4">The king</button><button class="btn" type="button" data-pick="36">The centre pawn</button></p>
+          <p class="say" id="chsay" role="status">White to move.</p>
+          <p class="acts"><button class="btn" type="button" id="chundo">Take back</button><button class="btn" type="button" id="chreset">Set up again</button></p>
+          <p class="note">The rules are rewritten in JavaScript for this page and pass standard perft counts. The app itself is Kotlin.</p>
+        </div>
+      </div>
+      {{chess}}</article>
+  </div>
+</section>
+
+<section class="f green" id="fullstack">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">{{fullstackTitle}}</h2>
+    <p class="sum">{{fullstackSum}}</p>
+    <div class="lic branch">
+      <div class="lic-t">
+        <h3>Forge this licence</h3>
+        <p>WPOS runs on the customer's own server, so nobody is there to stop them editing the licence. The signature does that. Change anything, even one digit, and the check fails.</p>
+        <p class="acts"><button class="btn" type="button" id="forge">Give it 30 terminals</button><button class="btn" type="button" id="unforge">Put it back</button></p>
+        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses.</p>
+      </div>
+      <div class="paper" id="paper">
+        <label for="lictext">Licence</label>
+        <textarea id="lictext" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">{"customer":"Sample Store","terminals":3,"valid_until":"2027-12-31"}</textarea>
+        <p class="sig"><span>Signature</span><code id="sig"></code></p>
+        <p class="stamp" id="stamp" role="status">Checking the signature</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="f white">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">{{fullstackRows}}</div>
+</section>
+
+<section class="f must" id="data">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">The four lowest evenings are four cyclones</h2>
+    <p class="sum">Bangladesh's evening peak demand, every day from October 2019 to August 2026, from the open dataset I built out of 2,469 daily PDF reports. Drag across it.</p>
+    <div class="read" aria-live="off"><p class="mw"><b id="mw">4,554</b> MW</p><p class="dt"><b id="dt">27 May 2024</b><span id="ev"></span></p><dl><div><dt>Supplied</dt><dd id="gen"></dd></div><div><dt id="shl">Load shed</dt><dd id="shed"></dd></div><div class="tmp" hidden><dt>Hottest</dt><dd id="tmp"></dd></div></dl></div>
+    <div class="chart branch" id="chart"><canvas></canvas><i class="cur" aria-hidden="true"><b></b></i></div>
+    <input class="scrub" id="scrub" type="range" min="0" max="100" value="0" aria-label="Day">
+    <div class="acts ev-b" id="evs"></div>
+    <p class="note">Gaps are days with no usable report. Red bars hanging below the line are load shedding in MW, printed in the reports until December 2024; from 2025 they give unserved energy instead. One report, 3 April 2022, prints 6,041 MW although supply met demand that evening, so its bar is left out. Source: BPDB and NLDC daily reports, <a href="https://doi.org/10.5281/zenodo.21783853">dataset on Zenodo</a>, CC BY 4.0.</p>
+  </div>
+</section>
+<section class="f white">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in"><p class="sum first">{{dataSum}}</p>{{dataRows}}</div>
+</section>
+
+<section class="f sky" id="experience">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">Experience</h2>
+    <p class="sum">{{about2}}</p>
+    <div class="tl branch"><div class="axis" aria-hidden="true">{{axis}}</div><ol>{{jobs}}{{edus}}</ol></div>
+  </div>
+</section>
+<section class="f white" id="skills">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in"><h2 class="node">Tools I work with</h2><div class="skills">{{skills}}</div></div>
+</section>
+
+<section class="f last" id="contact">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">{{avail}}</h2>
+    <p class="mail"><a href="mailto:{{email}}">{{email}}</a></p>
+    <p class="acts"><button class="btn main" type="button" id="copy">Copy the address</button><a class="btn" href="{{github}}">GitHub</a><a class="btn" href="#top">Back to the top</a></p>
+    <p class="note">{{name}}, {{address}}</p>
+  </div>
+  <div class="home" aria-hidden="true">{{village}}<i class="svc"></i></div>
+</section>
+</main>
+<script src="/home/chess.js?v={{v}}"></script>
+<script src="/home/app.js?v={{v}}"></script>
+</body>
+</html>

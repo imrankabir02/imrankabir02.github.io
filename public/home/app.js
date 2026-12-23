@@ -1,0 +1,402 @@
+{
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const powered = () => root.dataset.power !== 'off';
+const seen = (el, fn, opt) => { const io = new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting, e)), opt); io.observe(el); return io; };
+const onPower = [];
+
+/* ---------- The switch: load shedding ---------- */
+const switches = $$('[data-power-switch]');
+const label = () => switches.forEach(b => b.setAttribute(b.getAttribute('role') === 'switch' ? 'aria-checked' : 'aria-pressed', String(powered())));
+function setPower(on, from) {
+  if (on === powered()) return;
+  const apply = () => { root.dataset.power = on ? 'on' : 'off'; label(); onPower.forEach(f => f(on)); };
+  if (!from || calm.matches || !document.startViewTransition) return apply();
+  const b = from.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(apply);
+  vt.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${R}px at ${x}px ${y}px)`] },
+    { duration: 620, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
+}
+let chosen = false; try { chosen = !!localStorage.getItem('kabir-power'); } catch {}
+switches.forEach(b => b.addEventListener('click', () => {
+  setPower(!powered(), b); chosen = true;
+  try { localStorage.setItem('kabir-power', powered() ? 'on' : 'off'); } catch {}
+}));
+const themeWatch = new MutationObserver(() => { const t = root.dataset.theme; if (t && !chosen) setPower(t !== 'dark'); });
+themeWatch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+label();
+
+/* ---------- Branches light up as the wire's head passes ---------- */
+{
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('lit'); io.unobserve(e.target); }
+  }), { rootMargin: '0px 0px -36% 0px' });
+  $$('.node,.branch').forEach(n => io.observe(n));
+}
+
+/* ---------- Hero wires, current and crows ---------- */
+{
+  const hero = $('.hero'), svg = $('.lines'), w1 = $('.w1'), w2 = $('.w2');
+  const pulses = $$('.pulse'), crows = $$('.crow'), spots = [.3, .37, .66];
+  let runs = [], places = [];
+  const lay = () => {
+    const h = hero.getBoundingClientRect(), p = $('.polebox').getBoundingClientRect(), b = $('.board').getBoundingClientRect();
+    if (!p.width) return;
+    const k = p.width / 120, ax = p.left - h.left, ay = p.top - h.top;
+    svg.setAttribute('viewBox', `0 0 ${h.width} ${h.height}`);
+    const S = [ax + 100 * k, ay + 16 * k], E = [b.left - h.left + 2, b.top - h.top + b.height * .3];
+    const drop = Math.min(110, (E[0] - S[0]) * .16);
+    w1.setAttribute('d', `M${S}Q${(S[0] + E[0]) / 2} ${(S[1] + E[1]) / 2 + drop} ${E}`);
+    w2.setAttribute('d', `M${ax + 60 * k} ${ay + 16 * k}Q${ax - 40} ${ay + 40} ${-60} ${ay - 20}`);
+    const len = w1.getTotalLength(), at = t => w1.getPointAtLength(len * t);
+    places = spots.map(at);
+    crows.forEach((c, i) => c.style.transform = `translate(${places[i].x}px,${places[i].y}px) scaleX(${i === 1 ? -1 : 1})`);
+    runs.forEach(a => a.cancel()); runs = [];
+    if (calm.matches) { pulses.forEach(q => q.style.visibility = 'hidden'); return; }
+    // The current is precomputed into transforms, so the compositor can run it alone.
+    const frames = Array.from({ length: 25 }, (_, i) => { const q = at(1 - i / 24); return { transform: `translate(${q.x}px,${q.y}px)` }; });
+    runs = pulses.map((q, i) => q.animate(frames, { duration: 2600, iterations: Infinity, delay: i * -1300 }));
+  };
+  const ro = new ResizeObserver(lay); ro.observe(hero);
+  document.fonts?.ready.then(lay);
+  seen(hero, v => runs.forEach(a => v ? a.play() : a.pause()));
+  onPower.push(on => {
+    if (calm.matches || scrollY > innerHeight) return;
+    crows.forEach((c, i) => {
+      const p = places[i]; if (!p) return;
+      const s = i === 1 ? -1 : 1, here = `translate(${p.x}px,${p.y}px) scaleX(${s})`;
+      const away = `translate(${p.x + 160 + i * 90}px,${p.y - 330 - i * 60}px) scaleX(1)`;
+      c.classList.add('up');
+      const a = c.animate([{ transform: here }, { transform: `translate(${p.x + 40 + i * 20}px,${p.y - 90}px) scaleX(1)`, offset: .3 }, { transform: away, offset: .62 }, { transform: `translate(${p.x - 60}px,${p.y - 120}px) scaleX(1)`, offset: .85 }, { transform: here }],
+        { duration: 3600 + i * 500, delay: i * 90, easing: 'ease-in-out' });
+      a.onfinish = () => c.classList.remove('up');
+    });
+  });
+}
+
+/* ---------- Phones: keep each app's engineering notes one tap away ---------- */
+if (matchMedia('(max-width: 860px)').matches) $$('.app .more').forEach(d => d.open = false);
+
+/* ---------- Work index: open a project row when its link is used ---------- */
+{
+  const open = () => {
+    const el = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (el && el.tagName === 'DETAILS') { el.open = true; }
+  };
+  addEventListener('hashchange', open); open();
+  $$('a[href^="#p-"]').forEach(a => a.addEventListener('click', () => { const el = $(a.getAttribute('href')); if (el?.tagName === 'DETAILS') el.open = true; }));
+}
+
+/* ---------- The import queue ---------- */
+{
+  const ROWS = 50, JOBS = 12, TRIES = 3, WORK = 2300;
+  const floor = $('#floor'), layer = $('.chips', floor), queueEl = $('.queue', floor), wEls = $$('.worker', floor);
+  const say = t => { $('#say').textContent = t; };
+  let jobs, queue, ok, errs, done, over, epoch = 0, visible = false, badNext = 0, geo;
+  const workers = wEls.map(el => ({ el, on: true, job: null, bar: null, pg: $('.pg i', el), ws: $('.ws', el) }));
+
+  const measure = () => {
+    const f = floor.getBoundingClientRect(), mid = el => { const r = el.getBoundingClientRect(); return [r.left - f.left + r.width / 2, r.top - f.top + r.height / 2]; };
+    const q = queueEl.getBoundingClientRect(), c = parseFloat(getComputedStyle(floor).getPropertyValue('--c'));
+    const cols = Math.max(6, Math.min(12, Math.floor((q.width - 24) / (c + 8))));
+    geo = { slot: i => [14 + c / 2 + (i % cols) * (c + 8), 44 + c / 2 + Math.floor(i / cols) * (c + 6)],
+      bay: workers.map(w => mid($('.bay', w.el))), b1: mid($('.b1', floor))[1], b2: mid($('.b2', floor))[1], ok: mid($('.tb.ok', floor)), er: mid($('.tb.er', floor)), out: f.width / 2 };
+  };
+  const tr = ([x, y]) => `translate(${x}px,${y}px)`;
+  function move(el, pts, ms, ease = 'cubic-bezier(.45,0,.3,1)') {
+    const to = tr(pts[pts.length - 1]);
+    el.style.transform = to;
+    if (calm.matches) return Promise.resolve();
+    let L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    const T = L[L.length - 1] || 1;
+    return el.animate(pts.map((p, i) => ({ transform: tr(p), offset: L[i] / T })), { duration: ms, easing: ease }).finished.catch(() => {});
+  }
+  const paint = () => {
+    const n = queue.length;
+    $('#qn').textContent = over ? (over === 'done' ? 'Empty' : 'Stopped') : `${n} job${n === 1 ? '' : 's'} waiting`;
+    $('#ok').textContent = ok; $('#er').textContent = errs.length;
+    $('#erm').textContent = errs.length ? `row ${errs[errs.length - 1]}: name is required` : 'nothing yet';
+    workers.forEach(w => { w.el.setAttribute('aria-pressed', String(w.on)); w.ws.textContent = !powered() ? 'No power' : !w.on ? 'Unplugged. Tap to restore' : w.job ? `Job ${w.job.id}, try ${w.job.tries} of ${TRIES}` : 'Idle'; });
+  };
+  const line = () => queue.forEach((j, i) => { if (j.slot !== i) { j.slot = i; move(j.el, [j.at, geo.slot(i)], 380); j.at = geo.slot(i); } });
+
+  function start() {
+    epoch++; layer.textContent = ''; ok = 0; errs = []; done = 0; over = null;
+    workers.forEach(w => { w.bar?.cancel(); w.job = null; });
+    jobs = Array.from({ length: JOBS }, (_, i) => {
+      const el = document.createElement('div'); el.className = 'chip'; el.textContent = i + 1;
+      const j = { id: i + 1, el, tries: 0, bad: 0, slot: i, at: geo.slot(i) };
+      el.style.transform = tr(j.at); layer.append(el); return j;
+    });
+    queue = jobs.slice();
+    paint(); tick();
+  }
+  function tick() {
+    if (!visible || over || !powered()) return;
+    for (const w of workers) if (w.on && !w.job && queue.length) run(w, queue.shift());
+    line(); paint();
+  }
+  async function run(w, j) {
+    const my = epoch, n = ++j.tries, k = workers.indexOf(w), bay = geo.bay[k];
+    w.job = j; j.slot = -1;
+    if (badNext && !j.bad) { j.bad = (j.id - 1) * ROWS + 7 + badNext * 11 % 40; badNext = 0; j.el.classList.add('bad'); }
+    const from = j.at; j.at = bay;
+    await move(j.el, [from, [geo.out, geo.slot(12)[1]], [geo.out, geo.b1], [bay[0], geo.b1], bay], 620);
+    if (my !== epoch || w.job !== j || j.tries !== n) return;
+    w.bar = w.pg.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: WORK * (.8 + ((j.id * 7) % 5) / 10), fill: 'forwards' });
+    try { await w.bar.finished; } catch { return; }
+    if (my !== epoch || w.job !== j) return;
+    w.bar.cancel(); w.job = null; done++;
+    const b2 = [bay[0], geo.b2];
+    if (j.bad) {
+      errs.push(j.bad);
+      const d = document.createElement('i'); d.className = 'dot'; layer.append(d);
+      move(d, [bay, b2, [geo.er[0], geo.b2], geo.er], 560).then(() => d.remove());
+      say(`Row ${j.bad} has no name. It is kept for the corrected file and the other 49 rows are saved.`);
+    }
+    ok += ROWS - (j.bad ? 1 : 0);
+    move(j.el, [bay, b2, [geo.ok[0], geo.b2], geo.ok], 560).then(() => j.el.remove());
+    if (done === JOBS) {
+      over = 'done'; say(errs.length ? `Import finished: ${ok} rows saved, ${errs.length} in the error file, none lost.` : `Import finished: all ${ok} rows saved.`);
+      setTimeout(() => { if (my === epoch) again(); }, 6500);
+    }
+    tick(); paint();
+  }
+  const again = () => { if (visible) { say('A new file came in. The import is running.'); start(); } else over = 'stale'; };
+  // Work in hand is never lost: it goes back to the front of the line.
+  function release(w) {
+    const j = w.job; if (!j) return null;
+    w.job = null; w.bar?.cancel();
+    if (j.tries >= TRIES) return j;
+    j.el.classList.add('re'); queue.unshift(j); queue.forEach((x, i) => { if (x !== j) x.slot = -2; }); j.slot = 0;
+    const cur = new DOMMatrix(getComputedStyle(j.el).transform); j.el.getAnimations().forEach(a => a.cancel());
+    const here = [cur.m41, cur.m42]; j.at = geo.slot(0);
+    move(j.el, here[1] < geo.b1 ? [here, geo.slot(0)] : [here, [here[0], geo.b1], [geo.out, geo.b1], [geo.out, geo.slot(12)[1]], geo.slot(0)], 620);
+    return null;
+  }
+  workers.forEach((w, i) => w.el.addEventListener('click', () => {
+    if (!powered()) return say('Load shedding: restore the main switch first. The queue is safe.');
+    w.on = !w.on;
+    if (!w.on) {
+      const j = w.job, dead = release(w);
+      if (dead) {
+        over = 'failed'; epoch++; workers.forEach(x => { x.bar?.cancel(); x.job = null; });
+        say(`Job ${dead.id} died on its third try, so the import stops and says so instead of failing quietly.`);
+      } else if (!workers.some(x => x.on)) say(`Nobody is working, and nothing is lost: ${queue.length} jobs wait in the queue.`);
+      else say(j ? `Worker ${i + 1} died holding job ${j.id}. The job is back at the front of the queue.` : `Worker ${i + 1} is unplugged. The others carry on.`);
+    } else say(`Worker ${i + 1} is back.`);
+    tick(); paint();
+  }));
+  $('#badrow').addEventListener('click', () => {
+    if (over) again();
+    badNext = (badNext || errs.length) + 1; say('A row with no name is hidden in the next job.'); });
+  $('#restart').addEventListener('click', () => { workers.forEach(w => w.on = true); say('The import is running.'); start(); });
+  onPower.push(on => {
+    if (!jobs) return;
+    if (!on) { workers.forEach(w => { const d = release(w); if (d) { d.tries--; queue.unshift(d); } }); queue.sort((a, b) => a.id - b.id); if (!over) say(`Load shedding. All ${queue.length} unfinished jobs are safe in the queue.`); }
+    else if (!over) say('Power is back. The queue picks up where it stopped.');
+    line(); paint(); setTimeout(tick, 500);
+  });
+  measure(); start(); if (!powered()) say(`Load shedding. All ${JOBS} jobs are safe in the queue. Restore the power to start.`);
+  const ro = new ResizeObserver(() => { measure(); queue.forEach((j, i) => { j.at = geo.slot(i); j.slot = i; j.el.style.transform = tr(j.at); }); workers.forEach((w, i) => { if (w.job) { w.job.at = geo.bay[i]; w.job.el.style.transform = tr(geo.bay[i]); } }); });
+  ro.observe(floor);
+  seen(floor, v => { visible = v; if (v) { if (over === 'stale') again(); else tick(); } }, { rootMargin: '80px' });
+}
+
+/* ---------- MoneyOS on the phone ---------- */
+{
+  const pin = $('.pin'), caps = $$('.caps .c'), shots = $$('.screen img'), phone = $('.phone'), steps = $('.steps');
+  const names = ['Overview', 'SMS', 'Tally up', 'Shop tab', 'Insights'], tilt = [[-16, 4], [-6, 2], [9, -1], [15, 3], [0, 0]];
+  let now = -1, tops = [];
+  const show = i => {
+    if (i === now) return; now = i;
+    caps.forEach((c, k) => c.classList.toggle('on', k === i));
+    shots.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
+    [...steps.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
+    if (!calm.matches) phone.style.transform = `rotateY(${tilt[i][0]}deg) rotateX(${tilt[i][1]}deg)`;
+  };
+  names.forEach((n, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', n);
+    b.addEventListener('click', () => scrollTo({ top: pin.offsetTop + (pin.offsetHeight - innerHeight) * (i / 4), behavior: calm.matches ? 'auto' : 'smooth' })); steps.append(b);
+  });
+  // Five invisible marks down the section say which screen is due. No scroll handler.
+  const io = new IntersectionObserver(es => { es.forEach(e => tops[e.target.dataset.i] = e.isIntersecting); const i = tops.lastIndexOf(true); if (i >= 0) show(i); }, { rootMargin: '0px 0px -50% 0px' });
+  names.forEach((_, i) => { const m = document.createElement('i'); m.dataset.i = i; m.style.cssText = `position:absolute;left:0;width:1px;height:${i === 4 ? 200 : 62}vh;top:calc(${i * 62}vh + ${i ? 19 : 0}vh)`; if (!i) m.style.height = '81vh'; pin.append(m); io.observe(m); });
+  show(0);
+  const lang = $('#lang'); let bn = false;
+  lang.addEventListener('click', () => {
+    bn = !bn; lang.setAttribute('aria-pressed', String(bn));
+    lang.innerHTML = bn ? 'English' : '<span lang="bn">বাংলা</span>';
+    shots.forEach((s, i) => { s.loading = 'eager'; s.src = `/home/img/m${i + 1}-${bn ? 'bn' : 'en'}.webp`; });
+  });
+}
+
+/* ---------- TripTrack: a bus nears your stop ---------- */
+{
+  const r = $('.route'), bus = $('.busw'), ping = $('.ping');
+  if (calm.matches) { bus.style.transform = 'translateX(58%)'; ping.classList.add('on'); }
+  else {
+    const a = bus.animate([[0, 0], [.09, .24], [.13, .24], [.28, .5], [.32, .5], [.52, .76], [.6, .76], [.8, 1], [1, 1]].map(([o, x]) => ({ offset: o, transform: `translateX(${x * 100}%)`, easing: 'ease-in-out' })), { duration: 15000, iterations: Infinity });
+    a.pause(); let t;
+    const look = () => { const p = (a.currentTime || 0) % 15000 / 15000; ping.classList.toggle('on', p > .4 && p < .62); };
+    const run = v => { clearInterval(t); if (v && powered()) { a.play(); t = setInterval(look, 250); } else a.pause(); };
+    let vis = false; seen(r, v => { vis = v; run(v); }); onPower.push(() => run(vis));
+  }
+}
+
+/* ---------- Chess: only legal moves ---------- */
+{
+  const P = {
+    p: 'M22.5 9a5.5 5.5 0 0 0-3.6 9.6C15.500 20.500 14 23.500 14 26.500c0 1.700.500 3 1.500 4.200C12 32.500 10 35.500 10 39h25c0-3.500-2-6.500-5.500-8.300 1-1.200 1.500-2.500 1.500-4.200 0-3-1.500-6-4.900-7.900A5.500 5.500 0 0 0 22.500 9Z',
+    r: 'M10 39h25v-4.500l-3.500-2.500-1-14 3.500-3V8h-5v3.500h-4V8h-5v3.500h-4V8h-5v7l3.500 3-1 14L10 34.500Z',
+    n: 'M12 39h22c1-12 0-23-9-27.500L23.500 7l-4 4.500C14 14 10.500 20 8.500 25.500c-.5 2 .5 4 2.500 4.500 2 .4 3.500-.6 5-2.200 2-.3 4-.8 5.500-2.300-1 5-9 6-9.500 13.500Z',
+    b: 'M10 39h25c-.5-3-3-4-6.500-4.500l-1-3.500c4-3 5-8 2.500-12L25 25l-2-1.500 4.500-8c-1.200-1.500-2.500-2.700-3.500-3.500a3.200 3.200 0 1 0-3 0c-5 4-11 13-3.500 19l-1 3.500C13 35 10.500 36 10 39Z',
+    q: 'M11 39h23l-1-5 5.500-17-7 6L30 11l-5 10.500L22.500 9 20 21.500 15 11l-1.500 12-7-6L12 34Z',
+    k: 'M11 39h23l-1-5.500c6-4 7.500-14-1-15-4-.4-7 1.500-7.500 4.500V13.500H28v-4h-3.500V6h-4v3.500H17v4h3.500V23c-.5-3-3.500-4.900-7.500-4.500-8.500 1-7 11-1 15Z' };
+  const FULL = { p: 'pawn', r: 'rook', n: 'knight', b: 'bishop', q: 'queen', k: 'king' };
+  const FEN = '5rk1/p4ppp/8/1b1pP3/1b6/2N5/PP3PPP/R3K2R w KQ d6 0 1';
+  const bd = $('#board'), out = $('#chsay'); let pos, past, sel, opts, last;
+  const cells = [];
+  for (let r = 7; r >= 0; r--) for (let f = 0; f < 8; f++) {
+    const b = document.createElement('button'), s = r * 8 + f; b.type = 'button'; b.className = 'sq' + ((r + f) % 2 ? '' : ' dk');
+    b.addEventListener('click', () => tap(s)); b.addEventListener('keydown', e => {
+      const d = { ArrowUp: 8, ArrowDown: -8, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault();
+      const t = s + d; if (t >= 0 && t < 64 && (Math.abs(d) === 8 || (t >> 3) === r)) cells[t].focus(); });
+    b.tabIndex = s === 4 ? 0 : -1; b.addEventListener('focus', () => cells.forEach(c => c.tabIndex = c === b ? 0 : -1));
+    cells[s] = b; bd.append(b);
+  }
+  const draw = () => cells.forEach((b, s) => {
+    const p = pos.sq[s], w = p && p === p.toUpperCase(), to = opts.some(m => m.to === s);
+    if (b.dataset.p !== (p || '')) { b.dataset.p = p || ''; b.innerHTML = p ? `<svg viewBox="0 0 45 45"><path d="${P[p.toLowerCase()]}" fill="${w ? '#fff' : '#0e211f'}" stroke="${w ? '#0e211f' : '#cfe9f3'}" stroke-width="1.6" stroke-linejoin="round"/></svg>` : ''; }
+    b.classList.toggle('sel', s === sel); b.classList.toggle('to', to); b.classList.toggle('cap', to && !!p); b.classList.toggle('last', !!last && (s === last.from || s === last.to));
+    b.setAttribute('aria-label', `${Chess.name(s)}${p ? `, ${w ? 'white' : 'black'} ${FULL[p.toLowerCase()]}` : ''}${to ? ', legal move' : ''}`);
+  });
+  const why = s => {
+    const p = pos.sq[s], n = FULL[p.toLowerCase()], raw = Chess.pseudo(pos, s), list = [...new Set(opts.map(m => Chess.name(m.to)))], chk = Chess.inCheck(pos, pos.w);
+    if (n === 'king') {
+      const lost = raw.filter(m => m.rook && !opts.some(o => o.to === m.to)), can = opts.filter(m => m.rook), side = m => m.to > m.from ? 'kingside' : 'queenside';
+      if (lost.length) return `The king may not castle ${lost.map(side).join(' or ')}: ${chk ? 'it is in check' : 'it would pass over or land on an attacked square'}.${can.length ? ` It can still castle ${can.map(side).join(' or ')}.` : ''}`;
+    }
+    if (!list.length) return !raw.length ? `That ${n} is blocked in.` : chk ? `Moving that ${n} does not answer the check.` : `That ${n} is pinned. If it moves, its own king is in check, so it has no legal move.`;
+    const ep = opts.find(m => m.ep !== undefined);
+    if (ep) return `En passant: the black pawn has just moved two squares, so this pawn may take it by moving to ${Chess.name(ep.to)}, for this one move only.`;
+    return `The ${n} can go to ${list.join(', ')}.`;
+  };
+  const turn = () => { const n = Chess.all(pos).length, c = Chess.inCheck(pos, pos.w), side = pos.w ? 'White' : 'Black'; return n ? `${side} to move${c ? ', and in check' : ''}.` : c ? `Checkmate. ${pos.w ? 'Black' : 'White'} wins.` : 'Stalemate, a draw.'; };
+  const pick = s => { sel = s; opts = Chess.moves(pos, s); out.textContent = why(s); draw(); };
+  function tap(s) {
+    const m = opts.find(o => o.to === s), p = pos.sq[s];
+    if (m) { past.push([pos, last]); pos = Chess.play(pos, m); last = m; sel = -1; opts = []; out.textContent = turn(); return draw(); }
+    if (p && (p === p.toUpperCase()) === pos.w) return s === sel ? clear() : pick(s);
+    if (sel >= 0) { out.textContent = `That is not a legal square for this ${FULL[pos.sq[sel].toLowerCase()]}.`; return; }
+    out.textContent = p ? `It is ${pos.w ? 'White' : 'Black'}'s turn.` : turn();
+  }
+  const clear = () => { sel = -1; opts = []; out.textContent = turn(); draw(); };
+  const reset = () => { pos = Chess.parse(FEN); past = []; last = null; clear(); };
+  $('#chreset').addEventListener('click', reset);
+  $('#chundo').addEventListener('click', () => { if (past.length) { [pos, last] = past.pop(); clear(); } else out.textContent = 'Nothing to take back yet.'; });
+  $$('[data-pick]').forEach(b => b.addEventListener('click', () => { reset(); pick(+b.dataset.pick); }));
+  reset(); pick(18);
+}
+
+/* ---------- The signed licence ---------- */
+{
+  const KEY = 'DkOkW1cKiBAQa6M3klid8Wa+hp9h02yhuXHG9C/u028=', SIG = 'QbAhbGWeKKIPYBD5Uh5s64ilVxdyLfvHTVB5gCafJ1QCfsrcRjp7BzfboMFdiwJFvPuwJDGgKn9Z01cSZuGCCg==';
+  const box = $('#lictext'), stamp = $('#stamp'), real = box.defaultValue, raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  $('#sig').textContent = SIG; let key, n = 0, was = null;
+  async function check() {
+    const my = ++n; let good;
+    try { key ??= await crypto.subtle.importKey('raw', raw(KEY), 'Ed25519', false, ['verify']); good = await crypto.subtle.verify('Ed25519', key, raw(SIG), new TextEncoder().encode(box.value)); }
+    catch { stamp.textContent = 'This browser cannot check Ed25519 signatures'; return; }
+    if (my !== n) return;
+    stamp.textContent = good ? 'Signature valid. The till opens.' : 'Forged. The software will not start.';
+    stamp.classList.toggle('no', !good);
+    if (was !== null && was !== good) { stamp.classList.remove('hit'); void stamp.offsetWidth; stamp.classList.add('hit'); }
+    was = good;
+  }
+  box.value = real; box.addEventListener('input', check);
+  $('#forge').addEventListener('click', () => { box.value = real.replace('"terminals":3,', '"terminals":30,'); check(); });
+  $('#unforge').addEventListener('click', () => { box.value = real; check(); });
+  check();
+}
+
+/* ---------- Seven years of evening peaks ---------- */
+{
+  const box = $('#chart'), cv = $('canvas', box), cur = $('.cur', box), dot = $('b', cur), scrub = $('#scrub'), evs = $('#evs');
+  const EV = [
+    ['2024-05-27', 'Cyclone Remal', 'The lowest evening peak in the data, the day after Cyclone Remal came ashore.'],
+    ['2022-10-24', 'Cyclone Sitrang', 'Second lowest: Cyclone Sitrang reached the coast that evening.'],
+    ['2020-05-20', 'Cyclone Amphan', 'Third lowest: Cyclone Amphan made landfall.'],
+    ['2023-11-17', 'Cyclone Midhili', 'Fourth lowest: Cyclone Midhili made landfall.'],
+    ['2022-10-04', 'Grid failure', 'The national grid failed that afternoon and most of the country went dark.'],
+    ['2026-06-28', 'Highest peak', 'The highest evening peak in the data.'],
+  ];
+  const SKIP = '2022-04-03', TOP = 20000, DAY = 864e5, fmt = n => Math.round(n).toLocaleString('en-US');
+  const nice = d => new Date(d + 'T00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  let rows = [], t0, N, W, H, base, at = -1, byDay = [];
+  const x = i => i / (N - 1) * W, y = v => 22 + (1 - v / TOP) * (base - 22);
+  function draw() {
+    if (!rows.length) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2.5), c = cv.getContext('2d'), css = getComputedStyle(box);
+    const ink = css.getPropertyValue('--ink').trim(), area = css.getPropertyValue('--area').trim(), red = css.getPropertyValue('--red').trim(), bg = css.getPropertyValue('--must').trim();
+    cv.width = W * dpr; cv.height = H * dpr; c.scale(dpr, dpr); c.clearRect(0, 0, W, H);
+    c.fillStyle = area; c.beginPath(); let openAt = null, lastX = 0;
+    const shut = () => { if (openAt !== null) { c.lineTo(lastX, base); c.lineTo(openAt, base); c.closePath(); openAt = null; } };
+    const step = Math.max(1, W / N);
+    for (let i = 0; i < N; i++) { const r = byDay[i]; if (!r || !r.peak) { if (!r || openAt === null || !byDay[i + 1]?.peak) shut(); continue; }
+      const X = x(i), Y = y(r.peak); if (openAt === null) { openAt = X; c.moveTo(X, base); } c.lineTo(X, Y); lastX = X + step; }
+    shut(); c.fill();
+    c.fillStyle = red;
+    for (let i = 0; i < N; i++) { const r = byDay[i]; if (r?.shed && r.date !== SKIP) c.fillRect(x(i), base + 4, Math.max(1.2, W / N), r.shed / TOP * (base - 22) * 2.4 > H - base - 26 ? H - base - 26 : r.shed / TOP * (base - 22) * 2.4); }
+    c.font = '600 14px "Anek Latin",sans-serif'; c.textBaseline = 'bottom';
+    for (const g of [5000, 10000, 15000]) { c.strokeStyle = bg; c.globalAlpha = .4; c.beginPath(); c.moveTo(0, y(g)); c.lineTo(W, y(g)); c.lineWidth = 1; c.stroke(); c.globalAlpha = 1; }
+    c.fillStyle = ink; c.fillText('20,000 MW', 0, 18);
+    c.fillStyle = bg; for (const g of [5000]) c.fillText(fmt(g) + ' MW', 6, y(g) + 18);
+    c.fillStyle = ink; c.textBaseline = 'alphabetic';
+    for (let Y = 2020; Y <= 2026; Y++) { const i = (Date.UTC(Y, 0, 1) - t0) / DAY, X = x(i); c.fillRect(X, base, 1.5, 9); if ((W > 520 || Y % 2 === 0) && X + 38 < W) c.fillText(Y, X + 5, H - 3); }
+    c.fillStyle = red; EV.forEach(([d]) => { const i = (Date.parse(d) - t0) / DAY, r = byDay[i]; if (!r) return; c.beginPath(); c.arc(x(i), y(r.peak), 5, 0, 7); c.fill(); c.lineWidth = 2; c.strokeStyle = bg; c.stroke(); });
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(N - 1, Math.round(i)));
+    for (let k = 0; k < 12; k++) { if (byDay[i + k]?.peak) { i += k; break; } if (byDay[i - k]?.peak) { i -= k; break; } }
+    const r = byDay[i]; if (!r || i === at) return; at = i;
+    cur.style.transform = `translateX(${x(i)}px)`; dot.style.transform = `translateY(${y(r.peak)}px)`;
+    const e = EV.find(v => v[0] === r.date);
+    $('#mw').textContent = fmt(r.peak); $('#dt').textContent = nice(r.date); $('#ev').textContent = e ? e[2] : r.date === SKIP ? 'The report prints 6,041 MW of load shedding, but supply met demand.' : '';
+    $('#gen').textContent = r.gen ? fmt(r.gen) + ' MW' : 'not given';
+    const old = r.date < '2024-12-31'; $('#shl').textContent = old ? 'Load shed' : 'Unserved';
+    $('#shed').textContent = old ? (r.shed === null ? 'not given' : fmt(r.shed) + ' MW') : (r.uns === null ? 'not given' : r.uns.toFixed(1) + ' MkWh');
+    $('.tmp').hidden = r.t === null; $('#tmp').textContent = r.t + ' °C';
+    scrub.value = i; scrub.setAttribute('aria-valuetext', `${nice(r.date)}, ${fmt(r.peak)} megawatts`);
+    [...evs.children].forEach((b, k) => b.setAttribute('aria-pressed', String(EV[k][0] === r.date)));
+  }
+  const size = () => { W = box.clientWidth; H = box.clientHeight; base = H - 78; draw(); const k = at; at = -1; if (k >= 0) go(k); };
+  fetch('/home/power.csv').then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+    const n = v => v === '' || v === undefined ? null : +v;
+    rows = t.trim().split('\n').slice(1).map(l => { const c = l.trim().split(','); return { date: c[0], peak: n(c[1]), gen: n(c[2]), shed: n(c[3]), uns: n(c[4]), t: n(c[5]) }; });
+    t0 = Date.parse(rows[0].date); N = (Date.parse(rows[rows.length - 1].date) - t0) / DAY + 1;
+    rows.forEach(r => byDay[(Date.parse(r.date) - t0) / DAY] = r); scrub.max = N - 1;
+    EV.forEach(([d, name]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = name; b.addEventListener('click', () => go((Date.parse(d) - t0) / DAY)); evs.append(b); });
+    size(); go((Date.parse(EV[0][0]) - t0) / DAY);
+    const ro = new ResizeObserver(size); ro.observe(box); document.fonts?.ready.then(draw); onPower.push(draw);
+    let left = 0, held = false, want = null;
+    const drag = e => { if (want === null) requestAnimationFrame(() => { go(want); want = null; }); want = (e.clientX - left) / W * (N - 1); };
+    box.addEventListener('pointerdown', e => { left = box.getBoundingClientRect().left; held = true; if (e.pointerType === 'mouse') box.setPointerCapture(e.pointerId); drag(e); });
+    box.addEventListener('pointerenter', () => { left = box.getBoundingClientRect().left; });
+    box.addEventListener('pointermove', e => { if (held || e.pointerType === 'mouse') drag(e); });
+    for (const n of ['pointerup', 'pointercancel']) box.addEventListener(n, () => held = false);
+    scrub.addEventListener('input', () => { const v = +scrub.value; go(v); });
+  }).catch(() => { box.style.height = 'auto'; box.textContent = 'The chart data did not load. Reload the page to try again.'; });
+}
+
+/* ---------- Home: windows light one by one ---------- */
+{
+  const home = $('.home');
+  $$('.win,.dropw', home).forEach(w => { const x = +(w.getAttribute('x') || w.getAttribute('d').match(/M([\d.]+)/)[1]); w.style.transitionDelay = `${100 + x * .72}ms`; });
+  seen(home, v => home.classList.toggle('lit', v), { threshold: .82 });
+  const b = $('#copy'); b.addEventListener('click', () => navigator.clipboard.writeText($('.mail a').textContent).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select the address above'; }).then(() => setTimeout(() => b.textContent = 'Copy the address', 2200)));
+}
+}

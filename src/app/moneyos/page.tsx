@@ -650,9 +650,9 @@ export default function MoneyOSPage() {
           </a>
           <p className="text-sm text-fg2">
             Made by {MY_DETAILS.name}.{" "}
-            <Link href="/" className={link}>
+            <a href="/" className={link}>
               View portfolio →
-            </Link>
+            </a>
           </p>
         </div>
       </main>
