@@ -450,9 +450,10 @@ export const PROJECTS: Project[] = [
     context: "Django · DRF · Celery · Redis",
     note: "Internal system · code is private — walkthrough on request.",
     description:
-      "BIFPCL's gate-pass approval system, extracted from the platform above into its own service. Requests route through multiple approvers, each transition modelled as an explicit finite state machine — so an approval can't land in an inconsistent or unrecoverable state. The core problem is correctness under concurrent, multi-step approvals.",
+      "The gate-pass system for workers at BIFPCL, extracted from the company's operations platform into its own service. It follows a pass from application through step-by-step approval to renewal or expiry. Each transition is modelled as an explicit finite state machine, so an approval can't land in an inconsistent or unrecoverable state, even when several people act at once.",
     highlights: [
       "Approval state machine on django-fsm — atomic and recoverable, no half-applied transitions",
+      "Correct-and-resubmit, renewal, automatic expiry and blocking; an interface in Bangla and English; 500+ automated tests",
       "JWT-authenticated API with bulk actions and CSV export",
       "Celery + Redis for background work and operational alerting",
     ],

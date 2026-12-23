@@ -105,6 +105,45 @@
     <p class="note">The shutter stands in for Row-Level Security. People, companies, places and pay are invented, and this is not the product's own screen. Breaks are unpaid here, and offline time still counts as work.</p>
     {{hr}}
     </article>
+    <article class="app ds" id="p-gatepass">
+    <header><div><h3>{{gateName}}</h3><p>{{gateOut}}</p><p class="st">{{gateState}}</p></div></header>
+    <div class="q branch">
+      <div class="q-text">
+        <h4>Does the gate open today?</h4>
+        <p>Habib has work on the other side. First the pass goes from desk to desk, and one “no” sends it back to the start. Later the days run out. You sit at every desk and hold the calendar, so try the gate whenever you like.</p>
+        <p class="say posay" id="gpsay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="gpplay">Play it for me</button><button class="btn" type="button" id="gptry">Try the gate</button></p>
+      </div>
+      <div>
+        <div class="gp" id="gp">
+          <div class="gp-card" id="gpcard">
+            <i class="gp-hole" aria-hidden="true"></i>
+            <div class="gp-top"><svg class="gp-face" viewBox="0 0 64 72" aria-hidden="true"><path fill="#dfe7e4" d="M0 0h64v72H0z"/><path fill="#ef7d1a" d="M8 72q0-22 24-22t24 22z"/><path fill="#ffe07a" d="M18 54h6v18h-6zM40 54h6v18h-6z"/><circle cx="32" cy="34" r="14" fill="#8b5a3a"/><path fill="#f5c62c" d="M14 28a18 17 0 0 1 36 0h5v5H9v-5z"/></svg>
+              <p><b>Habib</b><span>Worker, sent by an agency</span></p>
+              <svg class="gp-qr" viewBox="0 0 11 11" aria-hidden="true"><path fill="#fff" d="M0 0h11v11H0z"/><path fill="#14211f" d="M1 1h3v3H1zM7 1h3v3H7zM1 7h3v3H1zM5 2h1v1H5zM5 4h1v2H5zM7 5h1v1H7zM9 5h1v2H9zM6 7h1v1H6zM8 8h2v1H8zM5 9h2v1H5zM2 5h2v1H2z"/><path fill="#fff" d="M2 2h1v1H2zM8 2h1v1H8zM2 8h1v1H2z"/></svg></div>
+            <ol class="gp-desks" aria-label="Desks"></ol>
+            <p class="gp-st"><b id="gpst"></b><span id="gpleft"></span></p>
+          </div>
+          <div class="gp-road" aria-hidden="true">
+            <svg viewBox="0 0 600 216">
+              <path fill="var(--gs)" d="M0 0h600v216H0z"/><circle cx="82" cy="46" r="20" fill="var(--gl)"/>
+              <path fill="var(--gt)" d="M20 172q4-44 30-44t30 44zM120 172q4-34 24-34t24 34zM500 172q6-60 38-60t38 60z"/><path fill="var(--gb)" d="M404 172V84h84v88zM404 84l42-22 42 22z"/><path fill="var(--gl)" d="M420 100h16v16h-16zM456 100h16v16h-16zM420 130h16v16h-16zM456 130h16v16h-16z"/>
+              <path d="M0 118h262M0 140h262M0 160h262M508 118h92M508 140h92M508 160h92" stroke="var(--gf)" stroke-width="2.500"/><path d="M14 106v66M62 106v66M110 106v66M158 106v66M206 106v66M254 106v66M516 106v66M560 106v66" stroke="var(--gf)" stroke-width="5"/>
+              <path fill="var(--gg)" d="M0 172h600v44H0z"/><path fill="#f5c62c" d="M16 192h40v5H16zM96 192h40v5H96zM176 192h40v5h-40zM256 192h40v5h-40zM336 192h40v5h-40zM416 192h40v5h-40zM496 192h40v5h-40z"/>
+              <path fill="#e9dfcb" d="M272 82h76v90h-76z"/><path fill="#c8432b" d="M262 72h96v12h-96z"/><path fill="#17355c" d="M282 96h56v38h-56z"/><circle cx="310" cy="112" r="9" fill="#8b5a3a"/><path fill="#5f7fae" d="M294 134q0-14 16-14t16 14z"/><path fill="#17355c" d="M300 106q10-9 20 0z"/>
+              <path fill="#3b4a48" d="M362 118h14v58h-14z"/>
+            </svg>
+            <i class="gp-lamp"></i><i class="gp-boom"></i>
+            <svg class="gp-man" viewBox="0 0 34 74"><path fill="#24405f" d="M9 44h16v28h-6V52h-4v20H9z"/><path fill="#ef7d1a" stroke="#fff" stroke-width="1.500" d="M6 46V28a11 11 0 0 1 22 0v18z"/><path fill="#ffe07a" d="M11 22h3v24h-3zM20 22h3v24h-3z"/><circle cx="17" cy="11" r="7" fill="#8b5a3a"/><path fill="#f5c62c" d="M8 9a9 8 0 0 1 18 0h3v3H6V9z"/></svg>
+          </div>
+          <label class="gp-cal"><span id="gpd">Day 1</span><input type="range" id="gpday" min="1" max="200" value="41" aria-label="Day since the pass was given"></label>
+        </div>
+        <div class="verd"><button class="btn sun" type="button" id="gpa">Approve</button><button class="btn" type="button" id="gpb">Send back</button></div>
+      </div>
+    </div>
+    <p class="note">A simplified picture with an invented worker, not the company's own screen. The desks, their number and the 90 days are made up.</p>
+    {{gate}}
+    </article>
     <article class="app ds" id="p-reliable-background-import-system">
     <header><div><h3>{{jobName}}</h3><p>{{jobOut}}</p><p class="st">{{jobState}}</p></div></header>
     <div class="q branch">

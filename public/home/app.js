@@ -289,6 +289,89 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   seen(floor, v => { visible = v; if (v) { if (over === 'stale') again(); else tick(); } }, { rootMargin: '80px' });
 }
 
+/* ---------- Gatepass: does the gate open today? ---------- */
+{
+  // Four invented desks and an invented 90 days. The rules are the real ones: any refusal starts the round again,
+  // the last desk sets the date, a pass runs out by itself, a blocked one stops at once.
+  const DESK = [['Contract', 'the contract number is wrong'], ['Health', 'the medical paper is missing'], ['Safety', 'the safety training is not done'], ['Final', 'one paper is out of date']], RUN = 90, WARN = 15;
+  const box = $('#gp'), card = $('#gpcard'), desks = $('.gp-desks', box), lamp = $('.gp-lamp', box), boom = $('.gp-boom', box), man = $('.gp-man', box), road = $('.gp-road', box), cal = $('.gp-cal', box), range = $('#gpday'), A = $('#gpa'), Z = $('#gpb'), play = $('#gpplay');
+  const NEW = () => ({ n: 0, no: -1, day: 1, end: RUN, off: false });
+  let S = NEW(), k = 1, auto = false, still = true, visible = false, due = !calm.matches, timer = 0, job = null, at = -1, an = null, walks = 0;
+  const li = DESK.map(([w]) => { const e = document.createElement('li'); e.innerHTML = `${w}<i></i>`; desks.append(e); return e; });
+  const text = (s, v) => { const e = typeof s === 'string' ? $(s) : s; if (e.textContent !== v) e.textContent = v; }, say = t => text('#gpsay', t);
+  const given = () => S.n === DESK.length, left = () => S.end - S.day, live = () => given() && !S.off && left() >= 0;
+  const days = n => `${n} day${n === 1 ? '' : 's'}`;
+
+  function draw() {
+    const g = given(), l = left(), [st, note, col] = !g ? (S.no >= 0 ? [`Sent back by ${DESK[S.no][0]}`, '', '#c41523'] : [`Waiting at ${DESK[S.n][0]}`, `${S.n} of ${DESK.length}`, '#8a9995'])
+      : S.off ? ['Blocked', '', '#c41523'] : l < 0 ? ['Expired', `ended on day ${S.end}`, '#c41523'] : l <= WARN ? ['About to expire', `${days(l)} left`, '#e08a00'] : ['Valid', `${days(l)} left`, '#0c8a55'];
+    li.forEach((e, i) => { const s = i === S.no ? 'no' : i < S.n ? 'ok' : i === S.n && S.no < 0 ? 'now' : ''; if (e.dataset.s !== s) { e.dataset.s = s; e.classList.toggle('hit', !still && (s === 'ok' || s === 'no')); } text(e.lastChild, s === 'no' ? 'no' : s === 'ok' ? 'yes' : s === 'now' ? 'looking' : 'later'); });
+    text('#gpst', st); text('#gpleft', note); card.style.setProperty('--pc', col); card.dataset.q = g ? 1 : 0;
+    range.value = S.day; range.disabled = !g; cal.classList.toggle('off', !g); text('#gpd', `Day ${S.day}`); range.setAttribute('aria-valuetext', `Day ${S.day}, ${st}`);
+    const p = d => (d / 200 * 100).toFixed(1) + '%'; cal.style.setProperty('--bar', `linear-gradient(90deg,#35d07f ${p(S.end - WARN)},#f5c62c ${p(S.end - WARN)} ${p(S.end)},#ff6a5c ${p(S.end)})`);
+    text(A, !g ? (S.no >= 0 ? 'Fix and resend' : 'Approve') : S.end > RUN && l < 0 ? 'Start again' : 'Renew'); text(Z, !g ? 'Send back' : S.off ? 'Restore' : 'Block the pass');
+    A.setAttribute('aria-disabled', String(g && S.off)); Z.setAttribute('aria-disabled', String(!g && S.no >= 0));
+    text(play, calm.matches ? 'Next step' : auto ? 'Stop' : 'Play it for me');
+  }
+  const set = (s, t) => { S = { ...S, ...s }; draw(); if (t) say(t); };
+
+  // The walk to the gate. The answer is worked out once, at the scan, from the pass as it is then.
+  const at2 = x => `translate(${(x * k).toFixed(1)}px,${(112 * k).toFixed(1)}px)`, HOME = 44, STOP = 326, IN = 640;
+  const move = (a, b, ms) => { an?.cancel(); man.style.transform = at2(b); if (still) return Promise.resolve(); an = man.animate([{ transform: at2(a) }, { transform: at2(b) }], { duration: ms, easing: 'ease-in-out' }); return an.finished.catch(() => 0); };
+  const settle = () => { walks++; an?.cancel(); lamp.className = 'gp-lamp'; boom.classList.remove('up'); man.style.transform = at2(HOME); };
+  const why = () => !given() ? (S.no >= 0 ? `The gate stays shut. ${DESK[S.no][0]} sent the pass back, and nobody has corrected it yet.` : `The gate stays shut. ${DESK[S.n][0]} has not approved the pass, so there is no code to scan.`)
+    : S.off ? 'The gate stays shut. The pass is blocked, whatever its date says.' : left() < 0 ? `The gate stays shut. The pass ended on day ${S.end}, and today is day ${S.day}.` : `The guard scans the code, and the gate opens. ${left() ? `The pass is good for ${days(left())} more.` : 'This is its last day.'}`;
+  async function knock(t) {
+    settle(); const me = walks; await move(HOME, STOP, 900); if (me !== walks) return;
+    const ok = live(); lamp.classList.add(ok ? 'ok' : 'no'); say(t || why());
+    if (still) return;
+    if (!ok) { man.animate([0, -7, 5, -4, 0].map(d => ({ transform: at2(STOP + d) })), 420); setTimeout(() => { if (me === walks) move(STOP, HOME, 1100).then(() => me === walks && (lamp.className = 'gp-lamp')); }, 1300); return; }
+    boom.classList.add('up'); await new Promise(r => setTimeout(r, 480)); if (me !== walks) return;
+    await move(STOP, IN, 1200); if (me === walks) { boom.classList.remove('up'); lamp.className = 'gp-lamp'; man.style.transform = at2(HOME); man.animate([{ opacity: 0 }, { opacity: 1 }], 400); }
+  }
+
+  const yes = () => { const i = S.n; set({ n: i + 1 }, i + 1 < DESK.length ? `${DESK[i][0]} approves. The pass moves on to the next desk.` : `The last desk approves and sets the date. Only now does the pass get its code, good for ${RUN} days.`); };
+  const no = () => { settle(); set({ no: S.n }, `${DESK[S.n][0]} sends it back: ${DESK[S.n][1]}. The agency has to correct it.`); };
+  const fix = () => set({ n: 0, no: -1 }, 'The agency corrects it and sends it again. The approvals so far do not count: it starts at the first desk.');
+  const renew = () => { li.forEach((e, i) => { if (still) return; e.classList.remove('hit'); setTimeout(() => e.classList.add('hit'), 60 + i * 130); }); settle(); set({ end: S.end + RUN }, `The agency asks for more time, the renewal goes past the desks, and the pass now runs to day ${S.end + RUN}.`); };
+  const block = () => { settle(); set({ off: true }, 'An administrator blocks the pass. It stops working at once, with days still on it.'); };
+  const free = () => { settle(); set({ off: false }, 'The administrator restores the pass, and its old date counts again.'); };
+  const date = (d, t) => { settle(); set({ day: d }, t); };
+
+  const SHOW = [
+    [() => { settle(); S = NEW(); set({}, 'An agency asks for a pass for Habib. No desk has looked at it yet.'); }, 2600], [() => knock('Habib tries anyway. There is no code to scan, so the gate stays shut.'), 3900],
+    [yes, 1700], [no, 3300], [fix, 3500], [yes, 1300], [yes, 1300], [yes, 1300], [yes, 3300], [() => knock(), 4200],
+    [() => date(75, 'Day 75. With 15 days left, the system warns that the pass is about to expire.'), 3200], [() => date(91, 'Nobody renews it. On day 91 it expires by itself.'), 2200], [() => knock(), 3800],
+    [renew, 3400], [() => knock('Same worker, same pass, and the gate opens again.'), 4000], [block, 2200], [() => knock(), 3800], [() => { free(); say('The matter is cleared up, and an administrator restores the pass. Now try it yourself.'); }, 0],
+  ];
+  // One clock for the show; it waits while the scene is off the screen.
+  const later = (f, ms) => { clearTimeout(timer); job = f; timer = setTimeout(() => { if (visible) { job = null; f(); } }, ms); };
+  const drop = () => { clearTimeout(timer); job = null; };
+  function step() {
+    at = (at + 1) % SHOW.length; const [f, ms] = SHOW[at]; f();
+    if (!auto) return; if (ms) later(step, ms); else { auto = false; draw(); }
+  }
+  const mine = f => () => { due = false; auto = false; at = -1; drop(); f(); draw(); }; // a press takes over from the show
+  play.addEventListener('click', () => { due = false; drop(); if (calm.matches) step(); else if (auto) { auto = false; draw(); } else { auto = true; at = -1; step(); } });
+  $('#gptry').addEventListener('click', mine(() => knock()));
+  A.addEventListener('click', mine(() => {
+    if (!given()) return settle(), S.no >= 0 ? fix() : yes();
+    if (S.off) return say('A blocked pass cannot be renewed. Restore it first.');
+    if (S.end > RUN && left() < 0) { settle(); S = NEW(); return say('A new application. The pass is back at the first desk.'); }
+    if (left() > WARN) return say(`There are still ${days(left())} on the pass. Move the calendar closer to the end first.`);
+    if (S.end > RUN) return say(`This story renews once. Move the calendar past day ${S.end} to see it end.`);
+    renew();
+  }));
+  Z.addEventListener('click', mine(() => { if (!given()) return S.no >= 0 ? say('It is already back with the agency. Correct it and send it again.') : no(); S.off ? free() : block(); }));
+  range.addEventListener('input', mine(() => { const d = +range.value; date(d); say(S.off ? `Day ${d}. The pass is still blocked.` : left() < 0 ? `Day ${d}. The pass has expired by itself.` : left() <= WARN ? `Day ${d}. About to expire: time to renew.` : `Day ${d}. The pass is valid.`); }));
+
+  const measure = () => { k = road.clientWidth / 600; road.style.setProperty('--k', k); settle(); };
+  // Opens on a working pass, before the first showing.
+  S = { n: 4, no: -1, day: 41, end: 2 * RUN, off: false }; measure(); draw(); say('The pass is valid today. Try the gate, or move the calendar.'); still = calm.matches;
+  let w0 = road.clientWidth; new ResizeObserver(() => { if (road.clientWidth !== w0) { w0 = road.clientWidth; measure(); } }).observe(road);
+  seen(box, v => { visible = v; if (!v) return; if (due) { due = false; auto = true; at = -1; step(); } else if (job) later(job, 500); }, { threshold: .55 });
+}
+
 /* ---------- MoneyOS: where did the month go? ---------- */
 {
   const IC = {
