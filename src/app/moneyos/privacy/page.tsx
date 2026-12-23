@@ -162,7 +162,7 @@ const SECTIONS: Section[] = [
           </li>
           <li>
             <strong>Google Drive backups:</strong> in the app, Backup &amp; restore
-            ▸ delete a backup; or delete the delete the &ldquo;MoneyOS&rdquo; folder in yourldquo;ExpenseTrackerBackupsdelete the &ldquo;MoneyOS&rdquo; folder in yourrdquo; folder in your
+            ▸ delete a backup; or delete the &ldquo;ExpenseTrackerBackups&rdquo; folder in your
             Drive. To remove the hidden key as well, open Google Drive on the web
             ▸ Settings ▸ Manage apps ▸ MoneyOS ▸ Delete hidden app data, and remove
             its access in your Google Account ▸ Security ▸ Your connections to third-party apps &amp; services.

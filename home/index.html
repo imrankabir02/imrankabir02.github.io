@@ -66,13 +66,15 @@
   <div class="in">
     <h2 class="node">{{backendTitle}}</h2>
     <p class="sum">{{backendSum}}</p>
+    <article class="app ds">
+    <header><div><h3>{{jobName}}</h3><p>{{jobOut}}</p></div></header>
     <div class="q branch">
       <div class="q-text">
-        <h3>Pull the plug on a worker</h3>
+        <h4>Pull the plug on a worker</h4>
         <p>A file of 600 contacts is being imported. It is split into jobs of 50 rows, and three workers share the queue. Tap a worker while it is busy: its job goes back in line and another worker finishes it.</p>
         <p class="acts"><button class="btn" type="button" id="badrow">Slip in a bad row</button><button class="btn" type="button" id="restart">Start over</button></p>
         <p class="say" id="say" role="status">The import is running.</p>
-        <p class="note">A simplified, sped-up demo in your browser, using the rules of my <a href="https://github.com/imrankabir02/ReliableBackgroundImportSystem">Reliable Background Import System</a>: 50 rows a job, three tries each, and every bad row kept for a corrected file.</p>
+        <p class="note">A simplified, sped-up demo in your browser, using the project's own rules: 50 rows a job, three tries each, and every bad row kept for a corrected file. <a href="#p-reliable-background-import-system">Read about the project</a></p>
       </div>
       <div class="floor" id="floor">
         <div class="queue"><span>Queue</span><b id="qn">12 jobs waiting</b></div>
@@ -87,6 +89,7 @@
         <div class="chips" aria-hidden="true"></div>
       </div>
     </div>
+    </article>
   </div>
 </section>
 <section class="f white">
@@ -158,12 +161,14 @@
   <div class="in">
     <h2 class="node">{{fullstackTitle}}</h2>
     <p class="sum">{{fullstackSum}}</p>
+    <article class="app ds">
+    <header><div><h3>{{posName}}</h3><p>{{posOut}}</p></div></header>
     <div class="lic branch">
       <div class="lic-t">
-        <h3>Forge this licence</h3>
+        <h4>Forge this licence</h4>
         <p>WPOS runs on the customer's own server, so nobody is there to stop them editing the licence. The signature does that. Change anything, even one digit, and the check fails.</p>
         <p class="acts"><button class="btn" type="button" id="forge">Give it 30 terminals</button><button class="btn" type="button" id="unforge">Put it back</button></p>
-        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses.</p>
+        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses. <a href="#p-wpos">Read about the project</a></p>
       </div>
       <div class="paper" id="paper">
         <label for="lictext">Licence</label>
@@ -172,6 +177,7 @@
         <p class="stamp" id="stamp" role="status">Checking the signature</p>
       </div>
     </div>
+    </article>
   </div>
 </section>
 <section class="f white">
