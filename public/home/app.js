@@ -385,25 +385,182 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   reset(); pick(18);
 }
 
-/* ---------- The signed licence ---------- */
+/* ---------- WPOS: 24 fans, two warehouses, one till ---------- */
 {
+  const PRICE = 3200, PART = 5000, GY = 247, Y0 = 88; // GY: the ground, for a carton's top edge. Y0: the top of the picture
+  const depot = $('#depot'), goods = $('.goods', depot), yard = $('.yard', depot), lnEl = $('.ln', depot), lorry = $('.lorry', depot), cust = $('.cust', depot);
+  const [play, cutB, signEl] = ['#poplay', '#pocut', '#posign'].map(s => $(s));
+  const set = (el, v) => { if (el.textContent !== v) el.textContent = v; }, tk = n => (n < 0 ? '-' : '') + '৳' + Math.abs(n).toLocaleString('en-US'), many = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const say = t => set($('#posay'), t);
+  const PLACE = {
+    w1: { cap: 16, at: i => [109 + i % 4 * 34, 246 - 29 * (i / 4 | 0) - (i > 3 ? 3 : 0)] },
+    w2: { cap: 12, at: i => [273 + i % 3 * 34, 246 - 29 * (i / 3 | 0) - (i > 2 ? 3 : 0)] },
+    shop: { cap: 9, at: i => [402 + i % 3 * 34, 246 - 29 * (i / 3 | 0) - (i > 2 ? 3 : 0)] },
+  };
+  const boxes = Array.from({ length: 24 }, () => { const el = document.createElement('i'); el.className = 'bx'; goods.insertBefore(el, cust); return { el, xy: [40, GY] }; });
+  let k = 1, y1 = 0, gen = 0, run = 0, still = calm.matches, joined = true, forged = false, visible = false, due = !calm.matches, next = 0, wake = [];
+  let held, out, books, wait, slips; // what is where, what has left, what the server knows, what waits on the till
+  const css = ([x, y]) => `translate(${(x * k).toFixed(1)}px,${((y - Y0) * k).toFixed(1)}px)`;
+  const total = () => held.w1.length + held.w2.length + held.shop.length;
+
+  function go(b, pts, ms, delay = 0) {
+    let from = b.xy;
+    if (b.an?.playState === 'running') { const m = new DOMMatrix(getComputedStyle(b.el).transform); from = [m.m41 / k, m.m42 / k + Y0]; }
+    b.an?.cancel();
+    b.xy = pts[pts.length - 1]; b.el.style.transform = css(b.xy); b.el.style.opacity = 1;
+    if (still) return Promise.resolve();
+    const all = [from, ...pts], L = [0];
+    for (let i = 1; i < all.length; i++) L.push(L[i - 1] + Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]));
+    const len = L[L.length - 1] || 1;
+    b.an = b.el.animate(all.map((p, i) => ({ transform: css(p), offset: L[i] / len })), { duration: ms, delay, easing: 'cubic-bezier(.4,0,.3,1)', fill: 'backwards' });
+    return b.an.finished.catch(() => {});
+  }
+  const ghost = (el, frames, ms) => { if (!still) { el.style.visibility = 'visible'; el.getAnimations().forEach(a => a.cancel()); el.animate(frames, { duration: ms, fill: 'backwards' }).finished.then(() => { el.style.visibility = 'hidden'; }, () => {}); } };
+  const put = (b, where) => { const l = held[where]; l.push(b); return PLACE[where].at(l.length - 1); };
+  const book = (d, my) => { if (my !== gen) return; for (const i in d) books[i] += d[i]; paint(); };
+
+  function paint() {
+    const n = wait.length;
+    for (const i of ['w1', 'w2', 'shop']) set($('#b' + i), String(books[i]));
+    set($('#bcash'), tk(books.cash)); set($('#bchq'), tk(books.chq)); set($('#bdue'), books.chq ? 'dated 30 January' : 'none');
+    set($('#bksay'), n ? `${many(n, 'sale')} behind` : 'up to date');
+    set($('#lnsay'), !joined ? (n ? `Line cut. ${many(n, 'sale')} kept on the till.` : 'Line cut. Nothing is waiting yet.') : 'The till and the server are joined.');
+    set(cutB, joined ? 'Cut the line' : 'Join the line');
+    set(signEl, forged ? 'Closed' : 'Shop');
+    depot.classList.toggle('cut', !joined); depot.classList.toggle('late', n > 0); depot.classList.toggle('shut2', forged);
+  }
+  // Slips are drawn in pixels, because the strip under the picture does not scale.
+  const px = (x, y) => `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+  const TILL = () => px(532 * k - 8, (210 - Y0) * k), REST = i => px(532 * k - 34 - Math.min(i, 4) * 19, y1 + 13), DOWN = () => px(532 * k - 8, y1 + 48);
+  function ring(d, delay) { // one sale or refund, on paper
+    const my = gen, el = document.createElement('i'); el.className = 'slip'; goods.append(el);
+    if (!joined) {
+      const i = wait.length; wait.push({ d, el }); el.style.transform = REST(i);
+      if (!still) el.animate([{ transform: TILL(), opacity: 0 }, { transform: TILL(), opacity: 1, offset: .15 }, { transform: REST(i) }], { duration: 650, delay, easing: 'ease-in-out', fill: 'backwards' });
+      return paint();
+    }
+    drop(el, d, my, TILL(), delay);
+  }
+  function drop(el, d, my, from, delay) {
+    el.style.transform = DOWN();
+    const end = () => { el.remove(); book(d, my); };
+    if (still) return end();
+    const mid = px(532 * k - 8, y1 + 4);
+    el.getAnimations().forEach(a => a.cancel());
+    el.animate([{ transform: from }, { transform: mid, offset: .55 }, { transform: DOWN(), opacity: 1, offset: .92 }, { transform: DOWN(), opacity: 0 }], { duration: 700, delay, easing: 'ease-in', fill: 'backwards' }).finished.then(end, () => {});
+  }
+
+  function clear() {
+    gen++; joined = true; held = { w1: [], w2: [], shop: [] }; out = []; books = { w1: 0, w2: 0, shop: 0, cash: 0, chq: 0 }; wait = [];
+    $$('.slip', goods).forEach(e => e.remove());
+    boxes.forEach(b => { b.an?.cancel(); b.xy = [40, GY]; b.el.style.opacity = 0; b.el.style.transform = css(b.xy); });
+    paint();
+  }
+  const NO = () => forged && (say('The software will not start with a changed licence. Put the 3 back first.'), true);
+  function deliver(list) {
+    const my = gen, n = list.length, first = Math.ceil(n * 14 / 24);
+    ghost(lorry, [{ transform: css([-118, 206]) }, { transform: css([-14, 206]), offset: .2 }, { transform: css([-14, 206]), offset: .78 }, { transform: css([-118, 206]) }], 3600);
+    list.forEach((b, i) => {
+      const w = i < first ? 'w1' : 'w2', to = put(b, w);
+      b.an?.cancel(); b.xy = [62, 226];
+      go(b, [[96, GY], [to[0], GY], to], 900, 800 + i * 70).then(() => book({ [w]: 1 }, my));
+      if (!still) b.el.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 800 + i * 70 });
+    });
+    say(`A lorry brings ${many(n, 'ceiling fan')}. The purchase is booked in: ${first} to warehouse 1 and ${n - first} to warehouse 2.`);
+  }
+  function restock(from) {
+    if (!total() || (!held.w1.length && !held.w2.length)) { const l = out.splice(0); return l.length ? deliver(l.map(o => o.b)) : say('Both warehouses are empty.'); }
+    from ??= held.w2.length ? 'w2' : 'w1';
+    const n = Math.min(6, PLACE.shop.cap - held.shop.length, held[from].length), my = gen;
+    if (!n) return say('The shop shelf is full. Sell something first.');
+    for (let i = 0; i < n; i++) {
+      const b = held[from].pop(), to = put(b, 'shop');
+      go(b, [[b.xy[0], GY], [to[0], GY], to], 1100, i * 110).then(() => book({ [from]: -1, shop: 1 }, my));
+    }
+    say(`${many(n, 'fan')} ${n === 1 ? 'moves' : 'move'} from warehouse ${from[1]} to the shop. Nothing is bought or sold, so the total is still ${total()}.`);
+  }
+  const visit = ms => ghost(cust, [{ transform: css([606, 210]) }, { transform: css([570, 210]), offset: .25 }, { transform: css([570, 210]), offset: .7 }, { transform: css([606, 210]) }], ms);
+  function sell(n) {
+    if (NO()) return;
+    const have = held.shop.length;
+    if (have < n) return say(have ? `The builder wants four, and the shelf has ${have}. Restock the shop first.` : 'The shelf is empty. Restock the shop first.');
+    visit(2000);
+    for (let i = 0; i < n; i++) { const b = held.shop.pop(); out.push({ b, cash: n === 1 }); go(b, [[516, 212], [630, 226]], 900, 450 + i * 130); }
+    const due = n * PRICE - PART;
+    ring(n === 1 ? { shop: -1, cash: PRICE } : { shop: -n, cash: PART, chq: due }, 700);
+    say(n === 1
+      ? joined ? `One fan sold for ${tk(PRICE)} in cash. Stock and cash change together.` : 'One fan sold with the line cut. The sale is kept on the till.'
+      : `A builder takes four: ${tk(PART)} in cash now, and a cheque for ${tk(due)} dated 30 January.${joined ? '' : ' The line is still cut.'}`);
+  }
+  function back() {
+    if (NO()) return;
+    const i = out.findLastIndex(o => o.cash);
+    if (i < 0) return say('No cash sale to take back yet. Sell a fan first.');
+    if (held.shop.length >= PLACE.shop.cap) return say('The shop shelf is full. Sell something first.');
+    const { b } = out.splice(i, 1)[0], to = put(b, 'shop');
+    visit(2000); go(b, [[516, 212], to], 1000, 450); ring({ shop: 1, cash: -PRICE }, 700);
+    say(`A customer brings one back. The fan returns to the shelf, and ${tk(PRICE)} goes back to the customer.`);
+  }
+  const tell = t => set($('#cutsay'), t);
+  function line(on) {
+    joined = on; const list = on ? wait.splice(0) : [], my = gen;
+    if (on) list.forEach(({ d, el }, i) => drop(el, d, my, REST(i), i * 420));
+    paint();
+    tell(on ? 'Every sale goes straight to the server.' : 'The till sells on its own. The books on the server fall behind.');
+    if (on && list.length) { say(`The line is back, and ${many(list.length, 'waiting sale')} ${list.length === 1 ? 'goes' : 'go'} to the server. The books match the shelf again.`); }
+    else say(on ? 'The line is back. Nothing was waiting.' : 'The line to the server is cut. Try selling a fan.');
+  }
+
+  // The first showing walks through one day of the shop, then leaves it to the visitor.
+  const STORY = [[() => deliver(boxes), 5200], [() => restock('w2'), 3600], [() => sell(1), 3400], [() => line(false), 2300], [() => sell(1), 2900], [() => sell(4), 4300], [() => line(true), 4600], [back, 0]];
+  const label = () => set(play, calm.matches ? 'Next step' : run ? 'Stop' : 'Play the story');
+  const rest = ms => new Promise(r => setTimeout(() => visible ? r() : wake.push(r), ms));
+  let token = 0;
+  const halt = () => { token++; run = 0; due = false; label(); };
+  async function story() {
+    const my = ++token; run = 1; due = false; label(); clear(); if (forged) forge();
+    for (const [f, ms] of STORY) { f(); if (ms) await rest(ms); if (my !== token) return; }
+    run = 0; label();
+  }
+  const act = f => () => { halt(); f(); };
+  play.addEventListener('click', () => {
+    if (calm.matches) { if (next >= STORY.length) next = 0; if (!next) clear(); STORY[next++][0](); } else if (run) halt(); else story();
+  });
+  $('#pomove').addEventListener('click', act(() => restock()));
+  $('#posell').addEventListener('click', act(() => sell(1)));
+  $('#pofour').addEventListener('click', act(() => sell(4)));
+  $('#poback').addEventListener('click', act(back));
+  cutB.addEventListener('click', act(() => line(!joined)));
+
+  /* The signed licence, checked for real */
   const KEY = 'DkOkW1cKiBAQa6M3klid8Wa+hp9h02yhuXHG9C/u028=', SIG = 'QbAhbGWeKKIPYBD5Uh5s64ilVxdyLfvHTVB5gCafJ1QCfsrcRjp7BzfboMFdiwJFvPuwJDGgKn9Z01cSZuGCCg==';
-  const box = $('#lictext'), stamp = $('#stamp'), real = box.defaultValue, raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  $('#sig').textContent = SIG; let key, n = 0, was = null;
+  const stamp = $('#stamp'), raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  let key, seq = 0, seats = 3, was = null;
   async function check() {
-    const my = ++n; let good;
-    try { key ??= await crypto.subtle.importKey('raw', raw(KEY), 'Ed25519', false, ['verify']); good = await crypto.subtle.verify('Ed25519', key, raw(SIG), new TextEncoder().encode(box.value)); }
-    catch { stamp.textContent = 'This browser cannot check Ed25519 signatures'; return; }
-    if (my !== n) return;
-    stamp.textContent = good ? 'Signature valid. The till opens.' : 'Forged. The software will not start.';
-    stamp.classList.toggle('no', !good);
+    const my = ++seq; let good;
+    try {
+      key ??= await crypto.subtle.importKey('raw', raw(KEY), 'Ed25519', false, ['verify']);
+      good = await crypto.subtle.verify('Ed25519', key, raw(SIG), new TextEncoder().encode(`{"customer":"Sample Store","terminals":${seats},"valid_until":"2027-12-31"}`));
+    } catch { stamp.textContent = 'This browser cannot check Ed25519 signatures'; return; }
+    if (my !== seq) return;
+    forged = !good; paint();
+    stamp.textContent = good ? 'Signature valid' : 'Forged. It will not start'; stamp.classList.toggle('no', !good);
     if (was !== null && was !== good) { stamp.classList.remove('hit'); void stamp.offsetWidth; stamp.classList.add('hit'); }
     was = good;
   }
-  box.value = real; box.addEventListener('input', check);
-  $('#forge').addEventListener('click', () => { box.value = real.replace('"terminals":3,', '"terminals":30,'); check(); });
-  $('#unforge').addEventListener('click', () => { box.value = real; check(); });
-  check();
+  function forge() { seats = seats === 3 ? 30 : 3; $('#licn').textContent = seats; $('#forge').textContent = seats === 3 ? 'Change it to 30' : 'Put the 3 back'; return check(); }
+  $('#forge').addEventListener('click', act(() => forge().then(() => say(forged ? 'One changed figure breaks the signature, so the shop stays closed.' : 'The licence is as it was signed, and the shop is open.'))));
+
+  const measure = () => {
+    k = yard.clientWidth / 600; y1 = lnEl.offsetTop; depot.style.setProperty('--k', k);
+    boxes.forEach(b => { b.an?.finish(); b.el.style.transform = css(b.xy); }); wait.forEach((w, i) => { w.el.style.transform = REST(i); });
+  };
+  // Opens on the finished day; the story then starts from the lorry.
+  still = true; k = yard.clientWidth / 600; y1 = lnEl.offsetTop; clear(); STORY.forEach(([f]) => f()); next = STORY.length; measure(); label();
+  Promise.resolve().then(() => { still = calm.matches; });
+  tell('Every sale goes straight to the server.'); check();
+  let w0 = yard.clientWidth; new ResizeObserver(() => { if (yard.clientWidth !== w0) { w0 = yard.clientWidth; measure(); } }).observe(yard);
+  seen(depot, v => { visible = v; if (!v) return; wake.splice(0).forEach(r => r()); if (due) story(); }, { threshold: .55 });
 }
 
 /* ---------- Seven years of evening peaks ---------- */

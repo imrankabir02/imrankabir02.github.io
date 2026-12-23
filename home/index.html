@@ -204,20 +204,44 @@
     <p class="sum">{{fullstackSum}}</p>
     <article class="app ds" id="p-wpos">
     <header><div><h3>{{posName}}</h3><p>{{posOut}}</p><p class="st">{{posState}}</p></div></header>
-    <div class="lic branch">
-      <div class="lic-t">
-        <h4>Forge this licence</h4>
-        <p>WPOS runs on the customer's own server, so nobody is there to stop them editing the licence. The signature does that. Change anything, even one digit, and the check fails.</p>
-        <p class="acts"><button class="btn" type="button" id="forge">Give it 30 terminals</button><button class="btn" type="button" id="unforge">Put it back</button></p>
-        <p class="note">Sample licence. Your browser checks a real Ed25519 signature, the kind WPOS uses.</p>
+    <div class="q branch" id="depotq">
+      <div class="q-text">
+        <h4>Follow 24 fans from the lorry to the till</h4>
+        <p>Goods come in, wait in two warehouses, move to the shop and go out over the counter. Then cut the line to the server: the till keeps selling, and the books catch up when the line is back.</p>
+        <p class="say posay" id="posay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="poplay">Play the story</button><button class="btn" type="button" id="pomove">Restock the shop</button><button class="btn" type="button" id="posell">Sell a fan</button><button class="btn" type="button" id="pofour">Sell four, part by cheque</button><button class="btn" type="button" id="poback">Take one back</button></p>
       </div>
-      <div class="paper" id="paper">
-        <label for="lictext">Licence</label>
-        <textarea id="lictext" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">{"customer":"Sample Store","terminals":3,"valid_until":"2027-12-31"}</textarea>
-        <p class="sig"><span>Signature</span><code id="sig"></code></p>
-        <p class="stamp" id="stamp" role="status">Checking the signature</p>
+      <div>
+        <div class="depot" id="depot">
+          <div class="yard" aria-hidden="true">
+            <svg viewBox="0 88 600 212">
+              <path class="hill" d="M0 214C80 168 170 196 260 178S470 150 600 186V272H0Z"/>
+              <g class="tree"><path d="M40 272q6-62-4-124l8-1q11 64 6 125z"/><path d="M39 150q-30-17-37 9 21-11 37-4-26 5-27 27 14-18 29-23 6 9 4 29 13-22 3-29 19 1 30 19 2-22-25-26 15-10 31 0-7-21-31-10 3-16 21-20-26-5-26 18-4-8-9 10z"/></g>
+              <path class="soil" d="M0 272H600V300H0Z"/>
+              <path class="wal" d="M98 142H254V272H98ZM262 142H384V272H262ZM392 168H566V272H392Z"/>
+              <path class="ins" d="M104 152H248V272H104ZM268 152H378V272H268ZM398 180H560V272H398Z"/>
+              <path class="tn" d="M90 144L104 108H248L262 144ZM254 144L268 108H378L392 144Z"/><path class="tn t2" d="M384 172L398 138H562L576 172Z"/>
+              <path class="brd" d="M104 243.500H248M104 214.500H248M104 185.500H248M268 243.500H378M268 214.500H378M268 185.500H378M398 243.500H502M398 214.500H502"/>
+              <path class="cnt" d="M508 238H558V272H508Z"/><path class="stand" d="M530 232h6v7h-6z"/><rect class="till" x="514" y="207" width="38" height="26" rx="3"/>
+              <path class="cab" d="M532 272V300"/>
+              <text x="176" y="137">1</text><text x="323" y="137">2</text><text x="480" y="164" class="sg" id="posign">Shop</text>
+            </svg>
+          </div>
+          <div class="ln"><p id="lnsay"></p><i class="cb u" aria-hidden="true"></i><i class="cb d" aria-hidden="true"></i></div>
+          <div class="books">
+            <p><b>The shop's own server</b><span id="bksay"></span></p>
+            <ul><li><span>Warehouse 1</span><b id="bw1"></b><small>fans</small></li><li><span>Warehouse 2</span><b id="bw2"></b><small>fans</small></li><li class="lag"><span>Shop</span><b id="bshop"></b><small>fans</small></li><li class="lag m"><span>Cash</span><b id="bcash"></b><small>in the till</small></li><li class="lag m"><span>Cheques due</span><b id="bchq"></b><small id="bdue">none</small></li></ul>
+          </div>
+          <div class="goods" aria-hidden="true">
+            <svg class="lorry" viewBox="0 0 104 62"><path d="M30 2H102V48H30Z" class="bed"/><path d="M2 48V30L10 14H28V48Z" class="cabn"/><path d="M7 30L13 18H23V30Z" class="gl"/><path d="M0 46H104V52H0Z" class="ch"/><circle cx="18" cy="53" r="9"/><circle cx="84" cy="53" r="9"/><circle cx="18" cy="53" r="3.500" class="hub"/><circle cx="84" cy="53" r="3.500" class="hub"/></svg>
+            <svg class="cust" viewBox="0 0 24 52"><circle cx="12" cy="8" r="7" class="hd"/><path d="M3 52V26a9 9 0 0 1 18 0V52h-7V38h-4v14z" class="bd"/></svg>
+          </div>
+        </div>
+        <div class="wall"><button class="btn sun" type="button" id="pocut">Cut the line</button><p id="cutsay" role="status"></p></div>
+        <div class="seal"><p><b>Licence</b> Sample Store, <b id="licn">3</b> terminals, until 31 Dec 2027</p><p class="stamp" id="stamp" role="status">Checking the signature</p><button class="btn" type="button" id="forge">Change it to 30</button></div>
       </div>
     </div>
+    <p class="note">The goods, shop, prices and dates are invented, and this is a picture of the work, not the product's own screen. The licence check is real: your browser verifies an Ed25519 signature, the kind WPOS uses.</p>
     {{pos}}
     </article>
   </div>

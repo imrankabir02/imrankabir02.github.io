@@ -350,14 +350,14 @@ export const PROJECTS: Project[] = [
     ownership: "SOLO",
     status: "In development",
     outcome:
-      "Software installed on a customer's own server that still can't run without a signed licence.",
+      "Stock, sales and accounts on the shop's own server, and a till that keeps selling when the connection drops.",
     context: "NestJS · React · Prisma · Ed25519",
     note: "Private repository — walkthrough on request.",
     description:
-      "An on-premise warehouse and point-of-sale system, activated by an Ed25519-signed licence token from a hosted central monitoring system. A shared licence-core package holds the token format, verification, machine fingerprint and state machine for both sides.",
+      "A warehouse and point-of-sale system that runs on the customer's own server: purchasing, stock in several warehouses, a till that works offline and syncs later, and accounting. It starts only with an Ed25519-signed licence, issued by a separate central system that I also built.",
     highlights: [
-      "pnpm/Turborepo monorepo: client API and web, CMS API and web, a shared licence-core package",
       "Catalog, purchasing, accounting and a POS with offline sync, split payments, post-dated cheques and refunds",
+      "pnpm/Turborepo monorepo: client API and web, CMS API and web, and a shared licence-core package for signing, checking and machine fingerprints",
       "CMS with licence lifecycle, telemetry, releases, key rotation and an audit trail; Docker, .deb and Windows installers",
     ],
     technologies: ["NestJS", "React", "Prisma", "PostgreSQL", "Electron", "Docker"],
