@@ -413,3 +413,22 @@ html:not(.js) .caps .c{grid-area:auto;opacity:1;transform:none}html:not(.js) .sc
 @container(max-width:580px){.books ul{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.books li{grid-column:span 2}.books li.m{grid-column:span 3}.books li b{font-size:21px}.books li{padding-inline:7px}}
 @container(max-width:290px){.books li{padding-inline:5px}.books li span,.books small{font-size:13px}}
 @container(max-width:245px){.books li{padding-inline:4px}.books li span,.books small{font-size:12px}}
+
+/* CSEKUAS: one evening at the door, in the portal's own navy, gold and cream */
+.gate{border-radius:8px;overflow:hidden;background:#14274a;color:#f4efe6;--k:1}
+.house{position:relative;aspect-ratio:600/296;background:linear-gradient(#0b1730,#24406f)}.house>svg{position:absolute;inset:0;width:100%;height:100%}
+.moon{fill:#f4efe6}.star{fill:#f4efe6}.lawn{fill:#0f2a2b}.pathw{fill:#b8914b}.post{fill:#d8b36c}.walls{fill:#e9dfcb}.cap{fill:#b8914b}.well{fill:#33456b}.stp{fill:none;stroke:#f4efe6;stroke-width:2.500;opacity:.75}
+[data-power=off] .walls{fill:#8d8676}[data-power=off] .cap{fill:#6d5730}[data-power=off] .house{background:linear-gradient(#050b18,#13233f)}
+.rm>path:first-child{fill:#1b2f57;transition:fill .5s}.rm .fx{fill:#4d6394;transition:fill .5s}.rm .fy{fill:#1b2f57;transition:fill .5s}
+.rm.on>path:first-child{fill:#f7d98c}.rm.on .fx{fill:#a8762a}.rm.on .fy{fill:#fff3d1}
+.lock{fill:#d61f2c;transition:transform .35s,fill .2s;transform-box:fill-box;transform-origin:50% 0}.lock.up{transform:scaleY(.08);fill:#b8914b}.lock.hit{animation:hit .5s}@keyframes hit{25%,75%{fill:#ff9d94}0%,50%,100%{fill:#d61f2c}}
+.rl{position:absolute;transform:translate(-50%,-50%);font-weight:650;font-size:17px;line-height:1;color:#dfe6f5;white-space:nowrap;transition:color .5s}.rl.on{color:#14274a}
+.ppl{position:absolute;inset:0;overflow:hidden}.ppl svg{position:absolute;left:0;top:0;width:calc(26px*var(--k));height:calc(56px*var(--k));will-change:transform;transition:opacity .3s}
+.ppl .hd{fill:#8b5a3a}.ppl .coat{stroke:#fff;stroke-width:2}.ppl .out{opacity:.55}
+.desk{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 12px 10px;background:#7b5a3c}
+.sheet{position:relative;background:#fbf8f1;color:#14274a;border-radius:4px;padding:10px 12px 11px;line-height:1.3;border-top:6px solid var(--pc,#8a9995);font-variant-numeric:tabular-nums;min-height:122px}.sheet>*{display:block}.rec{background:#e6ebf4;border-color:#14274a}
+.sheet h5{margin:0;font-size:14px;font-weight:600;line-height:1.3}.sheet b{font-size:21px;font-weight:750;line-height:1.25}.sheet span{font-size:16px;font-weight:600}.sheet small{font-size:14px}
+#gst{position:absolute;right:8px;top:26px;border:3px solid #0c6b45;color:#0c6b45;background:#fbf8f1;border-radius:6px;padding:3px 9px;font:750 16px/1.2 "Anek Latin",system-ui,sans-serif;transform:rotate(-7deg);visibility:hidden}#gst.no{border-color:#c41523;color:#c41523}#gst.in{visibility:visible}#gst.hit{animation:stamp2 .26s cubic-bezier(.3,1.4,.5,1)}@keyframes stamp2{from{transform:rotate(-12deg) scale(1.7);opacity:0}}
+.glog{display:flex;gap:10px;align-items:baseline;padding:10px 14px 11px;font-size:15px;line-height:1.35;min-height:42px}.glog b{flex:none;font-weight:700;color:#e3bd74;white-space:nowrap}
+.verd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:14px}.verd p{font-weight:650}.verd .btn[aria-disabled=true]{opacity:.5}
+@media(max-width:600px){.rl{font-size:13px}.sheet{padding:7px 9px 9px;min-height:116px}.sheet b{font-size:19px}.sheet h5,.sheet small{font-size:13px}.sheet span{font-size:15px}.desk{padding:9px;gap:8px}.glog{font-size:14px;min-height:58px}.verd .btn{flex:1;justify-content:center}.verd p{flex-basis:100%}#gst{top:1px;right:3px;font-size:14px;padding:1px 6px}}

@@ -202,6 +202,47 @@
   <div class="in">
     <h2 class="node">{{fullstackTitle}}</h2>
     <p class="sum">{{fullstackSum}}</p>
+    <article class="app ds" id="p-csekuas">
+    <header><div><h3>{{kuName}}</h3><p>{{kuOut}}</p><p class="st">{{kuState}}</p></div></header>
+    <div class="q branch">
+      <div class="q-text">
+        <h4>Who gets through the door?</h4>
+        <p>Anyone can register, but an account opens nothing except its own profile until an administrator has checked the student ID. Tonight that administrator is you: compare the two papers, then approve or decline.</p>
+        <p class="say posay" id="gsay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="gplay">Play it for me</button><button class="btn" type="button" id="gnew">New queue</button><button class="btn" type="button" id="gtry">Try a locked room</button></p>
+      </div>
+      <div>
+        <div class="gate" id="gate">
+          <div class="house" aria-hidden="true">
+            <svg viewBox="0 0 600 296">
+              <circle class="moon" cx="66" cy="54" r="22"/><path class="star" d="M118 30h3v3h-3zM24 104h3v3h-3zM138 88h3v3h-3zM98 118h2v2h-2zM150 20h2v2h-2z"/>
+              <path class="lawn" d="M0 264H600V296H0Z"/><path class="pathw" d="M0 264H176V272H0Z"/>
+              <path class="post" d="M146 264V168h5v96zM140 160h17v10h-17z"/>
+              <path class="walls" d="M168 62H592V264H168Z"/><path class="cap" d="M158 48H600V64H158Z"/>
+              <path class="well" d="M302 76H328V262H302Z"/><path class="stp" d="M302 250h9v-14h9v-14h8M302 208h9v-14h9v-14h8M302 166h9"/>
+              <g class="rm" data-r="directory"><path d="M178 76H298V162H178Z"/><path class="fx" transform="translate(4 14)" d="M188 118h100v3H188zM200 104a6 6 0 1 1 .1 0zM222 104a6 6 0 1 1 .1 0zM244 104a6 6 0 1 1 .1 0zM266 104a6 6 0 1 1 .1 0zM193 118a7 9 0 0 1 14 0zM215 118a7 9 0 0 1 14 0zM237 118a7 9 0 0 1 14 0zM259 118a7 9 0 0 1 14 0z"/></g>
+              <g class="rm" data-r="forums"><path d="M332 76H454V162H332Z"/><path class="fx" d="M346 104h40v18h-26l-8 8v-8h-6zM396 112h44v18h-6v8l-8-8h-30z"/></g>
+              <g class="rm" data-r="gallery"><path d="M460 76H582V162H460Z"/><path class="fx" d="M472 104h30v24h-30zM510 104h22v24h-22zM540 104h30v24h-30z"/><path class="fy" d="M475 125l8-12 6 7 4-4 6 9zM513 125l7-13 9 13zM543 125l9-11 5 6 5-8 5 13z"/></g>
+              <g class="rm" data-r="profile"><path d="M178 174H298V262H178Z"/><path class="fx" d="M252 202h28v34h-28z"/><path class="fy" d="M266 216a5 5 0 1 1 .1 0zM257 231a9 11 0 0 1 18 0z"/></g>
+              <g class="rm" data-r="jobs"><path d="M332 174H454V262H332Z"/><path class="fx" d="M346 202h94v32h-94z"/><path class="fy" d="M352 207h16v20h-16zM374 207h16v14h-16zM396 207h16v20h-16zM418 207h16v14h-16z"/></g>
+              <g class="rm" data-r="events"><path d="M460 174H582V262H460Z"/><path class="fx" d="M470 202h102v5H470zM474 207l7 10 7-10zM492 207l7 10 7-10zM510 207l7 10 7-10zM528 207l7 10 7-10zM546 207l7 10 7-10z"/></g>
+              <path class="lock" d="M297 176h6v86h-6z"/>
+            </svg>
+            <span class="rl" style="left:39.67%;top:30.5%">Directory</span><span class="rl" style="left:65.5%;top:30.5%">Forums</span><span class="rl" style="left:86.8%;top:30.5%">Gallery</span><span class="rl" style="left:39.67%;top:63.5%">Profile</span><span class="rl" style="left:65.5%;top:63.5%">Jobs</span><span class="rl" style="left:86.8%;top:63.5%">Events</span>
+            <div class="ppl"></div>
+          </div>
+          <div class="desk">
+            <div class="sheet" id="gapp"><h5>Application</h5><b id="ga1"></b><span id="ga2"></span><small id="ga3"></small><i id="gst"></i></div>
+            <div class="sheet rec"><h5>University record</h5><b id="gr1"></b><span id="gr2"></span><small id="gr3"></small></div>
+          </div>
+          <p class="glog"><b>Audit log</b><span id="glog"></span></p>
+        </div>
+        <div class="verd"><button class="btn sun" type="button" id="gyes">Approve</button><button class="btn" type="button" id="gno">Decline</button><p id="gleft"></p></div>
+      </div>
+    </div>
+    <p class="note">People, IDs and records are invented, and this is a picture of the portal's rules, not its own screen. The university record is checked by a person, outside the portal.</p>
+    {{ku}}
+    </article>
     <article class="app ds" id="p-wpos">
     <header><div><h3>{{posName}}</h3><p>{{posOut}}</p><p class="st">{{posState}}</p></div></header>
     <div class="q branch" id="depotq">

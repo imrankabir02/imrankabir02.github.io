@@ -385,6 +385,114 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   reset(); pick(18);
 }
 
+/* ---------- CSEKUAS: one evening at the door ---------- */
+{
+  // Invented people. The middle digits, 99, belong to no discipline, so no ID here is a real one.
+  const P = [
+    { n: 'Tuli', id: '189904', c: '#d61f2c', rec: 'Tuli', room: 'directory', then: 'Every room opens, and in the directory Tuli asks a senior to be a mentor. They can write to each other only if the senior accepts.' },
+    { n: 'Rafi', id: '129911', c: '#1c5f94', rec: 'Mou', room: 'forums', why: 'the ID belongs to someone else' },
+    { n: 'Jamil', id: '069907', c: '#0f7a53', rec: 'Jamil', room: 'jobs', then: 'Jamil puts a job on the board and offers a referral with it.' },
+    { n: 'Lina', id: '319902', c: '#7a4fb0', rec: null, room: 'gallery', why: 'no such student ID' },
+  ];
+  const GY = 264, UP = 162, STAIR = 315, ROOM = { directory: [200, UP], forums: [352, UP], gallery: [480, UP], jobs: [352, GY - 2], events: [480, GY - 2], profile: [194, GY - 2] };
+  const gate = $('#gate'), house = $('.house', gate), ppl = $('.ppl', gate), lock = $('.lock', gate), stamp = $('#gst'), yes = $('#gyes'), no = $('#gno'), play = $('#gplay');
+  const set = (s, v) => { const el = $(s); if (el.textContent !== v) el.textContent = v; }, say = t => set('#gsay', t);
+  const batch = id => { const y = +id.slice(0, 2); return y >= 91 ? 1900 + y : 2000 + y; }; // the portal's own rule: the first two digits, from 1991 on
+  let k = 1, cur = -1, at = 0, log = [], auto = false, still = calm.matches, visible = false, due = !calm.matches, timer = 0, job = null;
+
+  P.forEach(p => {
+    p.el = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); p.el.setAttribute('viewBox', '0 0 26 56');
+    p.el.innerHTML = `<path class="coat" style="fill:${p.c}" d="M3 55V27a10 10 0 0 1 20 0V55h-8V41h-4v14z"/><circle class="hd" cx="13" cy="9" r="7.500"/>`;
+    ppl.append(p.el);
+  });
+  const css = ([x, y]) => `translate(${((x - 13) * k).toFixed(1)}px,${((y - 56) * k).toFixed(1)}px)`;
+  function walk(p, pts, speed = 150) {
+    let from = p.xy;
+    if (p.an?.playState === 'running') { const m = new DOMMatrix(getComputedStyle(p.el).transform); from = [m.m41 / k + 13, m.m42 / k + 56]; }
+    p.an?.cancel(); p.xy = pts[pts.length - 1]; p.el.style.transform = css(p.xy);
+    if (still || !from) return 0;
+    const all = [from, ...pts], L = [0];
+    for (let i = 1; i < all.length; i++) L.push(L[i - 1] + Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]));
+    const len = L[L.length - 1] || 1, ms = Math.max(300, len / speed * 1000);
+    p.an = p.el.animate(all.map((q, i) => ({ transform: css(q), offset: L[i] / len })), { duration: ms, easing: 'ease-in-out' });
+    return ms;
+  }
+  const to = (p, room) => { // rooms upstairs are reached by the stairs behind the lock
+    const slot = P.filter(q => q !== p && q.in === room).length, [x, y] = ROOM[room], end = [x + slot * 27, y], up = p.xy[1] < 200;
+    p.in = room; if (room !== 'profile') open();
+    return walk(p, room === 'profile' ? [end] : y === UP ? (up ? [end] : [[STAIR, GY - 2], [STAIR, UP], end]) : up ? [[STAIR, UP], [STAIR, y], end] : [end], 190);
+  };
+  const light = room => { $(`.rm[data-r=${room}]`, house).classList.add('on'); [...house.querySelectorAll('.rl')].find(e => e.textContent.toLowerCase() === room).classList.add('on'); };
+
+  // The first approval wakes the whole house, room by room: a member may use all of it.
+  const open = () => Object.keys(ROOM).forEach((r, i) => { const g = $(`.rm[data-r=${r}]`, house); g.style.transitionDelay = still ? '' : i * .16 + 's'; light(r); });
+  // One clock for the whole evening; it waits while the scene is off the screen.
+  const later = (f, ms) => { clearTimeout(timer); job = f; timer = setTimeout(() => { if (visible) { job = null; f(); } }, ms); };
+  const drop = () => { clearTimeout(timer); job = null; };
+  const labels = () => { set('#gplay', calm.matches ? 'Next step' : auto ? 'Stop' : 'Play it for me'); [yes, no, $('#gtry')].forEach(b => b.setAttribute('aria-disabled', String(cur < 0))); set('#gleft', at < P.length ? `${P.length - at} waiting to be checked` : 'Nobody is waiting'); };
+
+  function papers(p) {
+    stamp.className = ''; $('#gapp').style.setProperty('--pc', p.c);
+    const y = batch(p.id), ok = y <= 2026;
+    set('#ga1', p.n); set('#ga2', 'ID ' + p.id); set('#ga3', ok ? `Batch ${y}, read from the ID` : `No batch: ${y} is yet to come`);
+    set('#gr1', p.rec || 'Nobody'); set('#gr2', 'ID ' + p.id); set('#gr3', p.rec ? `Admitted in ${y}` : 'No student has this ID');
+  }
+  function reset() {
+    drop(); cur = -1; at = 0; log = []; lock.classList.remove('up');
+    $$('.rm.on,.rl.on', house).forEach(e => e.classList.remove('on')); light('profile');
+    P.forEach((p, i) => { p.an?.cancel(); p.in = null; p.ok = null; p.el.classList.remove('out'); p.xy = [126 - i * 30, GY + 4]; p.el.style.transform = css(p.xy); });
+    set('#glog', 'Nothing yet');
+  }
+  function call() {
+    const p = P[at]; cur = at; lock.classList.remove('up');
+    P.slice(at + 1).forEach((q, i) => walk(q, [[126 - i * 30, GY + 4]], 60));
+    to(p, 'profile'); papers(p); labels();
+    say(`${p.n} has registered and can open one room, ${p.n}'s own profile. Does the ID match the university record?`);
+    if (auto) later(at ? judge : knock, at ? 3200 : 2800);
+  }
+  function knock() {
+    if (cur < 0) return say('Nobody is waiting at the door. Start a new queue.');
+    const p = P[cur]; lock.classList.remove('hit'); void lock.getBoundingClientRect(); lock.classList.add('hit');
+    const home = p.xy; walk(p, [[286, GY - 2], [286, GY - 2], home], 120);
+    say(`Locked. The portal answers 403: “Your account is awaiting verification by an administrator.”`);
+    if (auto) later(judge, 3600);
+  }
+  const judge = () => decide(P[cur].rec === P[cur].n);
+  function decide(ok) {
+    if (cur < 0) return say('Nobody is waiting at the door. Start a new queue.');
+    const p = P[cur], right = p.rec === p.n; p.ok = ok; cur = -1; at++;
+    stamp.textContent = ok ? 'Verified' : 'Declined'; stamp.className = 'in' + (ok ? '' : ' no'); if (!still) stamp.classList.add('hit');
+    const why = p.why || 'the ID could not be confirmed';
+    log.push(ok ? `You verified ${p.n}` : `You declined ${p.n}: ${why}`); set('#glog', `${log[log.length - 1]} (entry ${log.length})`);
+    if (ok) { lock.classList.add('up'); to(p, p.room); } else p.el.classList.add('out');
+    say(ok ? (right ? `${p.n} is in. ${p.then}` : `You let ${p.n} in, though ${p.rec ? `this ID belongs to ${p.rec}` : 'no student has this ID'}. The log keeps your name beside it.`)
+      : right ? `Declined, though ${p.n}'s ID was right. An email gives ${p.n} the reason, and the log keeps your name beside it.`
+        : `Declined: ${why}. An email tells ${p.n} why, and the other rooms stay locked.`);
+    labels(); later(at < P.length ? call : finish, auto ? 4300 : 3800);
+  }
+  function finish() {
+    const inside = P.filter(p => p.ok), shut = P.filter(p => !p.ok), names = l => l.map(p => p.n).join(' and ').replace(/ and (?=.* and )/g, ', ');
+    inside.forEach(p => to(p, 'events')); auto = false; labels();
+    say((inside.length ? `The queue is empty. ${names(inside)} can use every room, and ${inside.length > 1 ? 'meet' : 'goes'} at the event.` : 'The queue is empty, and nobody got in.').replace('goes at', 'goes to')
+      + (shut.length ? ` ${names(shut)} still ${shut.length > 1 ? 'have only their own profiles' : 'has only a profile'}.` : ''));
+  }
+  const start = a => { reset(); auto = a; due = false; call(); };
+  // A press takes over from the show. A next visitor already on the way still comes.
+  const mine = f => () => { due = false; auto = false; if (cur >= 0) drop(); f(); labels(); };
+  play.addEventListener('click', () => {
+    due = false;
+    if (calm.matches) { drop(); if (cur >= 0) judge(), drop(); else if (at >= P.length) { if (P[0].in === 'events' || !P.some(p => p.ok)) { reset(); call(); } else finish(); } else call(); } else if (auto) mine(() => {})(); else start(true);
+  });
+  $('#gnew').addEventListener('click', () => start(false));
+  $('#gtry').addEventListener('click', mine(knock)); yes.addEventListener('click', mine(() => decide(true))); no.addEventListener('click', mine(() => decide(false)));
+
+  const measure = () => { k = house.clientWidth / 600; gate.style.setProperty('--k', k); P.forEach(p => { p.an?.cancel(); p.el.style.transform = css(p.xy); }); };
+  // Opens on the end of the evening, before the first showing.
+  still = true; k = house.clientWidth / 600; reset(); P.forEach(() => { call(); judge(); }); drop(); finish(); measure(); still = calm.matches;
+  let w0 = house.clientWidth; new ResizeObserver(() => { if (house.clientWidth !== w0) { w0 = house.clientWidth; measure(); } }).observe(house);
+  seen(gate, v => { visible = v; if (!v) return; if (due) start(true); else if (job) later(job, 500); }, { threshold: .55 });
+}
+
 /* ---------- WPOS: 24 fans, two warehouses, one till ---------- */
 {
   const PRICE = 3200, PART = 5000, GY = 247, Y0 = 88; // GY: the ground, for a carton's top edge. Y0: the top of the picture

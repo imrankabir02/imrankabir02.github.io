@@ -656,14 +656,15 @@ export const PROJECTS: Project[] = [
     ownership: "SOLO",
     status: "Live",
     outcome:
-      "A modular monolith where each domain is its own app and could be extracted later.",
+      "A members-only network: anyone can register, and nobody sees the others until a person has checked them.",
     context: "Django · DRF · Next.js · PostgreSQL · Docker",
     appLink: "https://csekuas.org",
     note: "Community project · code is private — walkthrough on request.",
     description:
-      "A verified-membership network for the department's alumni, replacing a static directory. Directory, mentorship, job board with referrals, events, forums and a moderation and verification portal sit in separate Django apps behind one deployable unit.",
+      "A verified-membership network for the department's alumni, replacing a static directory. Directory and mentorship, a job board with referrals, events, forums and a gallery open only to accounts an administrator has verified by student ID.",
     highlights: [
-      "Verification and moderation queues with an audit log",
+      "Modular monolith: each domain is its own Django app in one deployable unit, and could be extracted later",
+      "Verification and moderation queues, six separate admin capabilities, and an audit log",
       "Transactional email through Celery so slow SMTP never blocks a response; images transcoded to WebP on ingest",
       "Docker Compose deploy with automatic HTTPS, encrypted backups with a tested restore, and a CI coverage gate",
     ],
