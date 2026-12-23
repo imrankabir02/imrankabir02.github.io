@@ -137,42 +137,40 @@
   <div class="in"><h3 class="rest-h">More backend systems</h3>{{backendRows}}</div>
 </section>
 
-<section class="f sky pin" id="mobile">
-  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
-  <div class="track"><div class="stage">
-    <div class="in">
-      <div class="cap">
-        <h2 class="node">{{mobileTitle}}</h2>
-        <div class="caps">
-          <div class="c on"><h3>MoneyOS keeps your money on your phone</h3><p>Expenses, budgets, bills, goals, debts and shopping lists, in English and Bangla. Offline first, with no server at all.</p></div>
-          <div class="c"><h3>It reads a pasted bKash SMS</h3><p>Pasted or shared bank and bKash messages become transactions on the device. It pairs both halves of a transfer and never asks for SMS permission.</p></div>
-          <div class="c"><h3>Tally up finds the cash you forgot</h3><p>It counts the gap between the app and your real wallet down to zero, category by category. What is left stays as Uncategorized, and any tally can be undone.</p></div>
-          <div class="c"><h3>It keeps the shop tab, the <span lang="bn">বাকির খাতা</span></h3><p>What you owe the corner shop and when it is due, next to your bank and bKash balances.</p></div>
-          <div class="c"><h3>And it survives a lost phone</h3><p>Backups are encrypted on the device, to a passphrase-locked file or your own Google Drive. Behind that: 16 database versions with tested migrations, and more than 1,100 tests.</p></div>
-        </div>
-        <div class="steps" role="group" aria-label="MoneyOS screens"></div>
-      </div>
-      <div class="phone-w">
-        <div class="phone"><div class="screen">
-          <img src="/home/img/m1-en.webp" width="560" height="1065" alt="MoneyOS home: net worth, money in and out, and what needs attention">
-          <img src="/home/img/m2-en.webp" width="560" height="1065" alt="A pasted bKash message turned into a transaction" loading="lazy">
-          <img src="/home/img/m3-en.webp" width="560" height="1065" alt="Tally up: the cash gap still left to explain" loading="lazy">
-          <img src="/home/img/m4-en.webp" width="560" height="1065" alt="Accounts with a shop tab and its due date" loading="lazy">
-          <img src="/home/img/m5-en.webp" width="560" height="1065" alt="Insights for the month" loading="lazy">
-        </div></div>
-        <button class="lang" type="button" id="lang" aria-pressed="false"><span lang="bn">বাংলা</span></button>
-      </div>
-    </div>
-  </div></div>
-  <div class="in foot" id="p-moneyos"><img src="/home/img/moneyos.webp" width="72" height="72" alt="">
-    <div><h3>MoneyOS</h3>{{moneyLinks}}{{moneyTech}}<p class="note">These are the app's real screens with made-up sample data, and the Play Store pictures are rendered from the same screens.</p></div>
-  </div>
-</section>
-
-<section class="f white">
+<section class="f sky" id="mobile">
   <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
   <div class="in">
-    <article class="app" id="p-triptrack"><header><img src="/home/img/triptrack.webp" width="72" height="72" alt=""><div><h3>TripTrack</h3><p>{{tripOut}}</p></div></header>
+    <h2 class="node">{{mobileTitle}}</h2>
+    <p class="sum">{{mobileSum}}</p>
+    <article class="app ds" id="p-moneyos">
+    <header><img src="/home/img/moneyos.webp" width="72" height="72" alt=""><div><h3>MoneyOS</h3><p>{{moneyOut}}</p><p class="st">{{moneyState}}</p></div></header>
+    <div class="q branch">
+      <div class="q-text">
+        <h4>Where did the month go?</h4>
+        <p>Money comes in, gets lent, waits in bills and on the shop's tab, and slips away on tea. Follow one wallet through a month, or tap any day. On the last one, the wallet and the app disagree, and you find out why.</p>
+        <p class="say posay" id="msay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="mplay">Play the month</button><button class="btn" type="button" id="mturn">Your turn</button></p>
+      </div>
+      <div>
+        <div class="mo" id="mo">
+          <div class="mo-cal" role="group" aria-label="Seven days of one month"></div>
+          <div class="mo-table">
+            <div class="mo-wal"><div class="mo-notes" aria-hidden="true"></div><div class="mo-flap"><span>In the wallet</span><b id="mwal"></b></div></div>
+            <div class="mo-slot"><div class="mo-ph"><div class="mo-scr" id="mscr">
+              <div class="mo-card" id="mcard"><b></b><i class="mo-bar"><i></i></i><span></span></div>
+              <p><span></span><b id="mcash"></b></p><p><span></span><b id="mbk"></b></p><p><span></span><b id="mtab"></b></p><p><span></span><b id="mdue"></b></p>
+            </div></div></div>
+          </div>
+          <div class="mo-day" role="group" aria-label="What was bought along the way"></div>
+        </div>
+        <p class="acts evs mo-l"><button class="btn" type="button" id="mrest">Leave the rest</button><button class="btn" type="button" id="mlost">Lose the phone</button><button class="btn" type="button" id="lang" aria-pressed="false">The app in&nbsp;<span lang="bn">বাংলা</span></button></p>
+      </div>
+    </div>
+    <p class="note">The month, the people and the amounts are invented. The phone is a drawing with the app's own words, and its real screens are on the app page.</p>
+    {{money}}
+    </article>
+
+    <article class="app ds" id="p-triptrack"><header><img src="/home/img/triptrack.webp" width="72" height="72" alt=""><div><h3>TripTrack</h3><p>{{tripOut}}</p><p class="st">{{tripState}}</p></div></header>
       <div class="route branch" role="img" aria-label="Illustration: a bus moves along a route and an alert appears as it nears your stop">
         <i class="road"></i><i class="stop" style="left:0%"></i><i class="stop" style="left:24%"></i><i class="stop" style="left:50%"></i><i class="stop you" style="left:76%"></i><i class="stop" style="left:100%"></i>
         <span class="you-t">Your stop</span><span class="ping">Your bus is near</span>
@@ -181,7 +179,7 @@
       <p class="note">An illustration of the alert, not live data.</p>
       {{trip}}</article>
 
-    <article class="app" id="p-chess-clock"><header><img src="/home/img/chess.webp" width="72" height="72" alt=""><div><h3>Chess Clock</h3><p>{{chessOut}}</p></div></header>
+    <article class="app ds" id="p-chess-clock"><header><img src="/home/img/chess.webp" width="72" height="72" alt=""><div><h3>Chess Clock</h3><p>{{chessOut}}</p><p class="st">{{chessState}}</p></div></header>
       <div class="ch">
         <div class="bd branch" id="board" role="group" aria-label="Chess board. Pick a piece, then a marked square."></div>
         <div class="ch-t">

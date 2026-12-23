@@ -396,7 +396,8 @@ export const PROJECTS: Project[] = [
     highlights: [
       "Reads pasted or shared bKash and bank SMS on the device and pairs both halves of a transfer, with no SMS permission",
       "Tally up: counts the gap between the app and a real wallet down to zero by category, keeps the rest as Uncategorized, and can undo any tally",
-      "16 database versions with tested migrations, 1,100+ tests, and Play Store screenshots rendered from the real screens",
+      "Reminders for money due back, for bills before, on and after the due day, and an alert when a budget nears or passes its limit",
+      "17 database versions with tested migrations, 1,100+ tests, and Play Store screenshots rendered from the real screens",
     ],
     technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
   },

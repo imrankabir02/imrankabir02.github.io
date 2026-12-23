@@ -289,32 +289,141 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   seen(floor, v => { visible = v; if (v) { if (over === 'stale') again(); else tick(); } }, { rootMargin: '80px' });
 }
 
-/* ---------- MoneyOS on the phone ---------- */
+/* ---------- MoneyOS: where did the month go? ---------- */
 {
-  const pin = $('.track'), caps = $$('.caps .c'), shots = $$('.screen img'), phone = $('.phone'), steps = $('.steps');
-  const names = ['Overview', 'SMS', 'Tally up', 'Shop tab', 'Insights'], tilt = [[-16, 4], [-6, 2], [9, -1], [15, 3], [0, 0]];
-  let now = -1, tops = [];
-  const show = i => {
-    if (i === now) return; now = i;
-    caps.forEach((c, k) => c.classList.toggle('on', k === i));
-    shots.forEach((s, k) => { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); });
-    [...steps.children].forEach((b, k) => b.setAttribute('aria-current', String(k === i)));
-    if (!calm.matches) phone.style.transform = `rotateY(${tilt[i][0]}deg) rotateX(${tilt[i][1]}deg)`;
+  const IC = {
+    sms: '<path d="M3 3h24v14H13l-6 5v-5H3z" fill="#d12a72"/><path d="M8 8h14v2H8zm0 4h9v2H8z" fill="#fff"/>',
+    lend: '<path d="M4 5h22v11H4z" fill="#6c4a8f"/><path d="M12 10.500a3 3 0 1 0 6 0 3 3 0 1 0-6 0" fill="#fff"/><path d="M4 20h17l-4-3m4 3-4 3" fill="none" stroke="#14211f" stroke-width="2"/>',
+    back: '<path d="M4 5h22v11H4z" fill="#6c4a8f"/><path d="M12 10.500a3 3 0 1 0 6 0 3 3 0 1 0-6 0" fill="#fff"/><path d="M26 20H9l4-3m-4 3 4 3" fill="none" stroke="#14211f" stroke-width="2"/>',
+    bill: '<path d="M7 2h16v20l-3-2-2.500 2-2.500-2-2.500 2-2.500-2L7 22z" fill="#1c5f94"/><path d="M10 7h10v2H10zm0 5h10v2H10z" fill="#fff"/>',
+    bag: '<path d="M5 8h20l-2 14H7z" fill="#0f7a53"/><path d="M10 11V6q5-6 10 0v5" fill="none" stroke="#14211f" stroke-width="2"/>',
+    pot: '<path d="M4 19a11 11 0 0 1 22 0" fill="none" stroke="#a8480b" stroke-width="4"/><path d="M15 19l7-8" stroke="#d61f2c" stroke-width="3"/><circle cx="15" cy="19" r="3" fill="#14211f"/>',
+    scale: '<path d="M15 3v17M8 21h14M5 7h20" fill="none" stroke="#14211f" stroke-width="2"/><path d="M1 13h8q-1 4-4 4t-4-4zm20 0h8q-1 4-4 4t-4-4z" fill="#b5651d"/><path d="M5 7 2 13m3-6 3 6M25 7l-3 6m3-6 3 6" stroke="#14211f"/>',
+    rick: '<path d="M4 17a4 4 0 1 0 8 0 4 4 0 1 0-8 0m14 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0" fill="none" stroke="#14211f" stroke-width="2"/><path d="M12 5q8-4 13 3l-1 6H12z" fill="#d61f2c"/><path d="M8 17 5 8H2m10 6H8" fill="none" stroke="#14211f" stroke-width="2"/>',
+    rice: '<path d="M2 13h26q-2 9-9 9h-8q-7 0-9-9z" fill="#1c5f94"/><path d="M6 13q2-8 9-8t9 8z" fill="#e9dfcb"/><path d="M16 8l6-3 1 5z" fill="#d61f2c"/>',
+    tea: '<path d="M7 6h15l-2 15H9z" fill="#b5651d"/><path d="M22 9q6 0 5 5-1 4-6 3" fill="none" stroke="#14211f" stroke-width="2"/><path d="M12 1v3m5-3v3" stroke="#14211f" stroke-width="2"/>',
   };
-  names.forEach((n, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', n);
-    b.addEventListener('click', () => scrollTo({ top: pin.getBoundingClientRect().top + scrollY + (pin.offsetHeight - innerHeight) * (i / 4), behavior: calm.matches ? 'auto' : 'smooth' })); steps.append(b);
+  const svg = i => `<svg viewBox="0 0 30 24" aria-hidden="true">${IC[i]}</svg>`;
+  const DAYS = [[1, 'sms', 'Money in'], [3, 'lend', 'Lend'], [8, 'bill', 'Bill'], [12, 'bag', 'Shop tab'], [20, 'pot', 'Budget'], [25, 'back', 'Paid back'], [30, 'scale', 'Tally up']];
+  // Things on the cloth, in the order they arrive. `miss` is the category of what nobody wrote down, `note` the note it cost.
+  const THINGS = [{ n: 'Tea', a: 50, ic: 'tea', note: 6, miss: 'Food & Dining' }, { n: 'Groceries', a: 600, ic: 'bag' }, { n: 'Rickshaw', a: 100, ic: 'rick', note: 4, miss: 'Transportation' }, { n: 'Lunch', a: 200, ic: 'rice', note: 2, miss: 'Food & Dining' }];
+  const NOTES = [1000, 500, 200, 100, 100, 50, 50], INK = { 1000: '#6c4a8f', 500: '#2f7a5c', 200: '#a5661a', 100: '#2b66a0', 50: '#a3473a' }, GAP = 350;
+  // The words are the app's own, from its English and Bangla text files.
+  const T = {
+    en: { rows: ['Cash', 'bKash', 'Shop tab', 'They owe me'], got: x => `Received ${x}`, lent: 'Lent money', remind: 'You will be reminded the day before and on the day.', net: 'Internet', due: 'Internet is due in 2 days', pay: x => `${x}. Open Bills to pay it.`, paid: 'Paid', tab: 'Shop tab', owe: x => `You owe ${x}`, over: 'Budget exceeded: Food & Dining', spent: (a, b, p) => `You have spent ${a} of your ${b} budget (${p}%).`, today: 'Rimi repayment is due today', still: x => `${x} is still owed to you.`, back: 'Repayment', exp: x => `Expense ${x}`,
+      left: x => `${x} left to account for`, found: (a, b) => `You found ${a} of ${b}`, done: 'Tallied up. The balance matches.', un: x => `Tallied up. ${x} is in Uncategorized for now.`, open: 'Restore a backup', pass: 'Passphrase', ok: 'Backup restored' },
+    bn: { rows: ['নগদ', 'bKash', 'বাকির খাতা', 'আমার পাওনা'], got: x => `${x} পেয়েছেন`, lent: 'ধার দিলাম', remind: 'আপনাকে আগের দিন এবং সেদিন মনে করিয়ে দেওয়া হবে।', net: 'ইন্টারনেট', due: 'ইন্টারনেট-এর শেষ তারিখ ২ দিন পরে', pay: x => `${x}। পরিশোধ করতে বিল খুলুন।`, paid: 'দিয়েছেন', tab: 'বাকির খাতা', owe: x => `বাকি ${x}`, over: 'বাজেট ছাড়িয়েছে: খাওয়া-দাওয়া', spent: (a, b, p) => `আপনার ${b} বাজেটের মধ্যে ${a} খরচ করেছেন (${p}%)।`, today: 'রিমি-এর ফেরত দেওয়ার দিন আজ', still: x => `${x} এখনো আপনার পাওনা।`, back: 'ফেরত', exp: x => `খরচ ${x}`,
+      left: x => `${x}-এর হিসাব বাকি`, found: (a, b) => `${b}-এর মধ্যে ${a} পাওয়া গেছে`, done: 'হিসাব মিলেছে। ব্যালেন্স এখন ঠিক আছে।', un: x => `হিসাব মিলেছে। ${x} আপাতত ক্যাটাগরি ছাড়া আছে।`, open: 'ব্যাকআপ রিস্টোর করুন', pass: 'পাসফ্রেজ', ok: 'ব্যাকআপ রিস্টোর হয়েছে' },
+  };
+  const box = $('#mo'), scr = $('#mscr'), card = $('#mcard'), ph = $('.mo-ph', box), play = $('#mplay'), rest = $('#mrest'), lang = $('#lang'), rows = $$('p', scr);
+  const en = x => '৳' + x.toLocaleString('en-US'), sum = l => l.reduce((a, i) => a + THINGS[i].a, 0);
+
+  // The month as beats. d: day tile, t: things on the cloth, k: the phone's card. The rest is worked out from them.
+  const B = [
+    { d: 0, t: 0, k: 'sms', ms: 3600, s: 'Day 1. bKash sends an SMS. You paste it in, and the phone reads it by itself: ৳15,000 in.' },
+    { d: 1, t: 0, k: 'lent', ms: 3800, s: 'Day 3. Rimi borrows ৳1,000 until the 25th. The app keeps who, how much and when.' },
+    { d: 1, t: 1, k: 'lent', ms: 2300, s: 'Tea with friends, ৳50 in cash. Nobody writes it down.' },
+    { d: 2, t: 1, k: 'due', ms: 3300, s: 'Day 8. The internet bill is due in two days, and the app says so in time.' },
+    { d: 2, t: 1, k: 'paid', ms: 2500, s: 'You pay it and mark it paid. ৳800 leaves bKash.' },
+    { d: 3, t: 2, k: 'tab', ms: 3500, s: 'Day 12. Groceries go on the shop tab, the বাকির খাতা. The cash is not touched.' },
+    { d: 3, t: 3, k: 'tab', ms: 2300, s: 'A rickshaw in the rain, ৳100. Nobody writes that down either.' },
+    { d: 4, t: 3, k: 'over', ms: 4200, s: 'Day 20. A family dinner takes food past its ৳1,500 budget. The app cannot stop you, but it tells you at once.' },
+    { d: 4, t: 4, k: 'over', ms: 2300, s: 'Lunch on the road, ৳200 in cash. Forgotten too.' },
+    { d: 5, t: 4, k: 'today', ms: 3500, s: 'Day 25. You forgot, the app did not: Rimi’s ৳1,000 is due back today.' },
+    { d: 5, t: 4, k: 'back', ms: 2900, s: 'Rimi pays it back. The same note returns to the wallet, and nobody owes you now.' },
+    { d: 6, t: 4, k: 'gap', ms: 4400, s: 'Day 30. You count ৳1,650, but the app says ৳2,000. Where did ৳350 go? Below, tap what nobody wrote down.' },
+  ], LAST = B.length - 1, ORDER = ['sms', 'lent', 'due', 'paid', 'tab', 'over', 'today', 'back', 'gap'];
+  let bn = false, S = { b: 0, f: [] }, auto = false, still = true, visible = false, due = !calm.matches, timer = 0, job = null, at = -1;
+  const money = x => bn ? '৳' + x.toLocaleString('bn-BD') : en(x);
+
+  const cal = $('.mo-cal', box), day = $('.mo-day', box), notes = $('.mo-notes', box);
+  const button = (cls, html, f, to) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = html; b.addEventListener('click', f); to.append(b); return b; };
+  const tiles = DAYS.map(([n, ic, w], i) => { const b = button('mo-d', `<b>${n}</b>${svg(ic)}<span>${w}</span>`, () => jump(i), cal); b.setAttribute('aria-label', `Day ${n}: ${w}`); return b; });
+  const things = THINGS.map((e, i) => button('mo-t', `${svg(e.ic)}<span>${e.n}</span><b>${en(e.a)}</b><i></i>`, () => tap(i), day));
+  const bills = NOTES.map(v => { const d = document.createElement('div'); d.className = 'mo-n'; d.style.background = INK[v]; d.textContent = v; notes.append(d); return d; });
+
+  const put = (el, v) => { if (el.textContent === v) return; el.textContent = v; if (still) return; el.classList.remove('mo-hit'); void el.offsetWidth; el.classList.add('mo-hit'); };
+  const say = t => { const el = $('#msay'); if (el.textContent !== t) el.textContent = t; };
+  const CARD = w => ({
+    sms: ['new', 'bKash', w.got(money(15000))], lent: ['new', w.lent, w.remind], due: ['bell', w.due, w.pay(money(800))], paid: ['ok', w.net, w.paid], tab: ['new', w.tab, w.owe(money(600))],
+    over: ['bell', w.over, w.spent(money(1650), money(1500), bn ? '১১০' : '110')], today: ['bell', w.today, w.still(money(1000))], back: ['ok', w.back, money(1000)],
   });
-  // Five invisible marks down the section say which screen is due. No scroll handler.
-  const io = new IntersectionObserver(es => { es.forEach(e => tops[e.target.dataset.i] = e.isIntersecting); const i = tops.lastIndexOf(true); if (i >= 0) show(i); }, { rootMargin: '0px 0px -50% 0px' });
-  names.forEach((_, i) => { const m = document.createElement('i'); m.dataset.i = i; m.style.cssText = `position:absolute;left:0;width:1px;height:${i === 4 ? 200 : 62}vh;top:calc(${i * 62}vh + ${i ? 19 : 0}vh)`; if (!i) m.style.height = '81vh'; pin.append(m); io.observe(m); });
-  show(0);
-  const lang = $('#lang'); let bn = false;
-  lang.addEventListener('click', () => {
-    bn = !bn; lang.setAttribute('aria-pressed', String(bn));
-    lang.innerHTML = bn ? 'English' : '<span lang="bn">বাংলা</span>';
-    shots.forEach((s, i) => { s.loading = 'eager'; s.src = `/home/img/m${i + 1}-${bn ? 'bn' : 'en'}.webp`; });
+  // Everything on the table follows from one small state: the beat, what was found, whether the tally is saved.
+  function draw() {
+    const { b, f, saved, phone } = S, { d, t, k } = B[b], w = T[bn ? 'bn' : 'en'], past = x => ORDER.indexOf(k) >= ORDER.indexOf(x), end = k === 'gap', left = GAP - sum(f), lent = past('lent') && !past('back');
+    const out = THINGS.slice(0, t).flatMap(e => e.miss ? [e.note] : []); if (lent) out.push(0); let j = 0;
+    for (let i = bills.length - 1; i >= 0; i--) { const g = out.includes(i); bills[i].classList.toggle('gone', g); bills[i].style.setProperty('--j', g ? 0 : j++); }
+    put($('#mwal'), en(2000 - out.reduce((a, i) => a + NOTES[i], 0)));
+    tiles.forEach((e, i) => { e.dataset.s = i === d ? 'now' : i < d ? 'done' : 'next'; i === d ? e.setAttribute('aria-current', 'step') : e.removeAttribute('aria-current'); });
+    things.forEach((e, i) => {
+      const { miss } = THINGS[i], known = !miss || f.includes(i); e.dataset.s = i >= t ? 'next' : known ? 'in' : 'out'; e.tabIndex = i >= t ? -1 : 0; e.toggleAttribute('aria-hidden', i >= t);
+      e.lastChild.textContent = !miss ? 'on tab' : known ? 'noted' : saved ? 'no name' : 'missed';
+    });
+    const v = [2000 - (lent ? 1000 : 0) - (saved ? GAP : 0), 15800 - (past('paid') ? 800 : 0) - (past('over') ? 1650 : 0), past('tab') ? 600 : 0, lent ? 1000 : 0];
+    ['#mcash', '#mbk', '#mtab', '#mdue'].forEach((id, i) => { put($(id), phone ? '–' : (i === 2 && v[2] ? '−' : '') + money(v[i])); rows[i].firstChild.textContent = w.rows[i]; if (i > 1) $(id).classList.toggle('owe', !phone && v[i] > 0); });
+    const spent = w.exp(money(3050 + (saved ? GAP : 0)));
+    const [kind, a, c] = phone ? ['new', w.open, w.pass + ' ••••••'] : S.back ? ['ok', w.ok, ''] : saved ? ['ok', left ? w.un(money(left)) : w.done, spent] : end ? ['gap', w.left(money(left)), w.found(money(GAP - left), money(GAP))] : CARD(w)[k];
+    if (kind === 'bell' && card.firstChild.textContent !== a && !still) { ph.classList.remove('buzz'); void ph.offsetWidth; ph.classList.add('buzz'); }
+    card.dataset.k = kind; card.firstChild.textContent = a; card.lastChild.textContent = c; $('.mo-bar i', card).style.transform = `scaleX(${(GAP - left) / GAP})`;
+    ph.classList.toggle('lost', phone === 1); scr.lang = bn ? 'bn' : 'en';
+    rest.textContent = saved ? 'Undo the tally' : 'Leave the rest'; rest.setAttribute('aria-disabled', String(!end || !!phone));
+    play.textContent = calm.matches ? 'Next step' : auto ? 'Stop' : 'Play the month';
+  }
+  const set = (n, t) => { S = n; draw(); say(t); };
+  // What gets written down flies to the phone.
+  function fly(el, x) {
+    if (still) return;
+    const o = box.getBoundingClientRect(), a = el.getBoundingClientRect(), b = card.getBoundingClientRect(), t = document.createElement('span');
+    t.className = 'mo-fly'; t.textContent = en(x); box.append(t);
+    const p = (r, y) => `translate(${r.left - o.left + r.width / 2 - 26}px,${r.top - o.top + y}px)`;
+    t.animate([{ transform: p(a, 24) }, { transform: p(b, 24), opacity: 1, offset: .85 }, { transform: p(b, 24), opacity: 0 }], { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' }).finished.finally(() => t.remove());
+  }
+  const FIND = ['The tea', '', 'The rickshaw', 'The lunch'];
+  function find(i) {
+    const f = [...S.f, i], left = GAP - sum(f); fly(things[i], THINGS[i].a);
+    set({ b: LAST, f, saved: !left }, left ? `${FIND[i]}, ${en(THINGS[i].a)}, goes under ${THINGS[i].miss}. ${en(left)} left to account for.` : `${FIND[i]} was the last one. The app and the wallet both say ৳1,650, and all of it has a name.`);
+  }
+  const beat = i => { set({ b: i, f: [] }, B[i].s); const x = { sms: 15000, lent: 1000, tab: 600 }[B[i].k]; if (x && !(i && B[i - 1].k === B[i].k)) fly(tiles[B[i].d], x); };
+  const SHOW = [...B.map((x, i) => [() => beat(i), x.ms]), [() => find(3), 2300], [() => find(2), 2300], [() => find(0), 0]];
+
+  // One clock for the show and the lost phone; it waits while the scene is off the screen.
+  const later = (f, ms) => { clearTimeout(timer); job = f; timer = setTimeout(() => { if (visible) { job = null; f(); } }, ms); };
+  const drop = () => { clearTimeout(timer); job = null; };
+  function step() {
+    at = (at + 1) % SHOW.length; const [f, ms] = SHOW[at]; f();
+    if (!auto) return; if (ms) later(step, ms); else { auto = false; draw(); }
+  }
+  // A press takes over from the show, and settles a phone that is still on its way back.
+  const mine = f => () => { due = false; auto = false; at = -1; drop(); if (S.phone) S = { ...S, phone: 0 }; f(); };
+  // A tapped day plays through to its own end, then waits.
+  const jump = i => mine(() => { let b = B.findIndex(x => x.d === i); at = b; beat(b); const on = () => { if (b < LAST && B[b + 1].d === i) later(() => { at = ++b; beat(b); on(); }, B[b].ms - 700); }; if (!calm.matches) on(); })();
+  const evening = () => beat(LAST);
+  const tap = i => mine(() => {
+    if (B[S.b].k !== 'gap') evening();
+    if (!THINGS[i].miss) return draw(), say('The groceries are on the shop tab already. No cash left the wallet for them.');
+    if (S.f.includes(i)) return draw(), say(`${FIND[i]} is in the app already.`);
+    if (S.saved) return draw(), say(`${FIND[i]} is part of what was left as Uncategorized. Undo the tally to name it.`);
+    find(i);
+  })();
+  play.addEventListener('click', () => {
+    due = false; drop();
+    if (calm.matches) step(); else if (auto) { auto = false; draw(); } else { auto = true; at = -1; step(); }
   });
+  $('#mturn').addEventListener('click', mine(evening));
+  rest.addEventListener('click', mine(() => {
+    if (B[S.b].k !== 'gap') return draw(), say('Not yet. The tally is for the last day: press Your turn.');
+    if (S.saved) return set({ b: LAST, f: [] }, 'The tally is undone, with everything it added. ৳350 is open again.');
+    const left = GAP - sum(S.f); set({ ...S, saved: true }, `${en(left)} is kept as Uncategorized, to sort out another day. The app and the wallet agree again.`);
+  }));
+  $('#mlost').addEventListener('click', mine(() => {
+    set({ ...S, phone: 1 }, 'The phone is lost. The backup was already locked with a passphrase before it left the phone.');
+    later(() => { set({ ...S, phone: 2 }, 'On a new phone, the passphrase opens the backup.'); later(() => set({ ...S, phone: 0, back: true }, 'Everything is back: the accounts, the shop tab and every expense. No server ever had them.'), 2600); }, 2800);
+  }));
+  lang.addEventListener('click', () => { bn = !bn; lang.setAttribute('aria-pressed', String(bn)); lang.innerHTML = bn ? 'The app in English' : 'The app in&nbsp;<span lang="bn">বাংলা</span>'; const s = still; still = true; draw(); still = s; });
+
+  // Opens on the settled last day, before the first showing.
+  S = { b: LAST, f: [3, 2] }; find(0); still = calm.matches;
+  seen(box, v => { visible = v; if (!v) return; if (due) { due = false; auto = true; at = -1; step(); } else if (job) later(job, 500); }, { threshold: .55 });
 }
 
 /* ---------- TripTrack: a bus nears your stop ---------- */
