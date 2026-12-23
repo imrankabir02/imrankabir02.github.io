@@ -387,12 +387,13 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
 /* ---------- CSEKUAS: one evening at the door ---------- */
 {
-  // Invented people. The middle digits, 99, belong to no discipline, so no ID here is a real one.
+  // An ID reads batch, discipline, roll. Imran's is real and here with Imran's own word; the others are invented,
+  // with rolls far past the size of a class so that they are nobody's ID.
   const P = [
-    { n: 'Tuli', id: '189904', c: '#d61f2c', rec: 'Tuli', room: 'directory', then: 'Every room opens, and in the directory Tuli asks a senior to be a mentor. They can write to each other only if the senior accepts.' },
-    { n: 'Rafi', id: '129911', c: '#1c5f94', rec: 'Mou', room: 'forums', why: 'the ID belongs to someone else' },
-    { n: 'Jamil', id: '069907', c: '#0f7a53', rec: 'Jamil', room: 'jobs', then: 'Jamil puts a job on the board and offers a referral with it.' },
-    { n: 'Lina', id: '319902', c: '#7a4fb0', rec: null, room: 'gallery', why: 'no such student ID' },
+    { n: 'Imran', full: 'Imran Kabir', id: '180202', c: '#d61f2c', real: true, room: 'directory', then: 'Every room opens, and the directory now lists Imran under batch 18.' },
+    { n: 'Shihab', full: 'Shihab Arnob', id: '050291', c: '#0f7a53', real: true, room: 'jobs', then: 'Shihab, from batch 05, puts a job on the board and offers a referral with it.' },
+    { n: 'Riyad', full: 'Riyad Sourov', id: '310207', c: '#1c5f94', real: false, room: 'gallery', why: 'batch 31 has not started yet' },
+    { n: 'Farhana', full: 'Farhana Mitul', id: '120295', c: '#7a4fb0', real: true, room: 'directory', then: 'Farhana asks a senior in the directory to be a mentor. They can write to each other only if the senior accepts.' },
   ];
   const GY = 264, UP = 162, STAIR = 315, ROOM = { directory: [200, UP], forums: [352, UP], gallery: [480, UP], jobs: [352, GY - 2], events: [480, GY - 2], profile: [194, GY - 2] };
   const gate = $('#gate'), house = $('.house', gate), ppl = $('.ppl', gate), lock = $('.lock', gate), stamp = $('#gst'), yes = $('#gyes'), no = $('#gno'), play = $('#gplay');
@@ -433,9 +434,10 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
   function papers(p) {
     stamp.className = ''; $('#gapp').style.setProperty('--pc', p.c);
-    const y = batch(p.id), ok = y <= 2026;
-    set('#ga1', p.n); set('#ga2', 'ID ' + p.id); set('#ga3', ok ? `Batch ${y}, read from the ID` : `No batch: ${y} is yet to come`);
-    set('#gr1', p.rec || 'Nobody'); set('#gr2', 'ID ' + p.id); set('#gr3', p.rec ? `Admitted in ${y}` : 'No student has this ID');
+    const y = batch(p.id), b = p.id.slice(0, 2);
+    set('#ga1', p.full); $('#ga2').innerHTML = [[b, 'batch'], [p.id.slice(2, 4), 'CSE'], [p.id.slice(4), 'roll']].map(([d, l]) => `<i><b>${d}</b>${l}</i>`).join('');
+    set('#ga3', `Batch ${b} ${y <= 2026 ? 'joined' : 'will join'} in ${y}`);
+    set('#gr1', p.real ? p.full : 'Nobody'); set('#gr2', 'ID ' + p.id); set('#gr3', p.real ? `Admitted in ${y}` : 'No student has this ID');
   }
   function reset() {
     drop(); cur = -1; at = 0; log = []; lock.classList.remove('up');
@@ -447,7 +449,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     const p = P[at]; cur = at; lock.classList.remove('up');
     P.slice(at + 1).forEach((q, i) => walk(q, [[126 - i * 30, GY + 4]], 60));
     to(p, 'profile'); papers(p); labels();
-    say(`${p.n} has registered and can open one room, ${p.n}'s own profile. Does the ID match the university record?`);
+    say(`${p.n} has registered and can open one room, ${p.n}'s own profile. Is the ID right, and does it match the record?`);
     if (auto) later(at ? judge : knock, at ? 3200 : 2800);
   }
   function knock() {
@@ -457,15 +459,15 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     say(`Locked. The portal answers 403: “Your account is awaiting verification by an administrator.”`);
     if (auto) later(judge, 3600);
   }
-  const judge = () => decide(P[cur].rec === P[cur].n);
+  const judge = () => decide(P[cur].real);
   function decide(ok) {
     if (cur < 0) return say('Nobody is waiting at the door. Start a new queue.');
-    const p = P[cur], right = p.rec === p.n; p.ok = ok; cur = -1; at++;
+    const p = P[cur], right = p.real; p.ok = ok; cur = -1; at++;
     stamp.textContent = ok ? 'Verified' : 'Declined'; stamp.className = 'in' + (ok ? '' : ' no'); if (!still) stamp.classList.add('hit');
     const why = p.why || 'the ID could not be confirmed';
     log.push(ok ? `You verified ${p.n}` : `You declined ${p.n}: ${why}`); set('#glog', `${log[log.length - 1]} (entry ${log.length})`);
     if (ok) { lock.classList.add('up'); to(p, p.room); } else p.el.classList.add('out');
-    say(ok ? (right ? `${p.n} is in. ${p.then}` : `You let ${p.n} in, though ${p.rec ? `this ID belongs to ${p.rec}` : 'no student has this ID'}. The log keeps your name beside it.`)
+    say(ok ? (right ? `${p.n} is in. ${p.then}` : `You let ${p.n} in, though no student has this ID. The log keeps your name beside it.`)
       : right ? `Declined, though ${p.n}'s ID was right. An email gives ${p.n} the reason, and the log keeps your name beside it.`
         : `Declined: ${why}. An email tells ${p.n} why, and the other rooms stay locked.`);
     labels(); later(at < P.length ? call : finish, auto ? 4300 : 3800);
