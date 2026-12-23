@@ -296,6 +296,90 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   seen(floor, v => { visible = v; if (v) { if (over === 'stale') again(); else tick(); } }, { rootMargin: '80px' });
 }
 
+/* ---------- BIFPCL services: one sign in, six routes ---------- */
+{
+  // Invented people and simplified routes. The rules shown are the real ones: requests travel at the same time,
+  // a stay over 7 days needs one more approval, a complaint closes only when the person who made it confirms.
+  const ICON = { pass: 'M4 3h16v18H4zM9 1h6v4H9zM9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0M7 18q0-4 5-4t5 4z', bed: 'M2 5h3v8h17v7h-3v-3H5v3H2zM7 8h6v4H7zM14 8h8v4h-8z', car: 'M2 17v-5l3-1 3-5h9l3 5 2 1v5h-2a2.500 2.500 0 0 1-5 0H9a2.500 2.500 0 0 1-5 0zM9 8l-2 3h5V8zM14 8v3h4l-2-3z', seat: 'M4 3h16v15h-2v3h-3v-3H9v3H6v-3H4zM6 6v6h5V6zM13 6v6h5V6z', fix: 'M21 7a5.500 5.500 0 0 1-7 6l-7 8-4-4 8-7a5.500 5.500 0 0 1 6-7l-3 4 1 2 2 1z', box: 'M2 7l10-5 10 5v11l-10 5-10-5zM11 12v8l2 0v-8l6-3-1-2-6 3-6-3-1 2z' };
+  const L = [['Pass', 'pass', '#c41523', ['Manager', 'Security'], .8], ['Room', 'bed', '#1d62a8', ['Guest house', 'One more yes'], .95], ['Car', 'car', '#0c6b45', ['Manager', 'Driver'], .7], ['Seat', 'seat', '#a8480b', ['Seat picked'], .6], ['Repair', 'fix', '#6d42a8', ['Assigned', 'Fixed', 'Confirmed'], .8], ['Box', 'box', '#0b6c74', ['Office', 'Security'], .8]];
+  const ROOM = 1, FIX = 4, BOX = 5;
+  const box = $('#sv'), room = $('.sv-room', box), rows = $('.sv-rows', box), range = $('#svstay'), A = $('#sva'), Z = $('#svb'), play = $('#svplay');
+  // Where a request is: -1 not sent, 0.. at that stop, the number of stops when it is ready.
+  const NEW = days => ({ ph: 'home', days, p: L.map(() => -1), day: 1, car: 0, man: 0, fan: 0, pack: 0 });
+  let S = NEW(5), auto = false, visible = false, due = !calm.matches, timer = 0, job = null, at = -1;
+  const el = L.map(([name, ic, c, stops, t]) => {
+    const li = document.createElement('li'); li.style.cssText = `--c:${c};--t:${t}s`;
+    li.innerHTML = `<i class="sv-ln"></i>${stops.map(s => `<span class="sv-s">${s}</span>`).join('')}<i class="sv-tr"></i><b class="sv-t"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${ICON[ic]}"/></svg>${name}</b>`;
+    rows.append(li); return { li, s: [...li.querySelectorAll('.sv-s')], tr: $('.sv-tr', li) };
+  });
+  const text = (e, v) => { if (e.textContent !== v) e.textContent = v; }, say = t => text($('#svsay'), t);
+  const count = i => i === ROOM && S.days <= 7 ? 1 : L[i][3].length, ready = i => S.p[i] >= count(i), flag = (e, k, v) => v ? e.dataset[k] = 1 : delete e.dataset[k];
+  const out = i => i < FIX ? S.ph !== 'home' : i === FIX ? S.p[FIX] >= 0 || S.ph === 'broken' : S.p[BOX] >= 0 || S.ph === 'leaving';
+  let a0 = 0, a1 = 0;
+
+  function draw() {
+    el.forEach(({ li, s, tr }, i) => {
+      const n = count(i), p = S.p[i], x = j => a0 + (a1 - a0) * (j + .5) / n, done = ready(i);
+      if (done && !li.dataset.done && S.ph !== 'home') { li.classList.remove('hit'); void li.offsetWidth; li.classList.add('hit'); }
+      flag(li, 'on', out(i) || S.ph === 'home' && i < FIX); flag(li, 'done', done); flag(li, 'run', out(i) && !done);
+      s.forEach((e, j) => { const off = j >= n; e.classList.toggle('gone', off); e.classList.toggle('x', i === ROOM && j === 1 && !off); off ? e.setAttribute('aria-hidden', 'true') : e.removeAttribute('aria-hidden'); e.style.transform = `translateX(${(off ? a1 - 12 : x(j)).toFixed(1)}px)`; e.dataset.s = p > j ? 'ok' : p === j ? 'now' : ''; });
+      tr.style.transform = `translateX(${(p < 0 ? a0 : done ? a1 + 18 : x(p)).toFixed(1)}px)`;
+    });
+    Object.assign(box.dataset, { car: S.car, man: S.man, fan: S.fan, box: S.pack });
+    text($('#svd'), `Day ${S.day}`); text($('#svn'), `${S.days} days`); range.value = S.days; range.setAttribute('aria-valuetext', `${S.days} days, the room needs ${S.days > 7 ? 'one more approval' : 'the guest house only'}`);
+    const [t, on] = { home: ['Send all four', 1], sent: ['On the way', 0], stay: ['The fan breaks', 1], broken: ['On the way', 0], ask: ['It works now', 1], last: ['Pack a box', 1], leaving: ['On the way', 0], done: ['Start again', 1] }[S.ph];
+    text(A, t); A.setAttribute('aria-disabled', String(!on)); Z.classList.toggle('off', S.ph !== 'ask');
+    text(play, calm.matches ? 'Next step' : auto ? 'Stop' : 'Play it for me');
+  }
+  const set = (s, t) => { S = { ...S, ...s }; draw(); if (t) say(t); };
+  const put = (i, v) => S.p.map((p, j) => j === i ? v : p);
+
+  const stay = (d, t) => set(NEW(d), t || (d > 7 ? `${d} days. Over 7 days the room needs one more yes, so a stop appears on its route.` : `${d} days. The guest house can say yes to this by itself.`));
+  const send = () => set({ ph: 'sent' }, 'Four requests leave together. Nobody has to know who to ask next.');
+  // One move for every request that is under way.
+  function tick() {
+    if (S.ph === 'sent') {
+      const p = S.p.map((v, i) => i < FIX && v < count(i) ? v + 1 : v); set({ p });
+      if ([0, 1, 2, 3].every(ready)) return set({ ph: 'stay', car: 1, man: 1, fan: 1 }, `Pass, room, car and seat are ready${S.days > 7 ? ', the extra yes included' : ''}. No request had to wait for another.`);
+      if (ready(3)) say(p[ROOM] === 1 && S.days > 7 ? 'The bus seat is booked already. The room is on its way to the extra yes.' : 'The bus seat is booked already. The others are still with their own people.');
+    } else if (S.ph === 'broken') {
+      const v = S.p[FIX] + 1; set({ p: put(FIX, v) }, v ? '' : 'The repair goes to the right team, and somebody is given the job.');
+      if (v === 1) set({ ph: 'ask' }, 'The job is marked as fixed, but the complaint stays open. Only Rumana can say that the fan really turns.');
+    } else if (S.ph === 'leaving') {
+      const v = S.p[BOX] + 1; set({ p: put(BOX, v) });
+      if (ready(BOX)) set({ ph: 'done', man: 2, car: 2, fan: 0 }, 'The box may leave, and so does the guest. Six requests, one sign in. Now set the stay yourself.');
+    }
+  }
+  const snap = () => set({ ph: 'broken', day: Math.min(3, S.days), fan: 0 }, `Day ${Math.min(3, S.days)}. The ceiling fan stops. The complaint starts from the same place as everything else.`);
+  const nope = () => set({ ph: 'broken', p: put(FIX, -1) }, 'Still not turning. The complaint goes back and is given out again.');
+  const good = () => set({ ph: 'last', p: put(FIX, 3), fan: 1 }, 'Now it turns. Rumana confirms, and only then does the complaint close.');
+  const pack = () => set({ ph: 'leaving', day: S.days, pack: 1 }, 'The last day. The guest takes a box along, and the box needs a pass of its own.');
+
+  const SHOW = [
+    [() => stay(5, 'A stay of 5 days. The coloured lines show who has to say yes to what.'), 3400], [() => stay(6, ' '), 260], [() => stay(7, ' '), 260], [() => stay(8), 700], [() => stay(9, 0), 300], [() => stay(10), 3600],
+    [send, 1500], [tick, 1500], [tick, 2100], [tick, 3900], [snap, 2600], [tick, 2000], [tick, 3900], [nope, 2300], [tick, 1700], [tick, 2200], [good, 3600], [pack, 2300], [tick, 1300], [tick, 1300], [tick, 0],
+  ];
+  // One clock for the show and for a visitor's own run; it waits while the scene is off the screen.
+  const later = (f, ms) => { clearTimeout(timer); job = f; timer = setTimeout(() => { if (visible) { job = null; f(); } }, ms); };
+  const drop = () => { clearTimeout(timer); job = null; };
+  function step() {
+    at = (at + 1) % SHOW.length; const [f, ms] = SHOW[at]; f();
+    if (!auto) return; if (ms) later(step, ms); else { auto = false; draw(); }
+  }
+  const moving = () => ['sent', 'broken', 'leaving'].includes(S.ph), roll = () => { if (moving()) later(() => { tick(); roll(); }, 1150); };
+  const mine = f => () => { due = false; auto = false; at = -1; drop(); f(); draw(); roll(); }; // a press takes over from the show
+  play.addEventListener('click', () => { due = false; drop(); if (calm.matches) step(); else if (auto) { auto = false; draw(); roll(); } else { auto = true; at = -1; step(); } });
+  A.addEventListener('click', mine(() => ({ home: send, stay: snap, ask: good, last: pack, done: () => stay(S.days, 'A new guest. Set the length of the stay, then send the requests.') })[S.ph]?.()));
+  Z.addEventListener('click', mine(() => S.ph === 'ask' && nope()));
+  range.addEventListener('input', mine(() => stay(+range.value)));
+
+  const still = f => { box.classList.add('still'); f(); void box.offsetWidth; if (!calm.matches) box.classList.remove('still'); };
+  const measure = () => still(() => { const li = el[0].li, w = li.clientWidth, cs = getComputedStyle(li), px = v => parseFloat(cs.getPropertyValue(v)); a0 = px('--hub') + 4; a1 = w - px('--tile') - 4; box.style.setProperty('--k', room.clientWidth / 600); draw(); });
+  measure(); say('Move the stay past 7 days and watch the room’s route, or send the requests.');
+  let w0 = room.clientWidth; new ResizeObserver(() => { if (room.clientWidth !== w0) { w0 = room.clientWidth; measure(); } }).observe(room);
+  seen(box, v => { visible = v; box.classList.toggle('idle', !v); if (!v) return; if (due) { due = false; auto = true; at = -1; step(); } else if (job) later(job, 500); }, { threshold: .55 });
+}
+
 /* ---------- Gatepass: does the gate open today? ---------- */
 {
   // Four invented desks and an invented 90 days. The rules are the real ones: any refusal starts the round again,

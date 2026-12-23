@@ -105,6 +105,43 @@
     <p class="note">The shutter stands in for Row-Level Security. People, companies, places and pay are invented, and this is not the product's own screen. Breaks are unpaid here, and offline time still counts as work.</p>
     {{hr}}
     </article>
+    <article class="app ds" id="p-bifpcl-operations-platform">
+    <header><div><h3>{{svcName}}</h3><p>{{svcOut}}</p><p class="st">{{svcState}}</p></div></header>
+    <div class="q branch">
+      <div class="q-text">
+        <h4>One guest, one sign in, six routes</h4>
+        <p>Rumana’s father is coming to stay. Rumana signs in once and asks for everything in the same place: a pass, a room, a car, a bus seat. Each request finds its own way to the people who must say yes. Make the stay longer, and one route changes by itself.</p>
+        <p class="say posay" id="svsay" role="status"></p>
+        <p class="acts evs"><button class="btn" type="button" id="svplay">Play it for me</button></p>
+      </div>
+      <div>
+        <div class="sv" id="sv">
+          <div class="sv-room" aria-hidden="true">
+            <svg viewBox="0 0 600 170">
+              <path fill="var(--rw)" d="M0 0h600v170H0z"/><path fill="var(--rf)" d="M0 146h600v24H0z"/><path fill="var(--rs)" d="M0 140h600v6H0z"/>
+              <path fill="var(--sky)" d="M46 34h168v70H46z"/><circle cx="184" cy="54" r="10" fill="#ffe9a3"/><path fill="var(--rt)" d="M46 104V84q22-14 44-4t48-2 76 4v22z"/>
+              <path fill="var(--rb)" d="M396 112h140v26H396z"/><path fill="#fff" d="M396 104h140v12H396z"/><path fill="#5f7fae" d="M396 104h92v14h-92z"/><path fill="#7b4a2c" d="M390 84h8v60h-8zM534 96h8v48h-8z"/><path fill="#fff" d="M500 95h32v11h-32z"/>
+              <path fill="#fffdf6" d="M262 48h54v50h-54z"/><path fill="#c41523" d="M262 48h54v13h-54z"/>
+              <path stroke="var(--rl)" stroke-width="5" d="M430 0v22"/>
+            </svg>
+            <span class="sv-win"><svg class="sv-car" viewBox="0 0 70 30"><path fill="#c8432b" d="M2 22v-8l12-3 9-9h22l10 9 12 3v8z"/><path fill="#dff0f5" d="M18 11l7-6h8v6zM36 5h7l7 6H36z"/><circle cx="17" cy="23" r="6" fill="#14211f"/><circle cx="53" cy="23" r="6" fill="#14211f"/></svg></span>
+            <svg class="sv-frame" viewBox="0 0 600 170"><path fill="none" stroke="#7b4a2c" stroke-width="7" d="M46 34h168v70H46zM130 34v70"/></svg>
+            <b class="sv-cal" id="svd">Day 1</b><i class="sv-fan"></i>
+            <svg class="sv-man" viewBox="0 0 60 92"><g class="sv-box"><path fill="#c98d4b" d="M34 62h26v26H34z"/><path fill="#a06c33" d="M44 62h6v26h-6z"/></g><path fill="#e9dfcb" d="M8 56h22v34H8z"/><path fill="#b9ab8d" d="M18 66h2v24h-2z"/><path fill="#2f6f8f" d="M5 62V34a14 14 0 0 1 28 0v28z"/><circle cx="19" cy="13" r="9" fill="#8b5a3a"/><path fill="#d9dedb" d="M10 11a9 9 0 0 1 18 0q-9-5-18 0zM12 17q7 9 14 0-1 7-7 7t-7-7z"/></svg>
+          </div>
+          <div class="sv-map">
+            <div class="sv-hub"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#f5c62c"/><path fill="#7d2a4d" d="M7 35q0-13 13-13t13 13a20 20 0 0 1-26 0z"/><path fill="#2a1a17" d="M10 24V16a10 10 0 0 1 20 0v8z"/><circle cx="20" cy="17" r="7" fill="#a9714a"/></svg><span>One sign in</span></div>
+            <ol class="sv-rows" aria-label="Requests and the people they pass"></ol>
+          </div>
+          <label class="sv-days"><span id="svn">5 days</span><input type="range" id="svstay" min="2" max="14" value="5" aria-label="Length of the stay, in days"></label>
+        </div>
+        <div class="verd"><button class="btn sun" type="button" id="sva">Send all four</button><button class="btn" type="button" id="svb">Still broken</button></div>
+      </div>
+    </div>
+    <p class="note">A simplified picture with invented people, not the company's own screen. The real routes have their own steps and names.</p>
+    {{svc}}
+    </article>
+
     <article class="app ds" id="p-gatepass">
     <header><div><h3>{{gateName}}</h3><p>{{gateOut}}</p><p class="st">{{gateState}}</p></div></header>
     <div class="q branch">

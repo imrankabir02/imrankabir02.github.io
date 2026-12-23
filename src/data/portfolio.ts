@@ -316,6 +316,7 @@ export const PROJECTS: Project[] = [
     description:
       "The internal operations platform at BIFPCL — a multi-module Django monolith I'm the sole author of, covering a broad range of operational workflows. The engineering problem is keeping a system this wide coherent, migratable, and deployable as requirements keep arriving.",
     highlights: [
+      "Visitor and material passes, guest house, vehicle and bus booking and complaints behind one sign-in; about 490 automated tests",
       "80+ models under one Django project, single-author ownership",
       "In-place SQLite → MSSQL migration behind a data-migration script",
       "Containerised nginx / uWSGI stack with a fail-fast CI pipeline",
