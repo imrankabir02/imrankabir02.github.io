@@ -120,7 +120,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   const pct = m => ((m - T0) / (T1 - T0) * 100).toFixed(2) + '%';
   const bars = [[S.in, S.out, 'on'], [...OFF, 'gap'], [...S.brk, 'brk']].map(([a, b, c]) => `<i class="${c}" style="left:${pct(a)};width:${((b - a) / (T1 - T0) * 100).toFixed(2)}%"></i>`).join('');
   $$('.segs').forEach(s => { s.innerHTML = bars; });
-  let scale = 1, t = S.out, raf = 0, open = false, timers = [];
+  let scale = 1, t = S.out, raf = 0, open = false, timers = [], due = !calm.matches;
   function show(m, playing) {
     t = m = Math.round(m);
     const write = !playing || m % 4 === 0 || m === S.out; // while it plays, the figures tick every four minutes
@@ -148,29 +148,29 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     set(lift, v ? 'Bring it down' : 'Lift the shutter');
     set($('#rsay'), v ? 'A leak. Kingfisher Tea can now see where Paper Boats\' people are, and what they earn.' : 'Both companies fill one database, and Kingfisher Tea sees only its own people.');
   };
-  const quiet = () => { timers.forEach(clearTimeout); timers = []; };
+  const quiet = () => { timers.forEach(clearTimeout); timers = []; due = false; };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; set(play, 'Play the day'); };
   // The first showing ends by lifting the shutter for a moment, so the whole story plays by itself.
   const go = tour => {
     quiet();
     if (calm.matches) return show([S.in, OFF[0], OFF[1], 700, S.brk[0], S.brk[1], 950, S.out].find(x => x > t) ?? T0);
-    let at = t >= S.out ? T0 : t, last = 0; set(play, 'Pause');
+    due = !!tour; let at = t >= S.out ? T0 : t, last = 0; set(play, 'Pause');
     const step = now => {
       at += last ? Math.min(50, now - last) * .046 : 0; last = now; const m = Math.min(at, S.out); if (Math.round(m) !== t) show(m, true);
       if (at < S.out) { raf = requestAnimationFrame(step); return; }
-      stop(); if (tour && !open) timers = [setTimeout(() => shutter(true), 900), setTimeout(() => shutter(false), 5400)];
+      stop(); due = false; if (tour && !open) timers = [setTimeout(() => shutter(true), 900), setTimeout(() => shutter(false), 5400)];
     };
     raf = requestAnimationFrame(step);
   };
-  play.addEventListener('click', () => raf ? stop() : go());
+  play.addEventListener('click', () => { if (raf) { stop(); quiet(); } else go(); });
   if (calm.matches) play.textContent = 'Next event';
   range.addEventListener('input', () => { if (raf) stop(); quiet(); show(+range.value); });
   $$('#day [data-t]').forEach(b => b.addEventListener('click', () => { if (raf) stop(); quiet(); show(+b.dataset.t); }));
   lift.addEventListener('click', () => { quiet(); shutter(!open); });
   new ResizeObserver(() => { scale = map.clientWidth / 600; show(t); }).observe(map);
   scale = map.clientWidth / 600; show(t); shutter(false);
-  let first = true;
-  seen(town, v => { town.classList.toggle('seen', v); if (v && first && !calm.matches) { first = false; if (!raf && t === S.out) go(true); } else if (!v && raf) stop(); }, { threshold: .6 });
+  // Scrolled away in the middle, the first showing goes on when the scene is back in view.
+  seen(town, v => { town.classList.toggle('seen', v); if (v && due && !raf) go(true); else if (!v && raf) stop(); }, { threshold: .6 });
 }
 
 /* ---------- The import queue ---------- */
