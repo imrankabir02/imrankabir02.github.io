@@ -278,7 +278,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Does it need the internet?",
-    a: "No. Your records, the assistant and speaking Bangla all work offline. The internet is needed only for a Google Drive backup, if you want one, for speaking English on phones without an offline voice pack, and for app updates from Google Play.",
+    a: "No. Your records, the assistant and speaking Bangla all work offline. The internet is needed only for a Google Drive backup, if you want one, for speaking English on phones without an offline voice pack, for the one-time Bangla voice download, and for app updates from Google Play.",
   },
   {
     q: "Who can see my data?",
