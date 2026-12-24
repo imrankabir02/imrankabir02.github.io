@@ -4,7 +4,7 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-const UPDATED = "24 December 2026";
+const UPDATED = "25 December 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -130,8 +130,8 @@ const SECTIONS: Section[] = [
         </li>
         <li>
           <strong>Internet:</strong> only for Google Drive backup, if you use
-          it. Your phone&apos;s Google Play Store, not MoneyOS, checks for app
-          updates and shows its rating card.
+          it. Your phone&apos;s Google Play Store, not MoneyOS, downloads the
+          Bangla voice, checks for app updates and shows its rating card.
         </li>
       </ul>
     ),
@@ -157,9 +157,17 @@ const SECTIONS: Section[] = [
           </li>
         </ul>
         <p className="mt-3">
+          From version 2.3.1, the Bangla voice is a separate part of the app,
+          about 34 MB. Google Play downloads it once, after you tap Download in
+          the assistant, in the same way as it delivers the app. MoneyOS sends
+          nothing about you with it. After that, speaking Bangla needs no
+          internet. If you already used the Bangla voice in version 2.2.0 or
+          2.3.0, Google Play may bring it back by itself after the update.
+        </p>
+        <p className="mt-3">
           Bangla is also handled by your phone&apos;s service, in the same way as
-          English, if the app&apos;s own Bangla voice cannot run on your phone,
-          and in versions of MoneyOS before 2.2.0.
+          English, if the app&apos;s own Bangla voice cannot be delivered to your
+          phone or cannot run on it, and in versions of MoneyOS before 2.2.0.
         </p>
       </>
     ),
