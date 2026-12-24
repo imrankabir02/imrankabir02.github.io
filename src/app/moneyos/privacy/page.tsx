@@ -4,7 +4,7 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-const UPDATED = "17 December 2026";
+const UPDATED = "24 December 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -64,7 +64,10 @@ const SECTIONS: Section[] = [
           <code className="font-mono text-sm">drive.file</code> and{" "}
           <code className="font-mono text-sm">drive.appdata</code>): it can see
           files it created, and nothing else in your Drive. The developer has no
-          access to your Drive or your backups. You can delete a backup at any
+          access to your Drive or your backups. Signing in also tells the app
+          the name, email address and picture of that Google account. They are
+          used only to show you which account is signed in, and are not sent to
+          the developer. You can delete a backup at any
           time from the app or from Drive directly, and revoke the app&apos;s
           access in your Google Account settings.
         </p>
@@ -105,41 +108,91 @@ const SECTIONS: Section[] = [
           cannot see your gallery.
         </li>
         <li>
-          <strong>Microphone:</strong> only while voice entry is listening, to
-          turn what you say into text (see below).
+          <strong>Microphone:</strong> only while the app is listening, to turn
+          what you say into text (see below). From version 2.3.0, once you have
+          allowed the microphone, listening starts by itself when you open the
+          assistant, and again when it asks you something back. The screen
+          shows that it is listening. It stops when you go quiet, tap, type or
+          leave the screen, and it never runs while the app is in the
+          background. To turn the automatic start off, use Settings ▸ Listen
+          when it opens, or the menu at the top of the assistant; the
+          microphone then starts only when you ask for it, with a mic or Speak
+          button.
         </li>
         <li>
           <strong>Biometrics:</strong> only to unlock the app, if you turn app
           lock on.
         </li>
         <li>
-          <strong>Notifications:</strong> only for the budget, bill, Tally up and
-          daily reminders you enable.
+          <strong>Notifications:</strong> only for reminders, alerts and
+          summaries, such as budgets, bills, money owed and Tally up. Each kind
+          can be switched off in Settings.
         </li>
         <li>
-          <strong>Internet:</strong> only for Google Drive backup, if you use it.
+          <strong>Internet:</strong> only for Google Drive backup, if you use
+          it. Your phone&apos;s Google Play Store, not MoneyOS, checks for app
+          updates and shows its rating card.
         </li>
       </ul>
     ),
   },
   {
-    heading: "Voice entry",
+    heading: "Voice",
     body: (
-      <p>
-        When you use voice entry, your phone&apos;s own speech-recognition
-        service turns speech into text. Depending on your phone and language,
-        that service may send the audio to its maker (Google on Android), as it
-        does for any voice typing. MoneyOS does not record or keep audio.
-      </p>
+      <>
+        <p>
+          MoneyOS does not record or keep audio. Where your speech is turned
+          into text depends on the language you speak:
+        </p>
+        <ul className="mt-3 list-disc space-y-2 pl-5">
+          <li>
+            <strong>Bangla:</strong> the app does it itself, on your phone, with
+            no internet. The audio goes nowhere.
+          </li>
+          <li>
+            <strong>English:</strong> your phone&apos;s own speech-recognition
+            service does it. Depending on your phone, that service may send the
+            audio to its maker (Google on most Android phones), as it does for
+            any voice typing.
+          </li>
+        </ul>
+        <p className="mt-3">
+          Bangla is also handled by your phone&apos;s service, in the same way as
+          English, if the app&apos;s own Bangla voice cannot run on your phone,
+          and in versions of MoneyOS before 2.2.0.
+        </p>
+      </>
+    ),
+  },
+  {
+    heading: "The assistant",
+    body: (
+      <>
+        <p>
+          What you say or type to the assistant is worked out on your phone, by
+          rules inside the app. It is not sent to an AI service, and MoneyOS has
+          no server to send it to. The conversation is kept only while the app is
+          running, and nothing is added to your records until you save it.
+        </p>
+        <p className="mt-3">
+          Two things are remembered on your phone: words it learned a category
+          for, and up to 50 sentences it could not understand. Both are listed in
+          Settings ▸ What the assistant has learned, where you can remove them.
+          They are not included in backups. The developer sees those sentences
+          only if you choose to send them.
+        </p>
+      </>
     ),
   },
   {
     heading: "Messages you paste or share",
     body: (
       <p>
-        Bank and bKash messages you paste, or share to MoneyOS from your
-        messages app, are read on your device to suggest a transaction. They are
-        not sent anywhere, and one-time passwords are ignored. A shared message
+        Bank and bKash messages you paste, in the message screen or the
+        assistant, or share to MoneyOS from your messages app, are read on your
+        device to suggest a transaction. They are
+        not sent anywhere, and one-time passwords are never turned into a
+        transaction. A shared message
         waits on your phone until you add it or skip it, and is then removed;
         waiting messages are not included in backups. Only the transactions you
         confirm are kept. MoneyOS does not read your inbox and asks for no SMS

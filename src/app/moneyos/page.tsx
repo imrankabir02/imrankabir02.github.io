@@ -33,16 +33,17 @@ const FACTS = [
 
 // Real app screens with made-up sample data (public/moneyos/screens/).
 const SCREENS = [
-  { src: "/moneyos/screens/01.webp", alt: "Home: net worth with the Tally up button, money in and out, and what needs attention" },
+  { src: "/moneyos/screens/01.webp", alt: "Home: net worth with the Tally up button, a line to say or type an entry, and what needs attention" },
+  { src: "/moneyos/screens/11.webp", alt: "The assistant with lunch, rickshaw and tea from one sentence, ready to check and save together" },
+  { src: "/moneyos/screens/12.webp", alt: "The assistant opens on what matters today and answers “Can I afford shoes for 2000 taka?”" },
   { src: "/moneyos/screens/09.webp", alt: "Tally up: cash is ৳650 short, lunch is added back and ৳350 is left to explain" },
   { src: "/moneyos/screens/02.webp", alt: "Adding an expense with category and account" },
-  { src: "/moneyos/screens/11.webp", alt: "One form with three expenses in its list, ready to save together" },
   { src: "/moneyos/screens/03.webp", alt: "A pasted bKash message turned into a transaction" },
-  { src: "/moneyos/screens/10.webp", alt: "Accounts with a shop tab: what is owed to the corner shop and when it is due" },
+  { src: "/moneyos/screens/10.webp", alt: "Accounts with a shop tab: what is owed to the corner shop, with Add to tab and Pay off" },
   { src: "/moneyos/screens/04.webp", alt: "People: who owes whom, per person" },
   { src: "/moneyos/screens/05.webp", alt: "Budgets with progress bars" },
   { src: "/moneyos/screens/06.webp", alt: "Shopping mode: cart total against the plan" },
-  { src: "/moneyos/screens/07.webp", alt: "Insights for the month" },
+  { src: "/moneyos/screens/07.webp", alt: "Insights: income, expense and where most of the money went" },
   { src: "/moneyos/screens/08.webp", alt: "Calculator with a tape" },
 ];
 
@@ -50,12 +51,29 @@ type Feature = { id: string; heading: string; lead: string; points: string[] };
 
 const FEATURES: Feature[] = [
   {
+    id: "assistant",
+    heading: "The assistant",
+    lead: "Say it or type it, in Bangla or English. It fills in the rest, and you check before anything is saved.",
+    points: [
+      "Several things in one go: “tea 20 taka, rickshaw 60 taka” becomes two entries, ready to save together",
+      "More than expenses: income, loans with a due date, transfers with their charge, bills, goals, budgets, shopping lists, shared bills and shop credit",
+      "It asks for what is missing, and takes corrections: “না, ৩০ টাকা”",
+      "Ask it about your money: “How much will be left at month end?”, “Can I afford shoes for 2000 taka?”, “Who owes me money?”",
+      "It opens on what matters today: a bill or loan due, a budget nearly used up, how the month is heading",
+      "Bangla speech is understood on the phone itself, with no internet; English uses your phone’s own voice typing",
+      "Once you allow the mic it listens as soon as it opens. One switch turns that off",
+      "A round button on every tab, a Speak button on the home-screen widget, and a Speak shortcut on the app icon",
+    ],
+  },
+  {
     id: "accounts",
     heading: "Accounts & balances",
     lead: "Every place your money lives, each with its own running balance.",
     points: [
       "Cash, bank accounts, credit cards and mobile wallets such as bKash and Nagad",
       "Each account has its own currency; cards have a credit limit and a payment day",
+      "Several currencies in one total: set your own rate for each, and an entry keeps the rate it was saved at, so old months do not change",
+      "Moving dollars into a taka account asks what really arrived, and that becomes the rate",
       "Transfers between your own accounts, so moving money is never counted as spending",
       "Net worth leaves debts and dues out by default, with the total including them right below; one switch counts them in",
       "A monthly “check your balances” card, so the app and your wallet never drift apart",
@@ -81,7 +99,8 @@ const FEATURES: Feature[] = [
     points: [
       "Pick the shop as the account when you buy: the spending counts in its category, and your cash stays as it is",
       "What you owe each shop shows in its own group on Accounts, and counts in You owe and net worth",
-      "Pay settles the tab in full or in part, from cash, bKash or a bank",
+      "Tap a shop to see its khata: what you bought, what you paid, and what was owed after each",
+      "Pay off settles the tab in full or in part, from cash, bKash or a bank, and is never counted as spending twice",
       "An optional usual pay day, shown on Home when it comes near",
     ],
   },
@@ -91,14 +110,14 @@ const FEATURES: Feature[] = [
     lead: "Fast enough to do at the shop counter.",
     points: [
       "Amount, category, account, date, time and a note — with suggestions from what you add most",
-      "Type it in one line: “tea 20 cash” or “salary 50k” fills the whole form",
-      "Several at once: type “lunch 250, rickshaw 60”, or tap Add more; each line can have its own account and currency, and Save all saves them together",
-      "Choose whether New expense starts on Type it or Amount, and what the + button opens",
+      "Say or type one line to the assistant instead: “tea 20 cash” or “salary 50k”",
+      "Several at once: tap Add more; each line can have its own account and currency, and Save all saves them together",
+      "Choose what the + button opens: an expense, income, a transfer, a loan, or a short list of them",
       "Missing a category? Make one from the picker with New, without leaving the form",
-      "Voice entry in English and Bangla: just say it",
       "Photograph a receipt and keep it with the transaction",
       "Sums in every amount box, like a shop calculator: 450+180+160, or 1000+15%",
       "Repeating income and expenses (salary, rent, subscriptions) that record themselves when due",
+      "Deleted something by mistake? Tap Undo straight away to bring it back",
       "History by month, with filters, a calendar view and search",
     ],
   },
@@ -108,7 +127,7 @@ const FEATURES: Feature[] = [
     lead: "Paste the SMS your bank or bKash sends, and MoneyOS turns it into a transaction for you to confirm.",
     points: [
       "Paste one message or a whole pile at once; nothing is saved until you tap Add",
-      "Or share a message to MoneyOS from your messages app: it waits on Home until you add it or skip it",
+      "Or share a message to MoneyOS from your messages app: it opens ready to check, and waits on Home if you leave it for later",
       "Understands bKash (money received, bill payments with fees, loans, bank deposits), Eastern Bank alerts and card alerts",
       "Spots transfers between your own accounts — a bank debit and the bKash receipt for it are shown once",
       "The transaction ID is kept, so a message pasted twice is flagged “already added”",
@@ -138,6 +157,7 @@ const FEATURES: Feature[] = [
       "People view: the net amount per person across all their debts",
       "Settle up: debts in both directions cancel out, and only the difference goes through your account",
       "Split a bill: you pay, friends’ shares become money owed to you",
+      "Picnic or trip where several people paid? Enter what each one spent, and MoneyOS works out each share and the fewest payments that settle it, ready to share as text",
     ],
   },
   {
@@ -181,8 +201,8 @@ const FEATURES: Feature[] = [
     points: [
       "A calculator with + − × ÷, brackets and %, and a tape of your sums with a total",
       "“Add as expense / income” from the result, or open it from any amount box",
-      "App-icon shortcuts: Add expense, Add income, Transfer, Calculator",
-      "A Quick-add home-screen widget",
+      "App-icon shortcuts: Speak, Add expense, Add income, Transfer, Calculator",
+      "A home-screen widget with today’s spending, cash in hand, and buttons to speak or add",
     ],
   },
   {
@@ -191,7 +211,7 @@ const FEATURES: Feature[] = [
     lead: "Learn it by using it, with your own entries and no demo data.",
     points: [
       "A one-minute tour of the + button, the tabs, Tally up and settings; skip it any time",
-      "A “Get to know MoneyOS” list on Home: nine first steps that tick themselves off as you do them",
+      "Your first 3 steps on Home, then a few more at a time; they tick themselves off as you do them",
       "A short guide note the first time you open each screen",
       "Replay the tour, or bring the list and notes back, from Help",
     ],
@@ -222,7 +242,7 @@ const FEATURES: Feature[] = [
     heading: "Made to feel like yours",
     lead: "Small settings that make it fit how you count money.",
     points: [
-      "English or Bangla, with dates and numbers to match",
+      "English or Bangla, with dates to match, and numbers as ১২৩ or 123",
       "Lakh-style grouping (1,58,410) or international (158,410)",
       "Your own categories, icons and colours; hide the ones you never use, built-in ones too, without losing old entries",
       "Reorder or hide the cards on Home",
@@ -235,15 +255,15 @@ const FEATURES: Feature[] = [
 const STEPS = [
   {
     title: "Install and pick your language",
-    body: "English or বাংলা, and your currency. No sign-up and no email. A one-minute tour shows you around.",
+    body: "English or বাংলা, and your currency. No sign-up and no email. A one-minute tour is there if you want it.",
   },
   {
     title: "Add your accounts",
-    body: "Cash, bank, bKash, cards — with what is in them today.",
+    body: "Cash, bank, bKash, cards. Say how much cash is in hand; the other balances can wait.",
   },
   {
     title: "Record as you go",
-    body: "Type, tap, say it, or paste or share a bKash message. Tally up now and then to stay matched with your wallet.",
+    body: "Tell the assistant, tap +, or paste or share a bKash message. Tally up now and then to stay matched with your wallet.",
   },
   {
     title: "Save a backup",
@@ -258,7 +278,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Does it need the internet?",
-    a: "No. Everything works offline. The internet is used only if you choose to back up to Google Drive.",
+    a: "No. Your records, the assistant and speaking Bangla all work offline. The internet is needed only for a Google Drive backup, if you want one, for speaking English on phones without an offline voice pack, and for app updates from Google Play.",
   },
   {
     q: "Who can see my data?",
@@ -267,6 +287,21 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   {
     q: "Does it read my SMS automatically?",
     a: "No. MoneyOS never reads your inbox and does not ask for SMS permission. You paste a bKash or bank message in, or share it to MoneyOS from your messages app; only that text is read, on your phone.",
+  },
+  {
+    q: "Is the assistant an online AI? Is it always listening?",
+    a: (
+      <>
+        No to both. It works by rules inside the app, so what you ask stays on
+        your phone. The mic is on only while the assistant is open and shows that
+        it is listening, and it stops when you go quiet, tap, type or leave. More
+        in{" "}
+        <Link href="/moneyos/privacy/#voice" className={link}>
+          the privacy policy
+        </Link>
+        .
+      </>
+    ),
   },
   {
     q: "The app and my wallet don’t match. What do I do?",
@@ -307,7 +342,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Can I use it outside Bangladesh, or with other currencies?",
-    a: "Yes. Choose your currency when you start; each account can have its own. It works in English anywhere.",
+    a: "Yes. Choose your main currency when you start; each account can have its own. You set the exchange rates yourself, and totals are shown in your main currency. It works in English anywhere.",
   },
   {
     q: "How do I delete my data?",
@@ -371,7 +406,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
 export const metadata: Metadata = {
   title: "MoneyOS — Know your money",
   description:
-    "MoneyOS is a free, private, offline money tracker for Android: expenses, budgets, bills, debts & dues, Tally up, shop tabs (বাকির খাতা), shopping lists and bKash messages, in English and Bangla. No ads, no sign-up.",
+    "MoneyOS is a free, private, offline money tracker for Android, with an assistant you can talk to in Bangla or English: expenses, budgets, bills, debts & dues, Tally up, shop tabs (বাকির খাতা), shopping lists and bKash messages, in English and Bangla. No ads, no sign-up.",
   alternates: { canonical: "/moneyos/" },
   openGraph: {
     type: "website",
@@ -422,7 +457,8 @@ export default function MoneyOSPage() {
         <p className="mt-6 max-w-prose2 text-pretty font-serif text-deck italic text-fg2">
           Know your money. A free, private money tracker that keeps your records
           on your phone — expenses, budgets, bills, debts &amp; dues, shop tabs
-          and shopping lists, in English and বাংলা.
+          and shopping lists. Tell its assistant what you spent, in বাংলা or
+          English.
         </p>
 
         <div className="mt-8">
@@ -508,7 +544,7 @@ export default function MoneyOSPage() {
             {[
               ["Private", "Your records never leave your phone unless you back them up — and then only encrypted, to a place you choose."],
               ["Made for how we pay", "bKash and bank messages, send and cash-out charges, money lent to friends, credit at the corner shop, the weekly bazar."],
-              ["Quick", "One line, one tap, or one sentence out loud. A record takes seconds, so you actually keep it up."],
+              ["Quick", "One sentence out loud, one line, or one tap. A record takes seconds, so you actually keep it up."],
             ].map(([h, b]) => (
               <div key={h}>
                 <h3 className="font-serif text-h3 font-medium">{h}</h3>
@@ -580,7 +616,9 @@ export default function MoneyOSPage() {
               "MoneyOS collects nothing. There are no analytics, ads, crash reports or servers.",
               "Messages you paste or share are read on the phone and never sent anywhere.",
               "Google Drive backups are encrypted before they leave the phone, and the app can see only the files it created.",
-              "The microphone is used only while voice entry is listening; the camera only for a receipt you choose to photograph.",
+              "The microphone is used only while the assistant shows that it is listening. Once allowed, it starts when you open the assistant; one switch turns that off.",
+              "Bangla speech is turned into text on your phone. English uses your phone’s speech service, which may send the audio to its maker.",
+              "The camera is used only for a receipt you choose to photograph.",
             ].map((p) => (
               <li key={p} className="flex gap-4">
                 <span className="label mt-1 text-accent">—</span>
@@ -603,7 +641,14 @@ export default function MoneyOSPage() {
               MoneyOS আপনার প্রতিদিনের হিসাবের নিরাপদ খাতা। আয়-ব্যয়, বাজেট, বিল,
               সঞ্চয়ের লক্ষ্য, দেনা-পাওনা, দোকানের বাকির খাতা আর বাজারের তালিকা, সব এক
               জায়গায়। বিকাশ বা ব্যাংকের মেসেজ পেস্ট বা শেয়ার করলেই লেনদেন তৈরি হয়ে যায়,
-              আর মুখে বলেও খরচ লেখা যায়। এক ফর্মে একসাথে কয়েকটা খরচও লেখা যায়।
+              আপনি দেখে নিলে তবেই সেভ হয়।
+            </p>
+            <p>
+              অ্যাসিস্ট্যান্টকে মুখে বলুন: “চা বিশ টাকা, রিকশা ষাট টাকা”। খরচ, ধার,
+              ট্রান্সফার, বিল, বাজেট সবই বলে লেখা যায়, কিছু বাদ গেলে সে জিজ্ঞেস করে
+              নেয়। “মাস শেষে কত থাকবে?” জিজ্ঞেস করলে উত্তরও দেয়। বাংলা কথা ফোনেই
+              বোঝে, ইন্টারনেট লাগে না। মাইকের অনুমতি দিলে অ্যাসিস্ট্যান্ট খুললেই শোনে,
+              না চাইলে সেটিংসে বন্ধ করা যায়।
             </p>
             <p>
               ওয়ালেটের টাকার সাথে অ্যাপের হিসাব না মিললে “হিসাব মেলান” খুলুন: আসলে কত

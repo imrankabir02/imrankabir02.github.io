@@ -423,9 +423,10 @@ export default function MoneyOSComparePage() {
               <p className="mt-2 text-base text-fg2">
                 Home opens on your net worth, money in and out, and what needs
                 you today: a bill coming up, a shop tab to pay, messages waiting
-                to be added. The + button adds the way you like: one line
-                (&ldquo;tea 20 cash&rdquo;), several expenses at once, your voice
-                in Bangla or English, or a pasted bKash message. Everything is in
+                to be added. Tell the assistant what you spent, out loud or in one
+                line (&ldquo;tea 20 cash&rdquo;), or use the + button to add one
+                expense or several at once. A bKash message can be pasted or
+                shared in. Everything is in
                 English or বাংলা, light or dark, in your choice of colour.
               </p>
               <p className="mt-3">
