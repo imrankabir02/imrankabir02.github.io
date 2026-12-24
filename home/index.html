@@ -36,7 +36,7 @@
       <h1>{{name}}</h1>
       <p class="lead">{{headline}}.</p>
       <p class="facts">{{avail}}. Now <a href="{{companyLink}}">{{now}}</a>, in {{address}}.</p>
-      <p class="acts"><a class="btn main" href="#work">See the work</a><a class="btn" href="mailto:{{email}}">Email me</a><a class="btn" href="{{github}}">GitHub</a></p>
+      <p class="acts"><a class="btn main" href="#work">See the work</a><a class="btn" href="mailto:{{email}}">Email me</a>{{cvBtn}}<a class="btn" href="{{github}}">GitHub</a></p>
     </div>
     <div class="hoarding">
       <div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -438,7 +438,7 @@
   <div class="in">
     <h2 class="node">{{avail}}</h2>
     <p class="mail"><a href="mailto:{{email}}">{{email}}</a></p>
-    <p class="acts"><button class="btn main" type="button" id="copy">Copy the address</button><a class="btn" href="{{github}}">GitHub</a><a class="btn" href="#top">Back to the top</a></p>
+    <p class="acts"><button class="btn main" type="button" id="copy">Copy the address</button>{{cvBtn}}<a class="btn" href="{{github}}">GitHub</a><a class="btn" href="#top">Back to the top</a></p>
     <p class="note">{{name}}, {{address}}</p>
   </div>
   <div class="home" aria-hidden="true">{{village}}<i class="svc"></i></div>

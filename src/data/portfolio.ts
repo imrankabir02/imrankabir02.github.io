@@ -81,6 +81,8 @@ export const MY_DETAILS = {
   email: "imrankabir325@gmail.com",
   address: "Khulna, Bangladesh",
   github: "https://github.com/imrankabir02",
+  // The public CV, a file under public/. Empty hides the Download CV buttons.
+  cv: "/Mridha_Imran_Kabir_CV.pdf" as string,
   availability: "Open to full-time remote roles",
   // Hero portrait. Leave empty until a real photo is added under public/,
   // e.g. "/kabir.jpg"; the frame only renders when this is set.

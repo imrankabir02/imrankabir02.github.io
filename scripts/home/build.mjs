@@ -47,6 +47,8 @@ const span = y => { const [a, b] = y.split(' - '); let e = when(b); if (/[a-z]/i
 const exp = [...D.EXPERIENCES].sort((a, b) => when(b.year.split(' - ')[1]) - when(a.year.split(' - ')[1]));
 const years = y => y.replace(' - ', ' to ').replace('Present', 'now');
 const job = e => { const [l, w] = span(e.year); return `<li class="job${e.year.includes('Present') ? ' now' : ''}"><div class="bar" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></div><h3>${esc(e.role)}, ${esc(e.company)}</h3><p class="yr">${esc(years(e.year))}</p><p>${esc(e.description)}</p>${tech(e.technologies)}</li>`; };
+const cvBtn = me.cv ? `<a class="btn" href="${esc(me.cv)}">Download CV</a>` : '';
+if (me.cv && !fs.existsSync(path.join(root, 'public', me.cv))) throw new Error('no CV at public' + me.cv);
 const edu = e => { const [l, w] = span(e.year); return `<li class="job edu"><div class="bar" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></div><h3>${esc(e.title)}</h3><p class="yr">${esc(years(e.year))}</p><p>${esc(e.name)}, ${esc(e.location)}</p></li>`; };
 const WORDS = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen','Seventeen','Eighteen','Nineteen','Twenty'];
 const about = D.ABOUT_TEXT.split('\n\n');
@@ -61,7 +63,7 @@ const head = [
 ].join('\n');
 const v = createHash('sha1').update(['style.css', 'app.js', 'chess.js'].map(f => fs.readFileSync(path.join(root, 'public/home', f))).join('')).digest('hex').slice(0, 8);
 const V = { title: esc(title), head, v,
-  name: esc(me.name), headline: esc(me.headline), email: me.email, github: me.github, address: esc(me.address), avail: esc(me.availability), alt: esc(me.photoAlt),
+  name: esc(me.name), headline: esc(me.headline), email: me.email, github: me.github, cvBtn, address: esc(me.address), avail: esc(me.availability), alt: esc(me.photoAlt),
   now: `${esc(me.role)} ${esc(me.company)}`, companyLink: me.companyLink,
   far: layers.far, mid: layers.mid, near: layers.near, sky: layers.sky, village, pole, crow,
   count: WORDS[D.VISIBLE_PROJECTS.length] || D.VISIBLE_PROJECTS.length,
