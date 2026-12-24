@@ -27,8 +27,10 @@ function setPower(on, from) {
     { duration: 620, easing: 'cubic-bezier(.5,0,.2,1)', pseudoElement: '::view-transition-new(root)' })).catch(() => {});
 }
 let chosen = false; try { chosen = !!localStorage.getItem('kabir-power'); } catch {}
+// A dark device only sets the colours. The current is cut when the visitor cuts it.
+const live = () => powered() || !chosen;
 switches.forEach(b => b.addEventListener('click', () => {
-  const on = !goal; setPower(on, b); chosen = true;
+  const on = !goal; chosen = true; setPower(on, b);
   try { localStorage.setItem('kabir-power', on ? 'on' : 'off'); } catch {}
 }));
 const themeWatch = new MutationObserver(() => { const t = root.dataset.theme; if (t && !chosen) setPower(t !== 'dark'); });
@@ -185,6 +187,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   const ROWS = 50, JOBS = 12, TRIES = 3, WORK = 2300;
   const floor = $('#floor'), layer = $('.chips', floor), queueEl = $('.queue', floor), wEls = $$('.worker', floor);
   const say = t => { $('#say').textContent = t; };
+  const begin = t => { start(); say(live() ? t : `Load shedding. All ${JOBS} jobs are safe in the queue. Restore the power to start.`); };
   let jobs, queue, ok, errs, done, over, epoch = 0, visible = false, badNext = 0, geo;
   const workers = wEls.map(el => ({ el, on: true, job: null, bar: null, pg: $('.pg i', el), ws: $('.ws', el) }));
 
@@ -206,10 +209,11 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   }
   const paint = () => {
     const n = queue.length;
+    floor.classList.toggle('dead', !live());
     $('#qn').textContent = over ? (over === 'done' ? 'Empty' : 'Stopped') : `${n} job${n === 1 ? '' : 's'} waiting`;
     $('#ok').textContent = ok; $('#er').textContent = errs.length;
     $('#erm').textContent = errs.length ? `row ${errs[errs.length - 1]}: name is required` : 'nothing yet';
-    workers.forEach(w => { w.el.setAttribute('aria-pressed', String(w.on)); w.ws.textContent = !powered() ? 'No power' : !w.on ? 'Unplugged. Tap to restore' : w.job ? `Job ${w.job.id}, try ${w.job.tries} of ${TRIES}` : 'Idle'; });
+    workers.forEach(w => { w.el.setAttribute('aria-pressed', String(w.on)); w.ws.textContent = !live() ? 'No power' : !w.on ? 'Unplugged. Tap to restore' : w.job ? `Job ${w.job.id}, try ${w.job.tries} of ${TRIES}` : 'Idle'; });
   };
   const line = () => queue.forEach((j, i) => { if (j.slot !== i) { j.slot = i; move(j.el, [j.at, geo.slot(i)], 380); j.at = geo.slot(i); } });
 
@@ -225,7 +229,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     paint(); tick();
   }
   function tick() {
-    if (!visible || over || !powered()) return;
+    if (!visible || over || !live()) return;
     for (const w of workers) if (w.on && !w.job && queue.length) run(w, queue.shift());
     line(); paint();
   }
@@ -255,7 +259,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     }
     tick(); paint();
   }
-  const again = () => { if (visible) { say('A new file came in. The import is running.'); start(); } else over = 'stale'; };
+  const again = () => { if (visible) begin('A new file came in. The import is running.'); else over = 'stale'; };
   // Work in hand is never lost: it goes back to the front of the line.
   function release(w) {
     const j = w.job; if (!j) return null;
@@ -268,7 +272,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
     return null;
   }
   workers.forEach((w, i) => w.el.addEventListener('click', () => {
-    if (!powered()) return say('Load shedding: restore the main switch first. The queue is safe.');
+    if (!live()) return say('Load shedding: restore the main switch first. The queue is safe.');
     w.on = !w.on;
     if (!w.on) {
       const j = w.job, dead = release(w);
@@ -282,15 +286,16 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   }));
   $('#badrow').addEventListener('click', () => {
     if (over) again();
-    badNext = (badNext || errs.length) + 1; say('A row with no name is hidden in the next job.'); });
-  $('#restart').addEventListener('click', () => { workers.forEach(w => w.on = true); say('The import is running.'); start(); });
+    badNext = (badNext || errs.length) + 1; say(live() ? 'A row with no name is hidden in the next job.' : 'A row with no name waits in the next job. Restore the power to see what happens to it.'); });
+  $('#restart').addEventListener('click', () => { workers.forEach(w => w.on = true); badNext = 0; begin('The import is running.'); });
   onPower.push(on => {
     if (!jobs) return;
+    if (live() !== floor.classList.contains('dead')) return; // the queue never stopped, only the light changed
     if (!on) { workers.forEach(w => { const d = release(w); if (d) { d.tries--; queue.unshift(d); } }); queue.sort((a, b) => a.id - b.id); if (!over) say(`Load shedding. All ${queue.length} unfinished jobs are safe in the queue.`); }
     else if (!over) say('Power is back. The queue picks up where it stopped.');
     line(); paint(); setTimeout(tick, 500);
   });
-  measure(); start(); if (!powered()) say(`Load shedding. All ${JOBS} jobs are safe in the queue. Restore the power to start.`);
+  measure(); begin('The import is running.');
   const ro = new ResizeObserver(() => { measure(); queue.forEach((j, i) => { j.at = geo.slot(i); j.slot = i; j.el.style.transform = tr(j.at); }); workers.forEach((w, i) => { if (w.job) { w.job.at = geo.bay[i]; w.job.el.style.transform = tr(geo.bay[i]); } }); });
   ro.observe(floor);
   seen(floor, v => { visible = v; if (v) { if (over === 'stale') again(); else tick(); } }, { rootMargin: '80px' });
@@ -298,8 +303,8 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
 /* ---------- BIFPCL services: one sign in, six routes ---------- */
 {
-  // Invented people and simplified routes. The rules shown are the real ones: requests travel at the same time,
-  // a stay over 7 days needs one more approval, a complaint closes only when the person who made it confirms.
+  // Invented people and simplified routes. In this scene the requests travel side by side, a long stay
+  // adds one approval, and a complaint closes when the person who made it says so.
   const ICON = { pass: 'M4 3h16v18H4zM9 1h6v4H9zM9 10a3 3 0 1 0 6 0 3 3 0 0 0-6 0M7 18q0-4 5-4t5 4z', bed: 'M2 5h3v8h17v7h-3v-3H5v3H2zM7 8h6v4H7zM14 8h8v4h-8z', car: 'M2 17v-5l3-1 3-5h9l3 5 2 1v5h-2a2.500 2.500 0 0 1-5 0H9a2.500 2.500 0 0 1-5 0zM9 8l-2 3h5V8zM14 8v3h4l-2-3z', seat: 'M4 3h16v15h-2v3h-3v-3H9v3H6v-3H4zM6 6v6h5V6zM13 6v6h5V6z', fix: 'M21 7a5.500 5.500 0 0 1-7 6l-7 8-4-4 8-7a5.500 5.500 0 0 1 6-7l-3 4 1 2 2 1z', box: 'M2 7l10-5 10 5v11l-10 5-10-5zM11 12v8l2 0v-8l6-3-1-2-6 3-6-3-1 2z' };
   const L = [['Pass', 'pass', '#c41523', ['Manager', 'Security'], .8], ['Room', 'bed', '#1d62a8', ['Guest house', 'One more yes'], .95], ['Car', 'car', '#0c6b45', ['Manager', 'Driver'], .7], ['Seat', 'seat', '#a8480b', ['Seat picked'], .6], ['Repair', 'fix', '#6d42a8', ['Assigned', 'Fixed', 'Confirmed'], .8], ['Box', 'box', '#0b6c74', ['Office', 'Security'], .8]];
   const ROOM = 1, FIX = 4, BOX = 5;
@@ -382,8 +387,8 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
 /* ---------- Gatepass: does the gate open today? ---------- */
 {
-  // Four invented desks and an invented 90 days. The rules are the real ones: any refusal starts the round again,
-  // the last desk sets the date, a pass runs out by itself, a blocked one stops at once.
+  // Four invented desks and an invented 90 days. In this scene a refusal starts the round again, the last desk
+  // sets the date, a pass runs out by itself, and a blocked one stops at once.
   const DESK = [['Contract', 'the contract number is wrong'], ['Health', 'the medical paper is missing'], ['Safety', 'the safety training is not done'], ['Final', 'one paper is out of date']], RUN = 90, WARN = 15;
   const box = $('#gp'), card = $('#gpcard'), desks = $('.gp-desks', box), lamp = $('.gp-lamp', box), boom = $('.gp-boom', box), man = $('.gp-man', box), road = $('.gp-road', box), cal = $('.gp-cal', box), range = $('#gpday'), A = $('#gpa'), Z = $('#gpb'), play = $('#gpplay');
   const NEW = () => ({ n: 0, no: -1, day: 1, end: RUN, off: false });
@@ -465,8 +470,8 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
 
 /* ---------- Hospital: one patient, one ID ---------- */
 {
-  // Rahela, the ID, the results and the medicines are invented. The rule shown is the real one: a patient keeps one ID
-  // for every visit, and the notes, the reports, the prescriptions and the pharmacy all hang on it.
+  // Rahela, the ID, the results and the medicines are invented. In this scene a patient keeps one ID for every
+  // visit, and the notes, the reports, the prescriptions and the pharmacy all hang on it.
   const ID = '20417', ICON = { doc: 'M7 2h3v6a3.500 3.500 0 0 0 7 0V2h3v6a6.500 6.500 0 0 1-5 6.300V16a4 4 0 0 1-8 0v-1.700A2.500 2.500 0 1 1 9 14v2a2 2 0 0 0 4 0v-1.700A6.500 6.500 0 0 1 7 8z', lab: 'M9 2h7v3h-1v5l6 10a1.500 1.500 0 0 1-1.300 2H5.300A1.500 1.500 0 0 1 4 20l6-10V5H9zM10 15h5l-1.700-3h-1.600z', rx: 'M4 2h10l6 6v14H4zM13 4v5h5zM7 12h10v2H7zM7 16h7v2H7z', med: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z', back: 'M12 3a9 9 0 1 1-8.700 6.700l2.900.8A6 6 0 1 0 12 6v3L7 4.500 12 0z' };
   const PAGE = [
     ['doc', 'Doctor', '#24405f', 'tired by noon', '<p>Tired by noon, for two weeks. Blood test ordered.</p><p class="ho-ok">Signed and locked. Later changes are added below it.</p>'],
