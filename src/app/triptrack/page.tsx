@@ -29,6 +29,12 @@ const BUILDS = [
   },
 ] as const;
 
+const ABOUT = [
+  ["Passengers", "watch their bus live on a map, and get an alert when it nears their stop."],
+  ["Drivers", "share their location while a trip is running."],
+  ["Admins", "approve who gets in and schedule the trips."],
+] as const;
+
 const STEPS = [
   "Tap a download button above. Your browser may ask to confirm keeping an APK file — choose Keep / Download anyway.",
   "Open the downloaded file. If Android says installs from this source are blocked, tap Settings and allow your browser to install apps, then go back.",
@@ -52,7 +58,7 @@ const WARNINGS = [
 
 export const metadata: Metadata = {
   title: "TripTrack for Android",
-  description: `Download TripTrack ${VERSION} for Android — direct APK, no sign-in.`,
+  description: `Download TripTrack ${VERSION} for Android as an APK. Accounts are approved by an admin.`,
   alternates: { canonical: "/triptrack/" },
   openGraph: {
     type: "website",
@@ -116,8 +122,19 @@ export default function TripTrackPage() {
         </div>
 
         <p className="mt-6 max-w-prose2 text-pretty font-serif text-deck italic text-fg2">
-          An Android app by {MY_DETAILS.name}. Download the APK directly — no
-          account, no store.
+          A private transport app for a closed community, by {MY_DETAILS.name}.
+        </p>
+
+        <ul className="mt-6 max-w-prose2 space-y-3 text-base text-fg2">
+          {ABOUT.map(([who, what]) => (
+            <li key={who}>
+              <strong className="font-medium text-fg">{who}</strong> {what}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-6 max-w-prose2 text-base text-fg2">
+          Anyone can download the APK here. To use the app you register in it,
+          and an admin has to approve you first.
         </p>
 
         <section aria-labelledby="download" className="mt-14">

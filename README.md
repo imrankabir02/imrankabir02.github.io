@@ -45,7 +45,8 @@ writes `out/index.html`. `/moneyos` and `/triptrack` are Next.js pages.
 Everything on the page — bio, skills, roles, projects, education, contact —
 comes from **`src/data/portfolio.ts`**. Each project has a `category`
 (`backend`, `mobile`, `fullstack`, `data`); `featured: true` puts it
-first, and `hidden: true` keeps it in the file but off the page. Edit it, commit,
+first, and `hidden: true` keeps it off the page. This repo is public, so keep the text
+of a project that should stay private somewhere else. Edit it, commit,
 push:
 
 ```bash

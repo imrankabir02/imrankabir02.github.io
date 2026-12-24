@@ -28,7 +28,7 @@ const links = p => {
 };
 const detail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div><div>${p.highlights ? `<ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul>` : ''}${tech(p.technologies)}</div></div>`;
 const state = p => esc(p.org ? p.org.split(' · ').pop() + ', ' + p.status.toLowerCase() : p.status);
-const appDetail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div><details class="more" open><summary>How it is built</summary><ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul>${tech(p.technologies)}</details></div>`;
+const appDetail = p => `<div class="d"><div><p>${bn(p.description)}</p>${links(p)}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}</div><div><details class="more" open><summary>How it is built</summary><ul class="hl">${p.highlights.map(h => `<li>${bn(h)}</li>`).join('')}</ul></details>${tech(p.technologies)}</div></div>`;
 const row = p => {
   const [n, sub] = split(p.title);
   return `<details class="proj" id="${slug(p.title)}"><summary><i class="lever" aria-hidden="true"></i><span class="t"><b>${esc(n)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</span><span class="o">${bn(p.outcome)}</span><span class="s">${state(p)}</span></summary>${detail(p)}</details>`;
@@ -47,6 +47,7 @@ const span = y => { const [a, b] = y.split(' - '); let e = when(b); if (/[a-z]/i
 const exp = [...D.EXPERIENCES].sort((a, b) => when(b.year.split(' - ')[1]) - when(a.year.split(' - ')[1]));
 const years = y => y.replace(' - ', ' to ').replace('Present', 'now');
 const job = e => { const [l, w] = span(e.year); return `<li class="job${e.year.includes('Present') ? ' now' : ''}"><div class="bar" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></div><h3>${esc(e.role)}, ${esc(e.company)}</h3><p class="yr">${esc(years(e.year))}</p><p>${esc(e.description)}</p>${tech(e.technologies)}</li>`; };
+const brief = e => { const [a, b] = e.year.split(' - '), y = s => s.trim().split(' ').pop(); return `<li><b>${b === 'Present' ? 'Now' : y(a) === y(b) ? y(b) : y(a)}</b><span><strong>${esc(e.role)}, ${esc(e.company)}</strong>${esc(e.brief)}</span></li>`; };
 const cvBtn = me.cv ? `<a class="btn" href="${esc(me.cv)}">Download CV</a>` : '';
 if (me.cv && !fs.existsSync(path.join(root, 'public', me.cv))) throw new Error('no CV at public' + me.cv);
 const edu = e => { const [l, w] = span(e.year); return `<li class="job edu"><div class="bar" aria-hidden="true"><i style="left:${l}%;width:${w}%"></i></div><h3>${esc(e.title)}</h3><p class="yr">${esc(years(e.year))}</p><p>${esc(e.name)}, ${esc(e.location)}</p></li>`; };
@@ -54,7 +55,7 @@ const WORDS = ['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','N
 const about = D.ABOUT_TEXT.split('\n\n');
 const title = `${me.name} — ${me.title}`;
 const DESC = 'Backend engineer in Django, FastAPI and Laravel who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Work grouped by backend, Android, frontend and data.';
-const person = { '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title, email: `mailto:${me.email}`, url: SITE, sameAs: [me.github], worksFor: { '@type': 'Organization', name: me.company }, address: { '@type': 'PostalAddress', addressLocality: me.address }, knowsAbout: ['Django', 'FastAPI', 'Laravel', 'TypeScript', 'Kotlin', 'Android', 'Flutter', 'React', 'PostgreSQL', 'PostGIS', 'Celery', 'Docker'] };
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: me.name, jobTitle: me.title, email: `mailto:${me.email}`, url: SITE, sameAs: [me.github, me.linkedin], worksFor: { '@type': 'Organization', name: me.companyFull }, address: { '@type': 'PostalAddress', addressLocality: me.address }, knowsAbout: ['Django', 'FastAPI', 'Laravel', 'TypeScript', 'Kotlin', 'Android', 'Flutter', 'React', 'PostgreSQL', 'PostGIS', 'Celery', 'Docker'] };
 const head = [
   ...[['description', DESC], ['author', me.name], ['robots', 'index, follow'], ['twitter:card', 'summary_large_image'], ['twitter:title', title], ['twitter:description', DESC], ['twitter:image', SITE + '/og.png']].map(([k, v]) => `<meta name="${k}" content="${esc(v)}">`),
   ...[['og:type', 'profile'], ['og:url', SITE + '/'], ['og:site_name', me.name], ['og:title', title], ['og:description', DESC], ['og:locale', 'en_US'], ['og:image', SITE + '/og.png'], ['og:image:width', 1200], ['og:image:height', 630], ['og:image:alt', title]].map(([k, v]) => `<meta property="${k}" content="${esc(v)}">`),
@@ -63,7 +64,7 @@ const head = [
 ].join('\n');
 const v = createHash('sha1').update(['style.css', 'app.js', 'chess.js'].map(f => fs.readFileSync(path.join(root, 'public/home', f))).join('')).digest('hex').slice(0, 8);
 const V = { title: esc(title), head, v,
-  name: esc(me.name), headline: esc(me.headline), email: me.email, github: me.github, cvBtn, address: esc(me.address), avail: esc(me.availability), alt: esc(me.photoAlt),
+  name: esc(me.name), headline: esc(me.headline), email: me.email, github: me.github, linkedin: me.linkedin, cvBtn, briefs: exp.map(brief).join(''), address: esc(me.address), avail: esc(me.availability), alt: esc(me.photoAlt),
   now: `${esc(me.role)} ${esc(me.company)}`, companyLink: me.companyLink,
   far: layers.far, mid: layers.mid, near: layers.near, sky: layers.sky, village, pole, crow,
   count: WORDS[D.VISIBLE_PROJECTS.length] || D.VISIBLE_PROJECTS.length,

@@ -35,8 +35,8 @@
     <div class="intro">
       <h1>{{name}}</h1>
       <p class="lead">{{headline}}.</p>
-      <p class="facts">{{avail}}. Now <a href="{{companyLink}}">{{now}}</a>, in {{address}}.</p>
-      <p class="acts"><a class="btn main" href="#work">See the work</a><a class="btn" href="mailto:{{email}}">Email me</a>{{cvBtn}}<a class="btn" href="{{github}}">GitHub</a></p>
+      <p class="facts">{{avail}}. Now <a href="{{companyLink}}">{{now}}</a>, a power company in Bangladesh. I live in Khulna.</p>
+      <p class="acts"><a class="btn main" href="#work">See the work</a><a class="btn" href="mailto:{{email}}">Email me</a>{{cvBtn}}<a class="btn" href="{{linkedin}}">LinkedIn</a><a class="btn" href="{{github}}">GitHub</a></p>
     </div>
     <div class="hoarding">
       <div class="lamps" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -50,6 +50,15 @@
   </div>
   <div class="crows" aria-hidden="true"><span class="crow">{{crow}}</span><span class="crow">{{crow}}</span><span class="crow">{{crow}}</span></div>
   <i class="pulse" aria-hidden="true"></i><i class="pulse" aria-hidden="true"></i>
+</section>
+
+<section class="f white" id="jobs">
+  <div class="wire" aria-hidden="true"><div class="run"><i class="head"></i></div></div>
+  <div class="in">
+    <h2 class="node">Where I have worked</h2>
+    <ul class="brief">{{briefs}}</ul>
+    <p class="more-l"><a href="#experience">Dates and details</a></p>
+  </div>
 </section>
 
 <section class="f white" id="work">
@@ -102,7 +111,7 @@
         <div class="wall"><button class="btn" type="button" id="lift">Lift the shutter</button><p id="rsay" role="status"></p></div>
       </div>
     </div>
-    <p class="note">The shutter stands in for Row-Level Security. People, companies, places and pay are invented, and this is not the product's own screen. Breaks are unpaid here, and offline time still counts as work.</p>
+    <p class="note">The shutter stands in for Row-Level Security. The people, companies and pay are invented, and this is not the product's own screen.</p>
     {{hr}}
     </article>
     <article class="app ds" id="p-bifpcl-operations-platform">
@@ -110,7 +119,7 @@
     <div class="q branch">
       <div class="q-text">
         <h4>One guest, one sign in, six routes</h4>
-        <p>Rumana’s father is coming to stay. Rumana signs in once and asks for everything in the same place: a pass, a room, a car, a bus seat. Each request finds its own way to the people who must say yes. Make the stay longer, and one route changes by itself.</p>
+        <p>Rumana’s father is coming to stay. Rumana signs in once and asks for a pass, a room, a car and a bus seat. Each request finds its own way. Make the stay longer, and one route changes by itself.</p>
         <p class="say posay" id="svsay" role="status"></p>
         <p class="acts evs"><button class="btn" type="button" id="svplay">Play it for me</button></p>
       </div>
@@ -138,7 +147,7 @@
         <div class="verd"><button class="btn sun" type="button" id="sva">Send all four</button><button class="btn" type="button" id="svb">Still broken</button></div>
       </div>
     </div>
-    <p class="note">A simplified picture with invented people, not the company's own screen. The real routes have their own steps and names.</p>
+    <p class="note">A simplified picture with invented people, not the company's own screen. The real routes have their own steps and names, and teammates built the visitor pass module.</p>
     {{svc}}
     </article>
 
@@ -147,7 +156,7 @@
     <div class="q branch">
       <div class="q-text">
         <h4>Does the gate open today?</h4>
-        <p>Habib has work on the other side. First the pass goes from desk to desk, and one “no” sends it back to the start. Later the days run out. You sit at every desk and hold the calendar, so try the gate whenever you like.</p>
+        <p>Habib has work on the other side. The pass goes from desk to desk, and one “no” sends it back to the start. You sit at every desk and hold the calendar, so try the gate whenever you like.</p>
         <p class="say posay" id="gpsay" role="status"></p>
         <p class="acts evs"><button class="btn" type="button" id="gpplay">Play it for me</button><button class="btn" type="button" id="gptry">Try the gate</button></p>
       </div>
@@ -186,7 +195,7 @@
     <div class="q branch">
       <div class="q-text">
         <h4>One patient, one ID</h4>
-        <p>Rahela gets one ID on the first visit, and every page of the treatment goes behind it. You are the doctor: look up the ID, order a test, write the prescription in Bangla. Months later Rahela comes back with no papers at all. Type the ID again.</p>
+        <p>Rahela gets one ID on the first visit. You are the doctor: look up the ID, order a test, write the prescription in Bangla. Months later Rahela comes back with no papers at all. Type the ID again.</p>
         <p class="say posay" id="hosay" role="status"></p>
         <p class="acts evs"><button class="btn" type="button" id="hoplay">Play it for me</button></p>
       </div>
@@ -229,7 +238,7 @@
         <p>A file of 600 contacts is being imported. It is split into jobs of 50 rows, and three workers share the queue. Tap a worker while it is busy: its job goes back in line and another worker finishes it.</p>
         <p class="acts"><button class="btn" type="button" id="badrow">Slip in a bad row</button><button class="btn" type="button" id="restart">Start over</button></p>
         <p class="say" id="say" role="status">The import is running.</p>
-        <p class="note">A simplified, sped-up demo in your browser, using the project's own rules: 50 rows a job, three tries each, and every bad row kept for a corrected file.</p>
+        <p class="note">Simplified and sped up, with the project's own rules: 50 rows a job, three tries each, and every bad row kept.</p>
       </div>
       <div class="floor" id="floor">
         <div class="queue"><span>Queue</span><b id="qn">12 jobs waiting</b></div>
@@ -259,7 +268,7 @@
     <div class="q branch">
       <div class="q-text">
         <h4>Where did the month go?</h4>
-        <p>Money comes in, gets lent, waits in bills and on the shop's tab, and slips away on tea. Follow one wallet through a month, or tap any day. On the last one, the wallet and the app disagree, and you find out why.</p>
+        <p>Follow one wallet through a month, or tap any day. On the last one, the wallet and the app disagree, and you find out why.</p>
         <p class="say posay" id="msay" role="status"></p>
         <p class="acts evs"><button class="btn" type="button" id="mplay">Play the month</button><button class="btn" type="button" id="mturn">Your turn</button></p>
       </div>
@@ -317,7 +326,7 @@
     <div class="q branch">
       <div class="q-text">
         <h4>Who gets through the door?</h4>
-        <p>Anyone can register, but an account opens nothing except its own profile until an administrator has checked the student ID. Tonight that administrator is you: read the ID, which is batch, discipline and roll, compare it with the record, then approve or decline.</p>
+        <p>Anyone can register, but an account opens nothing except its own profile until an administrator has checked the student ID. Tonight that administrator is you: compare the ID with the record, then approve or decline.</p>
         <p class="say posay" id="gsay" role="status"></p>
         <p class="acts evs"><button class="btn" type="button" id="gplay">Play it for me</button><button class="btn" type="button" id="gnew">New queue</button><button class="btn" type="button" id="gtry">Try a locked room</button></p>
       </div>
@@ -350,7 +359,7 @@
         <div class="verd"><button class="btn sun" type="button" id="gyes">Approve</button><button class="btn" type="button" id="gno">Decline</button><p id="gleft"></p></div>
       </div>
     </div>
-    <p class="note">Imran Kabir and the ID 180202 are real. The other people, their IDs and all the records are invented, and this is a picture of the portal's rules, not its own screen. The university record is checked by a person, outside the portal.</p>
+    <p class="note">Imran Kabir and the ID 180202 are real. Everyone else is invented, and this is not the portal's own screen. The university record is checked by a person, outside the portal.</p>
     {{ku}}
     </article>
     <article class="app ds" id="p-wpos">
@@ -392,7 +401,7 @@
         <div class="seal"><p><b>Licence</b> Sample Store, <b id="licn">3</b> terminals, until 31 Dec 2027</p><p class="stamp" id="stamp" role="status">Checking the signature</p><button class="btn" type="button" id="forge">Change it to 30</button></div>
       </div>
     </div>
-    <p class="note">The goods, shop, prices and dates are invented, and this is a picture of the work, not the product's own screen. The licence check is real: your browser verifies an Ed25519 signature, the kind WPOS uses.</p>
+    <p class="note">The goods, prices and dates are invented, and this is not the product's own screen. The licence check is real: your browser verifies an Ed25519 signature, the kind WPOS uses.</p>
     {{pos}}
     </article>
   </div>
@@ -438,7 +447,8 @@
   <div class="in">
     <h2 class="node">{{avail}}</h2>
     <p class="mail"><a href="mailto:{{email}}">{{email}}</a></p>
-    <p class="acts"><button class="btn main" type="button" id="copy">Copy the address</button>{{cvBtn}}<a class="btn" href="{{github}}">GitHub</a><a class="btn" href="#top">Back to the top</a></p>
+    <p class="sum first">Some of the code behind these projects is private. I can walk you through it on a call.</p>
+    <p class="acts"><button class="btn main" type="button" id="copy">Copy the address</button>{{cvBtn}}<a class="btn" href="{{linkedin}}">LinkedIn</a><a class="btn" href="{{github}}">GitHub</a><a class="btn" href="#top">Back to the top</a></p>
     <p class="note">{{name}}, {{address}}</p>
   </div>
   <div class="home" aria-hidden="true">{{village}}<i class="svc"></i></div>

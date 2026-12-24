@@ -11,6 +11,8 @@ export interface Experience {
   metric?: string;
   metricLabel?: string;
   outcome: string;
+  /** One line for the summary under the hero. */
+  brief: string;
   description: string;
   technologies: string[];
 }
@@ -77,10 +79,12 @@ export const MY_DETAILS = {
   headline: "Backend engineer who also ships Android apps and full-stack products",
   role: "IT Engineer at",
   company: "BIFPCL",
+  companyFull: "Bangladesh-India Friendship Power Company",
   companyLink: "https://www.bifpcl.com/",
   email: "imrankabir325@gmail.com",
   address: "Khulna, Bangladesh",
   github: "https://github.com/imrankabir02",
+  linkedin: "https://www.linkedin.com/in/imrankabir02/",
   // The public CV, a file under public/. Empty hides the Download CV buttons.
   cv: "/Mridha_Imran_Kabir_CV.pdf" as string,
   availability: "Open to full-time remote roles",
@@ -90,9 +94,9 @@ export const MY_DETAILS = {
   photoAlt: "Illustrated portrait of Mridha Imran Kabir",
 } as const;
 
-export const ABOUT_TEXT = `Backend engineer in Django, FastAPI and Laravel, who also ships native Android apps in Kotlin, Flutter apps and full-stack TypeScript products. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.
+export const ABOUT_TEXT = `Django, FastAPI and Laravel first, then Kotlin, Flutter and TypeScript. Most of my work is unglamorous: slow queries made fast, jobs that survive bad input, systems that tell you when they break.
 
-I care about the 2am details — idempotent jobs, per-row error isolation, tenant data the database itself keeps from leaking, indexes chosen for the real query. I've owned systems end to end — a multi-tenant SaaS backend, a broad internal platform, workflow engines, data pipelines — from schema design through migration, deployment, and the Linux boxes they run on.
+I take systems from schema design through migration and deployment to the Linux boxes they run on.
 
 Outside the day job I build across the stack: Android apps in Kotlin and Flutter, a licensed warehouse/POS system on NestJS and React, a live alumni portal on Django and Next.js, and a published open dataset of Bangladesh's electricity demand.`;
 
@@ -140,7 +144,7 @@ export const CATEGORIES: Category[] = [
     name: "Backend",
     title: "Backend systems",
     summary:
-      "My main line of work: APIs, background jobs, multi-tenant data and the deployments under them, for an employer, a SaaS client and my own projects.",
+      "My main line of work, for an employer, for clients and for myself.",
     stack: ["Django", "FastAPI", "Laravel", "PostgreSQL", "MSSQL", "Celery", "Redis", "Docker"],
   },
   {
@@ -156,7 +160,7 @@ export const CATEGORIES: Category[] = [
     name: "Frontend & full-stack",
     title: "Frontend & full-stack products",
     summary:
-      "Products where I built both sides: the web or desktop frontend and the API behind it.",
+      "Whole products, from the screens to the data behind them. Two are all my own work, and one is a team's.",
     stack: ["TypeScript", "React", "Next.js", "NestJS", "Django", "Supabase"],
   },
   {
@@ -177,7 +181,8 @@ export const EXPERIENCES: Experience[] = [
     ownership: "LEAD",
     outcome:
       "I owned the backend architecture and the design docs that justified it.",
-    description: `Led a multi-tenant B2B SaaS platform for the length of the contract, working mainly on the backend. Tenant isolation is enforced in the database with PostgreSQL Row-Level Security, so a missing WHERE clause fails closed instead of leaking another tenant's data. Also built a transactional outbox for reliable notifications, TimescaleDB time-series ingestion, and concurrency-safe scheduling. I owned the backend architecture and its design docs.`,
+    brief: "Led a multi-tenant HR and payroll platform",
+    description: `Led a multi-tenant HR platform for the length of the contract. I owned the backend architecture and its design docs.`,
     technologies: [
       "FastAPI",
       "PostgreSQL",
@@ -191,14 +196,15 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     year: "June 2025 - Present",
-    role: "IT Engineer",
+    role: "IT Engineer (Contract)",
     company: "BIFPCL",
-    ownership: "SOLE",
+    ownership: "CORE",
     metric: "80+",
     metricLabel: "MODELS",
     outcome:
-      "Migrated SQLite → MSSQL in place, then kept shipping on top of it.",
-    description: `Titled IT Engineer, but the work is mostly backend. Primary author of a large internal Django platform — a multi-module monolith I've built and maintained single-handed since late 2025. Migrated it from SQLite to MSSQL in place, moved slow file handling onto background workers, and extracted a heavily-used module into its own service. Plus Linux operations, containerised deployment, and monitoring.`,
+      "Built the platform's foundation alone, and most of its modules.",
+    brief: "Built the core of a power company's operations platform",
+    description: `BIFPCL is the Bangladesh-India Friendship Power Company. The title is IT Engineer, but the work is mostly backend: I built the foundation and most modules of the internal operations platform, and all of the worker gate-pass service. I also look after Linux servers, deployment and monitoring.`,
     technologies: [
       "Django",
       "DRF",
@@ -210,13 +216,14 @@ export const EXPERIENCES: Experience[] = [
     ],
   },
   {
-    year: "January 2025 - June 2025",
+    year: "February 2025 - June 2025",
     role: "Software Engineer",
     company: "Barikoi Maps",
     ownership: "BACKEND",
     outcome:
       "Geofence and nearby-point queries stayed fast as the dataset grew.",
-    description: `Location-intelligence backends in Laravel and MySQL: spatial filtering — geofence containment, nearby-point lookups — and the indexing to keep it fast as data grew. Redis for caching and queues, Laravel WebSockets for real-time, Docker on AWS.`,
+    brief: "Location and geofence services for a maps company",
+    description: `Location services in Laravel and MySQL: finding what lies inside an area or near a point, and the indexing that kept it fast as the data grew.`,
     technologies: [
       "Laravel",
       "MySQL",
@@ -229,13 +236,14 @@ export const EXPERIENCES: Experience[] = [
   },
   {
     year: "January 2024 - January 2025",
-    role: "Backend Developer",
+    role: "Junior Backend Developer",
     company: "Phone Tech BD Ltd",
     ownership: "BACKEND",
     metric: "2",
     metricLabel: "APPS",
     outcome: "Both shipped; Shifttrek is still in production.",
-    description: `First professional backend role. Built two Laravel applications from scratch — including Shifttrek, a workforce-scheduling product now in production — covering schema design, REST APIs, and authentication, and refactored legacy modules that had grown hard to change safely.`,
+    brief: "Two Laravel products, built from scratch",
+    description: `First professional backend role. Built two Laravel applications from scratch, including Shifttrek, a workforce-scheduling product now in production: schema design, REST APIs and authentication. Also refactored older modules that had become risky to change.`,
     technologies: [
       "Laravel",
       "MySQL",
@@ -267,12 +275,6 @@ export const EDUCATIONS: Education[] = [
 // two-sentence description, at most three highlights. Employer/client systems are
 // named (`org`) and described at the engineering level only — architecture and
 // decisions, never data, secrets, repositories, or internal infrastructure.
-//
-// Hidden for now (`hidden: true`), kept so they can come back:
-// - Income & Expense Tracker: an earlier build of MoneyOS, so it repeats it.
-// - Supervisor Radar, content-maker: personal tools, not what a hiring reader needs.
-// - BanglaHealth: an unfinished prototype; the hospital system shows the same skills.
-// - Vendor Procurement Portal, Log Ingestion & Monitoring, Shifttrek, Varalagbe: put away for now (Dec 2026).
 export const PROJECTS: Project[] = [
   {
     title: "CloudHR",
@@ -281,18 +283,17 @@ export const PROJECTS: Project[] = [
     ownership: "LEAD",
     status: "In production",
     outcome:
-      "Tenant isolation the database itself enforces — a missed WHERE clause fails closed, not open.",
+      "Many companies share one database, and the database itself keeps them apart.",
     org: "Project Lead · CloudHub (2026)",
     appLink: "https://cloudhr.com.bd",
     appLinkLabel: "Public site",
     context: "FastAPI · PostgreSQL · TimescaleDB",
-    note: "Client product · code is private — walkthrough on request.",
+    note: "Client product, private code.",
     description:
-      "A multi-tenant B2B SaaS for HR, attendance, field tracking and payroll. I led the project during my CloudHub contract (July to November 2026), working mainly on the backend. The whole design turns on tenant isolation — enforced in the database with PostgreSQL Row-Level Security, so a forgotten WHERE clause fails closed instead of leaking another tenant's data.",
+      "HR, attendance, field tracking and payroll. I led the project during my CloudHub contract, working mainly on the backend. PostgreSQL itself separates the companies, so a query with a forgotten WHERE clause still cannot return another company's data.",
     highlights: [
-      "Tenant isolation via database-enforced Row-Level Security, not app-layer filtering",
-      "Transactional outbox so notifications survive a broker outage",
-      "TimescaleDB time-series ingestion with evaluation in a background worker",
+      "Transactional outbox, so notifications survive a broker outage",
+      "TimescaleDB time-series ingestion, evaluated in a background worker",
     ],
     technologies: [
       "FastAPI",
@@ -307,22 +308,22 @@ export const PROJECTS: Project[] = [
     title: "BIFPCL Operations Platform",
     category: "backend",
     featured: true,
-    ownership: "SOLE",
+    ownership: "CORE",
     status: "In production",
     metric: "80+",
     metricLabel: "MODELS",
     outcome:
-      "One author, one migration path, and still deployable as requirements keep arriving.",
-    org: "Sole backend author · BIFPCL",
+      "A power company's everyday requests in one place, each finding its own way to the people who must approve it.",
+    org: "Core backend · BIFPCL",
     context: "Django · MSSQL · Docker · CI/CD",
-    note: "Internal system · code is private — walkthrough on request.",
+    note: "Internal system, private code.",
     description:
-      "The internal operations platform at BIFPCL — a multi-module Django monolith I'm the sole author of, covering a broad range of operational workflows. The engineering problem is keeping a system this wide coherent, migratable, and deployable as requirements keep arriving.",
+      "I built the foundation of this internal platform alone, and most of its modules. Teammates built three modules, the visitor gate pass among them.",
     highlights: [
-      "Visitor and material passes, guest house, vehicle and bus booking and complaints behind one sign-in; about 490 automated tests",
-      "80+ models under one Django project, single-author ownership",
-      "In-place SQLite → MSSQL migration behind a data-migration script",
-      "Containerised nginx / uWSGI stack with a fail-fast CI pipeline",
+      "My modules include material passes, guest house, vehicle and bus booking, and complaints",
+      "80+ models in one Django project, with about 490 automated tests",
+      "Moved from SQLite to MSSQL in place, with a data-migration script",
+      "Runs in containers behind nginx and uWSGI, with a CI pipeline that fails fast",
     ],
     technologies: ["Django", "MSSQL", "Docker", "Nginx", "uWSGI", "CI/CD"],
   },
@@ -340,7 +341,7 @@ export const PROJECTS: Project[] = [
     appLink: "https://doi.org/10.5281/zenodo.21783853",
     appLinkLabel: "Dataset on Zenodo",
     description:
-      "Daily electricity demand, generation and load-shedding data for Bangladesh, reconstructed from PDF reports that BPDB and NLDC publish with no bulk download and no API. Scrapers and extractors turn them into tidy CSVs at system, zone, power-station and substation level, from 2019 to 2026, with a dataset paper in preparation.",
+      "Demand, generation and load shedding for every day from 2019 to 2026 that a report covers, at system, zone, power-station and substation level. A dataset paper is in preparation.",
     highlights: [
       "Resume-safe scrapers: re-running fills gaps instead of starting over",
       "Extraction validated against identities the source itself must satisfy, not plausibility rules",
@@ -356,34 +357,15 @@ export const PROJECTS: Project[] = [
     outcome:
       "Stock, sales and accounts on the shop's own server, and a till that keeps selling when the connection drops.",
     context: "NestJS · React · Prisma · Ed25519",
-    note: "Private repository — walkthrough on request.",
+    note: "My own product, private code.",
     description:
-      "A warehouse and point-of-sale system that runs on the customer's own server: purchasing, stock in several warehouses, a till that works offline and syncs later, and accounting. It starts only with an Ed25519-signed licence, issued by a separate central system that I also built.",
+      "Purchasing, stock in several warehouses, a till and accounting. It starts only with a signed licence, issued by a separate central system that I also built.",
     highlights: [
       "Catalog, purchasing, accounting and a POS with offline sync, split payments, post-dated cheques and refunds",
-      "pnpm/Turborepo monorepo: client API and web, CMS API and web, and a shared licence-core package for signing, checking and machine fingerprints",
+      "One monorepo for both systems, with a shared package that signs and checks licences",
       "CMS with licence lifecycle, telemetry, releases, key rotation and an audit trail; Docker, .deb and Windows installers",
     ],
     technologies: ["NestJS", "React", "Prisma", "PostgreSQL", "Electron", "Docker"],
-  },
-  {
-    title: "Varalagbe — Local Micro-Job Marketplace",
-    category: "fullstack",
-    hidden: true,
-    ownership: "SOLO",
-    status: "Pre-launch",
-    outcome:
-      "Moved the whole backend from Django to TypeScript without logging a single user out.",
-    context: "TypeScript · Supabase · PostGIS · Flutter",
-    note: "Private repository — walkthrough on request.",
-    description:
-      "A hyperlocal two-sided marketplace matching customers with nearby verified workers for household jobs, from posting a job through price negotiation, completion, a commission ledger and ratings. I migrated the backend from Django to a TypeScript API on Supabase, planned so existing sessions kept working.",
-    highlights: [
-      "PostGIS radius search to rank nearby workers; phone-OTP auth with rotating refresh tokens",
-      "WebSocket chat fanned out across instances with Postgres LISTEN/NOTIFY, with message order preserved",
-      "Customer and worker Flutter apps sharing one core package; CI on backend and mobile",
-    ],
-    technologies: ["TypeScript", "Hono", "Supabase", "PostGIS", "Flutter", "pg_cron"],
   },
   {
     title: "MoneyOS — Private Money Tracker",
@@ -392,16 +374,16 @@ export const PROJECTS: Project[] = [
     ownership: "SOLO",
     status: "Closed testing",
     outcome:
-      "A finance app with no server at all — and still a backup that survives a lost phone.",
+      "A finance app with no server at all, and still a backup that survives a lost phone.",
     context: "Flutter · SQLite · AES-256 · Android",
     appLink: "/moneyos",
     appLinkLabel: "App page & screenshots",
     description:
-      "An offline-first personal finance app for Android, in English and Bangla: expenses, budgets, bills, goals, debts & dues, shop credit tabs (বাকির খাতা) and shopping lists. Records never leave the phone; backups are encrypted on the device, to a passphrase-locked file or the user's own Google Drive.",
+      "A personal finance app for Android in English and Bangla, down to the shop's credit tab (বাকির খাতা). Records stay on the phone; backups are encrypted there, then go to a locked file or the user's own Google Drive.",
     highlights: [
       "Reads pasted or shared bKash and bank SMS on the device and pairs both halves of a transfer, with no SMS permission",
-      "Tally up: counts the gap between the app and a real wallet down to zero by category, keeps the rest as Uncategorized, and can undo any tally",
-      "Reminders for money due back, for bills before, on and after the due day, and an alert when a budget nears or passes its limit",
+      "Tally up closes the gap between the app and a real wallet, category by category, and can be undone",
+      "Reminders for bills and money due back, and an alert when a budget nears its limit",
       "17 database versions with tested migrations, 1,100+ tests, and Play Store screenshots rendered from the real screens",
     ],
     technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
@@ -416,7 +398,7 @@ export const PROJECTS: Project[] = [
     context: "Kotlin · Jetpack Compose · Room · Android",
     repoLink: "https://github.com/imrankabir02/chess-timer",
     description:
-      "A native Android board-game app with three modes: rules-correct chess against a friend or a computer bot at three levels, Ludo for two to four seats with computer players, and a tournament clock with saved time controls. Two phones can also play each other over Nearby Connections.",
+      "Chess against a friend or a bot at three levels, Ludo for two to four, and a tournament clock with saved time controls. Two phones can also play each other nearby.",
     highlights: [
       "Legal move generation with pins, castling rules, en passant and under-promotion, checked by perft tests",
       "Every chess ending, including threefold repetition, the fifty-move rule and the FIDE flag-fall draw rule",
@@ -431,16 +413,16 @@ export const PROJECTS: Project[] = [
     ownership: "SOLO",
     status: "Live",
     outcome:
-      "A whole backend with no server to run — the database's own rules decide who sees what.",
+      "A whole backend with no server to run: the database's own rules decide who sees what.",
     context: "Flutter · Supabase · MapLibre",
     appLink: "/triptrack",
     appLinkLabel: "App page & APK",
     description:
-      "A private, approval-based transport app for a closed community of passengers, drivers and a transport authority. Passengers watch their bus live on a map, drivers broadcast GPS during a trip, and admins approve registrations and schedule trips. Access is enforced by Postgres Row Level Security rather than a custom server.",
+      "A transport app for a closed community. Passengers watch their bus live on a map, drivers share their GPS during a trip, and admins approve who gets in.",
     highlights: [
       "One Flutter app, three roles; the screens follow the signed-in user's role",
-      "Schema, RLS policies and RPC functions in migrations, with RLS tests on plain PostgreSQL",
-      "Bus-near-my-stoppage alerts, trip scheduling on the Bangladesh working week, Android APKs per ABI",
+      "Access rules live in PostgreSQL as Row-Level Security policies, with their own tests",
+      "Bus-near-my-stop alerts and trip scheduling on the Bangladesh working week",
     ],
     technologies: ["Flutter", "Supabase", "Row Level Security", "MapLibre", "GitHub Actions"],
   },
@@ -450,42 +432,19 @@ export const PROJECTS: Project[] = [
     ownership: "BACKEND",
     status: "In production",
     outcome:
-      "No approval can land half-applied — every transition is atomic and recoverable.",
-    org: "Backend · BIFPCL",
+      "A worker's pass moves from desk to desk, and can never be left half approved.",
+    org: "Sole author · BIFPCL",
     context: "Django · DRF · Celery · Redis",
-    note: "Internal system · code is private — walkthrough on request.",
+    note: "Internal system, private code.",
     description:
-      "The gate-pass system for workers at BIFPCL, extracted from the company's operations platform into its own service. It follows a pass from application through step-by-step approval to renewal or expiry. Each transition is modelled as an explicit finite state machine, so an approval can't land in an inconsistent or unrecoverable state, even when several people act at once.",
+      "The gate-pass system for workers at BIFPCL, a service of its own that I built alone. Each step happens fully or not at all, even when several people act at once.",
     highlights: [
-      "Approval state machine on django-fsm — atomic and recoverable, no half-applied transitions",
-      "Correct-and-resubmit, renewal, automatic expiry and blocking; an interface in Bangla and English; 500+ automated tests",
+      "Approval state machine on django-fsm",
+      "Correct and resubmit, renewal, automatic expiry and blocking, in Bangla and English; 500+ automated tests",
       "JWT-authenticated API with bulk actions and CSV export",
-      "Celery + Redis for background work and operational alerting",
+      "Celery and Redis for background work and alerts",
     ],
     technologies: ["Django", "DRF", "Celery", "Redis", "django-fsm", "Docker"],
-  },
-  {
-    title: "Vendor Procurement Portal",
-    category: "backend",
-    hidden: true,
-    ownership: "BACKEND",
-    status: "In production",
-    metric: "2",
-    metricLabel: "PORTALS",
-    outcome:
-      "Two audiences, one domain model, and business rules that live in exactly one place.",
-    org: "Backend · BIFPCL",
-    context: "Django · Services Layer · UBAC",
-    note: "Internal system · code is private — walkthrough on request.",
-    description:
-      "BIFPCL's vendor procurement portal — a dual-portal design (external for vendors, internal for staff) over one shared domain model. The focus is separation of concerns: business rules live in a dedicated services layer, not in views or models.",
-    highlights: [
-      "Dual-portal architecture over one shared domain model",
-      "Business rules isolated in a dedicated services layer",
-      "Database-driven fine-grained access control (UBAC) with a full audit trail",
-      "Access-controlled file delivery with upload validation, and per-action activity logging",
-    ],
-    technologies: ["Django", "Services Layer", "UBAC", "Tailwind", "Bootstrap"],
   },
   {
     title: "Hospital Patient Service System",
@@ -493,39 +452,18 @@ export const PROJECTS: Project[] = [
     ownership: "SOLO",
     status: "In development",
     outcome:
-      "A patient's journey from registration to billing, with the waiting room's screen updating live.",
+      "One ID for each patient, and the whole history behind it on every visit.",
     org: "Backend · Healthcare client system",
     context: "Django · Channels · MSSQL",
-    note: "Client system · architecture only — walkthrough on request.",
+    note: "Client system, private code.",
     description:
-      "An integrated patient service system covering registration, queueing, consultation, investigations, inpatient care and billing. Visits get a daily serial token and a WebSocket-driven display board shows the queue live.",
+      "Registration, consultation, tests, prescriptions, inpatient care and billing for a healthcare client. A screen in the waiting room shows the queue live.",
     highlights: [
-      "One unique ID per patient: every visit, report and prescription is found by it, and prescriptions are written in Bangla",
-      "Consultations stay draft until signed, then lock; later changes are addenda, not edits",
-      "Signed orders route to the owning department's worklist; inpatient charting, bedside ordering and medication administration records",
-      "Role-based staff UI, invoices and payments with revenue analytics, plus characterization tests around lab and pharmacy flows",
+      "Consultations stay draft until signed, then lock; later changes are added as notes, not edits",
+      "Signed orders go to the right department's worklist; inpatient charting, bedside ordering and medication records",
+      "Role-based staff screens, invoices, payments and revenue analytics, with tests around the lab and pharmacy flows",
     ],
     technologies: ["Django", "DRF", "Channels", "MSSQL", "Redis", "Docker"],
-  },
-  {
-    title: "Log Ingestion & Monitoring",
-    category: "backend",
-    hidden: true,
-    ownership: "BACKEND",
-    status: "In production",
-    outcome:
-      "One broken index can no longer freeze every other device's logs, and someone is told when it happens.",
-    org: "Backend · CloudHub",
-    context: "Django · Celery · Docker · Telegram alerts",
-    note: "Client product · architecture only — walkthrough on request.",
-    description:
-      "A log-ingestion and monitoring product for network operators. My work was on reliability and correctness: isolating ingestion failures, making search return only the right subscriber's logs, and alerting operators on problems and recovery.",
-    highlights: [
-      "Ingestion isolates per-index failures and raises an alert instead of stalling",
-      "Search and router filters matched on exact host and per-router identity, not on IP prefixes or reused addresses",
-      "Telegram and SMTP alerts for client faults and recovery, with licence renewal history and exports",
-    ],
-    technologies: ["Django", "Celery", "Docker", "Telegram Bot API", "SMTP"],
   },
   {
     title: "Reliable Background Import System",
@@ -533,18 +471,17 @@ export const PROJECTS: Project[] = [
     featured: true,
     ownership: "SOLO",
     status: "Open source",
-    metric: "54",
+    metric: "9",
     metricLabel: "TESTS",
-    outcome:
-      "One bad row can no longer abort the run — failures stay queryable and re-exportable.",
+    outcome: "One bad row can no longer stop the whole import.",
     context: "Laravel · MySQL · Redis queues",
     repoLink: "https://github.com/imrankabir02/ReliableBackgroundImportSystem",
     description:
-      "Monica CRM imports contacts synchronously in-request — the whole file loaded into memory, timing out past a few hundred rows. I rebuilt it as an async pipeline: the CSV streams row by row, work chains across queue jobs, and each row's outcome is recorded independently so one bad record can't abort the run.",
+      "Monica CRM imports contacts inside the web request, with the whole file in memory, and times out past a few hundred rows. I rebuilt it as background work that reads the file row by row.",
     highlights: [
-      "Three-stage job chain, configurable batch size; streamed, never fully buffered",
-      "Per-row error isolation — failed rows stay queryable and export as a corrected CSV",
-      "54 tests / 189 assertions, plus ADRs on the key tradeoffs",
+      "One job splits the file, and each batch saves its own rows and can be retried",
+      "Failed rows can be looked up and downloaded as a corrected CSV",
+      "Feature tests for upload, duplicates, cancelling, bad rows and stuck jobs, with two written design decisions",
     ],
     technologies: ["Laravel 11", "MySQL", "Redis", "Queue Workers", "PHPUnit"],
   },
@@ -558,29 +495,15 @@ export const PROJECTS: Project[] = [
     outcome:
       "Every generated claim traces back to the source passage it came from.",
     context: "FastAPI · Python · Chroma · Docker",
-    note: "Private repository — happy to walk through the code on request.",
+    note: "My own project, private code.",
     description:
-      "An ingestion-to-draft pipeline for messy legal documents. PDFs are extracted (OCR fallback) and cleaned, retrieved over a hybrid BM25 + vector index, then a grounded draft is generated with citations back to the source.",
+      "Messy legal PDFs go in, with OCR where the text is missing, and a draft comes out with a citation behind every claim.",
     highlights: [
-      "Hybrid retrieval — BM25 for exact terms, Chroma vectors for semantic recall",
+      "Hybrid retrieval: BM25 for exact terms, Chroma vectors for meaning",
       "Grounded output with an evidence trail back to source passages",
       "Learns from operator edits (capture → diff → pattern store) · 57 tests, dockerised",
     ],
     technologies: ["FastAPI", "Python", "Chroma", "BM25", "React", "Docker"],
-  },
-  {
-    title: "Shifttrek — Workforce Management Platform",
-    category: "backend",
-    hidden: true,
-    ownership: "BACKEND",
-    status: "Live",
-    outcome: "In production and serving live scheduling workflows today.",
-    org: "Backend · Phone Tech BD",
-    context: "Production system · Laravel · MySQL",
-    appLink: "https://www.shifttrek.com/",
-    description:
-      "A production workforce-scheduling product built at Phone Tech, now serving live operational workflows. My work centred on backend stability and database efficiency — schema design, query tuning, and predictable scheduling logic under real use.",
-    technologies: ["Laravel", "MySQL", "Livewire", "TailwindCSS"],
   },
   {
     title: "CV Studio",
@@ -590,117 +513,37 @@ export const PROJECTS: Project[] = [
     metric: "0",
     metricLabel: "SIGN-UP",
     outcome:
-      "Fully usable with no account — cloud sync is opt-in, and off by default.",
+      "Fully usable with no account; cloud sync is there only for those who want it.",
     context: "React 19 · Vite · Supabase",
     appLink: "https://cv-studio-v1.vercel.app/",
     description:
-      "A free, no-signup CV builder for freshers. Local-first by design — everything lives in the browser, with optional Supabase sign-in for cross-device sync that stays off by default. The hard parts here are product ones: guiding someone who's staring at a blank field, and a PDF export that keeps text selectable and ATS-readable.",
+      "A free CV builder for freshers. The hard parts are product ones: guiding someone who stares at a blank field, and a PDF that hiring software can read.",
     highlights: [
-      "Local-first — fully usable with no account; cloud sync is opt-in via Supabase",
-      "Guided authoring: 7 starter personas, inline writing tips, a completeness / ATS meter",
-      "Print-ready A4 PDF export with selectable text, plus JSON import / export",
+      "Guided writing: 7 starter personas, inline tips and a completeness meter",
+      "A4 PDF export with selectable text, plus JSON import and export",
     ],
     technologies: ["React 19", "Vite", "Supabase", "localStorage"],
-  },
-  {
-    title: "Income & Expense Tracker",
-    category: "mobile",
-    hidden: true,
-    ownership: "SOLO",
-    status: "Live",
-    metric: "0",
-    metricLabel: "SERVERS",
-    outcome:
-      "No backend and no telemetry — backups live in the user's own Google account, encrypted.",
-    context: "Flutter · SQLite · Google Drive",
-    note: "Open on request · Android build.",
-    description:
-      "An offline-first personal finance app. Transactions live in a local SQLite database; backups are AES-256 encrypted and stored in the user's own Drive. The decryption key sits in Drive's hidden app-data folder, so signing in on a new phone restores everything.",
-    highlights: [
-      "Encrypted backup with scheduled runs, retention, and replace / merge / selective restore with a preview",
-      "Accounts, budgets with alert thresholds, recurring transactions, receipt photos, CSV / Excel / PDF export",
-      "Biometric app lock; CI that fails fast on bad signing secrets",
-    ],
-    technologies: ["Flutter", "sqflite", "AES-256", "Google Drive API", "GitHub Actions"],
-  },
-  {
-    title: "Supervisor Radar",
-    category: "data",
-    hidden: true,
-    ownership: "SOLO",
-    status: "In use",
-    outcome:
-      "Where a directory can't be crawled, it finds the same people from the open bibliographic record.",
-    context: "Python · Crawling · OpenAlex · FastAPI",
-    note: "Open on request.",
-    description:
-      "A pipeline that finds, enriches and ranks research supervisors for MS/PhD applications. It crawls faculty pages, resolves each person against open bibliographic APIs, detects funding and recruiting signals, scores fit, drafts outreach and tracks applications in a dashboard. Retargeting to another field means editing one YAML file.",
-    highlights: [
-      "Per-host polite crawling with departments run in parallel",
-      "Falls back to bibliographic data for bot-challenged or client-rendered directories",
-      "Refresh runs on CI and commits the updated export",
-    ],
-    technologies: ["Python", "FastAPI", "OpenAlex", "ORCID", "YAML", "GitHub Actions"],
-  },
-  {
-    title: "content-maker — Automated Video Pipeline",
-    category: "data",
-    hidden: true,
-    ownership: "SOLO",
-    status: "In use",
-    outcome:
-      "A daily video with a human approval tap, and no topic or snippet ever reused.",
-    context: "TypeScript · Remotion · GitHub Actions",
-    note: "Open on request.",
-    description:
-      "Every day an LLM proposes one code trick, Remotion renders it as a vertical code animation, and the MP4 goes to Telegram for a quick approval before publishing as a YouTube Short and an Instagram Reel. A committed ledger prevents repeats.",
-    highlights: [
-      "LLM generation, render, human approval gate, then publishing, all on GitHub Actions",
-      "Dedup ledger committed to the repo; written design blueprint with platform and policy-risk notes",
-    ],
-    technologies: ["TypeScript", "Remotion", "Gemini / Claude API", "Telegram Bot API", "GitHub Actions"],
   },
   {
     title: "CSEKUAS — Khulna University CSE Alumni Portal",
     category: "fullstack",
     featured: true,
-    ownership: "SOLO",
+    ownership: "TEAM",
     status: "Live",
     outcome:
       "A members-only network: anyone can register, and nobody sees the others until a person has checked them.",
     context: "Django · DRF · Next.js · PostgreSQL · Docker",
     appLink: "https://csekuas.org",
-    note: "Community project · code is private — walkthrough on request.",
+    note: "Community project, private code.",
     description:
-      "A verified-membership network for the department's alumni, replacing a static directory. Directory and mentorship, a job board with referrals, events, forums and a gallery open only to accounts an administrator has verified by student ID.",
+      "Directory, mentorship, job board, events, forums and gallery for the department's alumni, in place of a static list. It is built by a small team, and I work on the backend.",
     highlights: [
-      "Modular monolith: each domain is its own Django app in one deployable unit, and could be extracted later",
-      "Verification and moderation queues, six separate admin capabilities, and an audit log",
-      "Transactional email through Celery so slow SMTP never blocks a response; images transcoded to WebP on ingest",
-      "Docker Compose deploy with automatic HTTPS, encrypted backups with a tested restore, and a CI coverage gate",
+      "Each domain is its own Django app in one deployment, and could be split out later",
+      "Verification and moderation queues, six separate admin permissions, and an audit log",
+      "Email goes through Celery, so a slow mail server never blocks a page; images become WebP on upload",
+      "Docker Compose deploy with automatic HTTPS, encrypted backups with a tested restore, and a coverage gate in CI",
     ],
     technologies: ["Django", "DRF", "Next.js", "PostgreSQL", "Redis", "Celery"],
-  },
-  {
-    title: "BanglaHealth — Health Records Prototype",
-    category: "backend",
-    hidden: true,
-    ownership: "SOLO",
-    status: "Prototype",
-    metric: "~20",
-    metricLabel: "MODELS",
-    outcome:
-      "A doctor sees a record only after the citizen approves — and a test matrix enforces it.",
-    context: "Django · DRF · Celery · Docker",
-    note: "Work-in-progress prototype — private repository, walkthrough on request.",
-    description:
-      "A prototype health-records platform built around the hard domain problems rather than CRUD: patient–practitioner relationships, consent over who can read a record, and reporting aggregation.",
-    highlights: [
-      "~20 models across patients, practitioners, records, and consent",
-      "Celery workers for notifications and background aggregation",
-      "Consent enforcement matrix, CI-generated keys, and a rehearsed restore — honest status: prototype, not production",
-    ],
-    technologies: ["Django", "DRF", "Celery", "PostgreSQL", "Docker"],
   },
 ];
 

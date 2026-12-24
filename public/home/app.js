@@ -361,7 +361,7 @@ if (matchMedia('(max-width: 860px)').matches) $$('.more').forEach(d => d.open = 
   const pack = () => set({ ph: 'leaving', day: S.days, pack: 1 }, 'The last day. The guest takes a box along, and the box needs a pass of its own.');
 
   const SHOW = [
-    [() => stay(5, 'A stay of 5 days. The coloured lines show who has to say yes to what.'), 3400], [() => stay(6, ' '), 260], [() => stay(7, ' '), 260], [() => stay(8), 700], [() => stay(9, 0), 300], [() => stay(10), 3600],
+    [() => stay(5, 'A stay of 5 days. The coloured lines show who has to say yes to what.'), 3400], [() => stay(6, 0), 260], [() => stay(7, 0), 260], [() => stay(8), 700], [() => stay(9, 0), 300], [() => stay(10), 3600],
     [send, 1500], [tick, 1500], [tick, 2100], [tick, 3900], [snap, 2600], [tick, 2000], [tick, 3900], [nope, 2300], [tick, 1700], [tick, 2200], [good, 3600], [pack, 2300], [tick, 1300], [tick, 1300], [tick, 0],
   ];
   // One clock for the show and for a visitor's own run; it waits while the scene is off the screen.
