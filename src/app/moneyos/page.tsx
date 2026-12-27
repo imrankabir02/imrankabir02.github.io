@@ -4,20 +4,8 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-// The app's Play Store page, and the opt-in page testers join through.
+// The app's Play Store page.
 const STORE_URL = "https://play.google.com/store/apps/details?id=com.kabirbro.moneyos";
-const TEST_URL = "https://play.google.com/apps/testing/com.kabirbro.moneyos";
-
-// WhatsApp chat for anyone who wants to be added as a tester.
-const WHATSAPP_URL = `https://wa.me/8801614126363?text=${encodeURIComponent(
-  "Hi, I'd like to test MoneyOS. My Play Store Gmail is: ",
-)}`;
-
-// The first public release (2.4.0) went to Google's review on 27 December 2026.
-// Until it is approved the Play page opens only for testers, and the page says
-// so beside the button and in "How can I get it?". Once the app is public, set
-// IN_REVIEW to false: those lines and the tester instructions go away.
-const IN_REVIEW = true;
 
 const link = "text-accent underline underline-offset-4 hover:text-fg";
 
@@ -352,7 +340,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Can I use it outside Bangladesh, or with other currencies?",
-    a: "Yes. Choose your main currency when you start; each account can have its own. You set the exchange rates yourself, and totals are shown in your main currency. It works in English anywhere.",
+    a: "The app itself works anywhere, in English or Bangla. Choose your main currency when you start; each account can have its own. You set the exchange rates yourself, and totals are shown in your main currency. Google Play shows whether it can be installed in your country.",
   },
   {
     q: "How do I delete my data?",
@@ -369,30 +357,7 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "How can I get it?",
-    a: IN_REVIEW ? (
-      <>
-        From{" "}
-        <a href={STORE_URL} className={link}>
-          Google Play
-        </a>
-        . The first public release went to Google&rsquo;s review on 27 December
-        2026, and the page opens for everyone once it is approved. Want it before
-        then? Testing is open by invitation:{" "}
-        <a href={WHATSAPP_URL} className={link}>
-          message on WhatsApp
-        </a>{" "}
-        or email{" "}
-        <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
-          {MY_DETAILS.email}
-        </a>{" "}
-        with the Gmail address you use on Play. Once you are added, open{" "}
-        <a href={TEST_URL} className={link}>
-          the test page
-        </a>{" "}
-        on your phone with that account, tap <strong>Become a tester</strong>, then
-        install it from Google Play.
-      </>
-    ) : (
+    a: (
       <>
         <a href={STORE_URL} className={link}>
           Install it from Google Play
@@ -480,12 +445,6 @@ export default function MoneyOSPage() {
           >
             Get it on Google Play
           </a>
-          {IN_REVIEW && (
-            <p className="mt-4 max-w-prose2 text-sm text-fg2">
-              In Google&rsquo;s review now: the Play page opens for everyone as
-              soon as the release is approved.
-            </p>
-          )}
         </div>
 
         <dl className="mt-10 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-5 sm:grid-cols-3">
@@ -654,8 +613,6 @@ export default function MoneyOSPage() {
             <p>
               MoneyOS শুধু হিসাব রাখার খাতা। এটা টাকা পাঠায় না, ধার দেয় না, বিকাশ বা
               কোনো ব্যাংকের সাথে এর কোনো সম্পর্কও নেই।
-              {IN_REVIEW &&
-                " অ্যাপটি এখন Google-এর রিভিউতে আছে, অনুমোদন হলেই Google Play-এর পাতা সবার জন্য খুলবে।"}
             </p>
           </div>
         </section>

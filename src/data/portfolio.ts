@@ -372,7 +372,7 @@ export const PROJECTS: Project[] = [
     category: "mobile",
     featured: true,
     ownership: "SOLO",
-    status: "In Google Play review",
+    status: "On Google Play",
     outcome:
       "A finance app with no server at all, and still a backup that survives a lost phone.",
     context: "Flutter · SQLite · AES-256 · Android",
