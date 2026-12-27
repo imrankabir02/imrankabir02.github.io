@@ -4,7 +4,7 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-// The app's Play Store page, and the opt-in page testers join through first.
+// The app's Play Store page, and the opt-in page testers join through.
 const STORE_URL = "https://play.google.com/store/apps/details?id=com.kabirbro.moneyos";
 const TEST_URL = "https://play.google.com/apps/testing/com.kabirbro.moneyos";
 
@@ -13,12 +13,11 @@ const WHATSAPP_URL = `https://wa.me/8801614126363?text=${encodeURIComponent(
   "Hi, I'd like to test MoneyOS. My Play Store Gmail is: ",
 )}`;
 
-// While the app is in closed testing PLAY_URL is empty: the hero shows the
-// status, "Join the test" and the store page. Once it is public, set PLAY_URL
-// to STORE_URL: the hero then shows one "Get it on Google Play" button and the
-// "How to get it" answer changes.
-const PLAY_URL = "";
-const STATUS = "Closed testing on Google Play — public release coming soon";
+// The first public release (2.4.0) went to Google's review on 27 December 2026.
+// Until it is approved the Play page opens only for testers, and the page says
+// so beside the button and in "How can I get it?". Once the app is public, set
+// IN_REVIEW to false: those lines and the tester instructions go away.
+const IN_REVIEW = true;
 
 const link = "text-accent underline underline-offset-4 hover:text-fg";
 
@@ -36,6 +35,8 @@ const SCREENS = [
   { src: "/moneyos/screens/01.webp", alt: "Home: net worth with the Tally up button, a line to say or type an entry, and what needs attention" },
   { src: "/moneyos/screens/11.webp", alt: "The assistant with lunch, rickshaw and tea from one sentence, ready to check and save together" },
   { src: "/moneyos/screens/12.webp", alt: "The assistant opens on what matters today and answers “Can I afford shoes for 2000 taka?”" },
+  { src: "/moneyos/screens/13.webp", alt: "The assistant explains what a budget is, with buttons for what to say next" },
+  { src: "/moneyos/screens/14.webp", alt: "The assistant shows the transfer it is about to delete, and writes a polite reminder for Rahim to copy and send" },
   { src: "/moneyos/screens/09.webp", alt: "Tally up: cash is ৳650 short, lunch is added back and ৳350 is left to explain" },
   { src: "/moneyos/screens/02.webp", alt: "Adding an expense with category and account" },
   { src: "/moneyos/screens/03.webp", alt: "A pasted bKash message turned into a transaction" },
@@ -53,14 +54,19 @@ const FEATURES: Feature[] = [
   {
     id: "assistant",
     heading: "The assistant",
-    lead: "Say it or type it, in Bangla or English. It fills in the rest, and you check before anything is saved.",
+    lead: "Name anything in the app, out loud or typed, in Bangla or English. It does it, opens the right screen, or explains it.",
     points: [
       "Several things in one go: “tea 20 taka, rickshaw 60 taka” becomes two entries, ready to save together",
       "More than expenses: income, loans with a due date, transfers with their charge, bills, goals, budgets, shopping lists, shared bills and shop credit",
       "It asks for what is missing, and takes corrections: “না, ৩০ টাকা”",
-      "Ask it about your money: “How much will be left at month end?”, “Can I afford shoes for 2000 taka?”, “Who owes me money?”",
-      "It opens on what matters today: a bill or loan due, a budget nearly used up, how the month is heading",
-      "Bangla speech is understood on the phone itself, with no internet; English uses your phone’s own voice typing",
+      "Change or delete what is already there: “Change the internet bill to 1200”, “Delete the last transfer”. A card shows what will happen, and nothing does until you tap the button",
+      "Ask about your money: “How much will be left at month end?”, “Can I afford shoes for 2000 taka?”, “Who owes me money?”, or a summary of last month",
+      "Ask how anything works: “What is a budget?”, “How do I move to a new phone?”",
+      "It opens any screen by name, or one bill, goal, person or account by its own",
+      "A polite reminder for someone who owes you, written for you to copy and send yourself",
+      "Settings too: “Turn on dark mode”, the language, reminders and their time",
+      "It opens on what matters today: a bill or loan due, a budget nearly used up, how the month is heading. Once a day there is a short money tip as well, which you can switch off",
+      "Bangla speech is understood on the phone itself, with no internet, after a one-time download of about 34 MB; English uses your phone’s own voice typing",
       "Once you allow the mic it listens as soon as it opens. One switch turns that off",
       "A round button on every tab, a Speak button on the home-screen widget, and a Speak shortcut on the app icon",
     ],
@@ -73,7 +79,7 @@ const FEATURES: Feature[] = [
       "Cash, bank accounts, credit cards and mobile wallets such as bKash and Nagad",
       "Each account has its own currency; cards have a credit limit and a payment day",
       "Several currencies in one total: set your own rate for each, and an entry keeps the rate it was saved at, so old months do not change",
-      "Moving dollars into a taka account asks what really arrived, and that becomes the rate",
+      "Moving money or paying a card between dollars and taka asks for both amounts, so each account stays right",
       "Transfers between your own accounts, so moving money is never counted as spending",
       "Net worth leaves debts and dues out by default, with the total including them right below; one switch counts them in",
       "A monthly “check your balances” card, so the app and your wallet never drift apart",
@@ -129,6 +135,7 @@ const FEATURES: Feature[] = [
       "Paste one message or a whole pile at once; nothing is saved until you tap Add",
       "Or share a message to MoneyOS from your messages app: it opens ready to check, and waits on Home if you leave it for later",
       "Understands bKash (money received, bill payments with fees, loans, bank deposits), Eastern Bank alerts and card alerts",
+      "With a message from another bank or wallet it fills in what the words suggest, and marks it for you to check",
       "Spots transfers between your own accounts — a bank debit and the bKash receipt for it are shown once",
       "The transaction ID is kept, so a message pasted twice is flagged “already added”",
       "One-time passwords are recognised and never read as a payment",
@@ -165,7 +172,7 @@ const FEATURES: Feature[] = [
     heading: "Budgets, bills & goals",
     lead: "Plan the month, and see early when it is going off course.",
     points: [
-      "Budgets per category with progress bars and a warning before you cross them",
+      "Budgets per category for a week, a month, a year or your own dates, with progress bars and a warning before you cross them",
       "Budgets count the bills still to come, so “what is left” is honest",
       "Bills with reminders before, on and after the due date; pay, skip a month, or undo",
       "Savings goals with a target date and a monthly plan; goal money is set aside, not mixed with what is free to spend",
@@ -176,7 +183,8 @@ const FEATURES: Feature[] = [
     heading: "Shopping lists",
     lead: "Plan the bazar with estimates, and record what you paid as you go.",
     points: [
-      "Items with estimated prices, grouped by category",
+      "Items with estimated prices, grouped by category, on as many lists as you like",
+      "Add to a list by its name through the assistant, or take something off it",
       "Bought it: record the price and account in one step, or tick it off now and record later",
       "Shopping mode: a running total of the cart against the plan, with a warning when it goes over",
       "Shop again: a fresh copy of the list with last time’s prices as the new estimates",
@@ -225,6 +233,8 @@ const FEATURES: Feature[] = [
       "Or back up to your own Google Drive, encrypted on the phone first (AES-256)",
       "Scheduled backups, so you do not have to remember",
       "Restore on a new phone from the file or from Drive, right from the welcome screen",
+      "Before a restore replaces anything, what was on the phone is kept as a safety backup, and Bring back returns to it",
+      "Receipt photos stay on the phone and are not part of backups",
     ],
   },
   {
@@ -315,8 +325,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "How is it different from other money apps?",
     a: (
       <>
-        It is free with no ads, needs no account, collects nothing, and is made
-        for bKash, shop tabs and cash. See{" "}
+        It is free with no ads, needs no account, collects nothing, and fits how
+        we pay here: cash, bKash messages and credit at the corner shop. See{" "}
         <Link href="/moneyos/compare/" className={link}>
           MoneyOS compared with seven popular money apps
         </Link>
@@ -326,15 +336,15 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: "Does it connect to my bank or bKash account?",
-    a: "No. It does not move money or log in anywhere. It is a ledger: it shows what you record.",
+    a: "No. It does not move money, lend money or log in anywhere. It is a ledger: it shows what you record. MoneyOS is an independent app, not affiliated with bKash or any bank.",
   },
   {
     q: "Which banks and wallets does message reading understand?",
-    a: "bKash, Eastern Bank (EBL) alerts and common card alerts today. Other messages are simply not recognised — you can still add those transactions by hand in seconds.",
+    a: "It knows bKash, Eastern Bank (EBL) and common card alerts best. With other messages it takes the amount and what it can from the words, and marks the entry so you look it over. Nothing is saved until you add it.",
   },
   {
     q: "What if I lose my phone or buy a new one?",
-    a: "Restore from your backup file (with its passphrase) or from your Google Drive backup on the new phone. Without a backup the data cannot be recovered — so turn on scheduled backups.",
+    a: "Restore from your backup file (with its passphrase) or from your Google Drive backup on the new phone. Receipt photos are not in backups. Without a backup the data cannot be recovered — so turn on scheduled backups.",
   },
   {
     q: "I forgot my backup passphrase. Can you recover it?",
@@ -358,19 +368,18 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
-    q: "How can I get it now?",
-    a: PLAY_URL ? (
+    q: "How can I get it?",
+    a: IN_REVIEW ? (
       <>
-        <a href={PLAY_URL} className={link}>
-          Install it from Google Play
+        From{" "}
+        <a href={STORE_URL} className={link}>
+          Google Play
         </a>
-        .
-      </>
-    ) : (
-      <>
-        MoneyOS is in closed testing on Google Play, by invitation.{" "}
+        . The first public release went to Google&rsquo;s review on 27 December
+        2026, and the page opens for everyone once it is approved. Want it before
+        then? Testing is open by invitation:{" "}
         <a href={WHATSAPP_URL} className={link}>
-          Message on WhatsApp
+          message on WhatsApp
         </a>{" "}
         or email{" "}
         <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
@@ -381,11 +390,14 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
           the test page
         </a>{" "}
         on your phone with that account, tap <strong>Become a tester</strong>, then
-        install from{" "}
+        install it from Google Play.
+      </>
+    ) : (
+      <>
         <a href={STORE_URL} className={link}>
-          Google Play
+          Install it from Google Play
         </a>
-        .
+        . It is free, and needs Android 7.0 or newer.
       </>
     ),
   },
@@ -462,46 +474,17 @@ export default function MoneyOSPage() {
         </p>
 
         <div className="mt-8">
-          {PLAY_URL ? (
-            <a
-              href={PLAY_URL}
-              className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-90"
-            >
-              Get it on Google Play
-            </a>
-          ) : (
-            <>
-              <p className="inline-flex items-center gap-3 rounded-full border border-line px-4 py-2 text-sm text-fg2">
-                <span className="h-2 w-2 rounded-full bg-accent" aria-hidden />
-                {STATUS}
-              </p>
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <a
-                  href={TEST_URL}
-                  className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-90"
-                >
-                  Join the test
-                </a>
-                <a
-                  href={STORE_URL}
-                  className="inline-flex items-center rounded-full border border-line px-6 py-3 text-sm font-medium text-fg transition-colors hover:border-accent"
-                >
-                  View on Google Play
-                </a>
-              </div>
-              <p className="mt-4 max-w-prose2 text-sm text-fg3">
-                Testing is by invitation. Not on the list yet? Send the Gmail you
-                use on Play Store and you will be added:
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-                <a href={WHATSAPP_URL} className={link}>
-                  Message on WhatsApp
-                </a>
-                <a href={`mailto:${MY_DETAILS.email}?subject=MoneyOS%20tester`} className={link}>
-                  Email {MY_DETAILS.email}
-                </a>
-              </div>
-            </>
+          <a
+            href={STORE_URL}
+            className="inline-flex items-center rounded-full bg-accent px-6 py-3 text-sm font-medium text-bg transition-opacity hover:opacity-90"
+          >
+            Get it on Google Play
+          </a>
+          {IN_REVIEW && (
+            <p className="mt-4 max-w-prose2 text-sm text-fg2">
+              In Google&rsquo;s review now: the Play page opens for everyone as
+              soon as the release is approved.
+            </p>
           )}
         </div>
 
@@ -646,9 +629,15 @@ export default function MoneyOSPage() {
             <p>
               অ্যাসিস্ট্যান্টকে মুখে বলুন: “চা বিশ টাকা, রিকশা ষাট টাকা”। খরচ, ধার,
               ট্রান্সফার, বিল, বাজেট সবই বলে লেখা যায়, কিছু বাদ গেলে সে জিজ্ঞেস করে
-              নেয়। “মাস শেষে কত থাকবে?” জিজ্ঞেস করলে উত্তরও দেয়। বাংলা কথা ফোনেই
-              বোঝে, ইন্টারনেট লাগে না। মাইকের অনুমতি দিলে অ্যাসিস্ট্যান্ট খুললেই শোনে,
-              না চাইলে সেটিংসে বন্ধ করা যায়।
+              নেয়। আগের লেখা বদলাতে বা মুছতেও বলা যায়: “ইন্টারনেট বিল ১২০০ টাকা করো”,
+              “শেষ ট্রান্সফারটা মুছে দাও”। আপনি দেখে বোতাম চাপার আগে কিছুই বদলায় না।
+            </p>
+            <p>
+              “মাস শেষে কত থাকবে?” জিজ্ঞেস করলে উত্তর দেয়। “বাজেট কী?” বা অ্যাপের
+              যেকোনো কিছু কীভাবে করে, জিজ্ঞেস করলে বুঝিয়ে বলে। যে পাতার নাম বলবেন,
+              সেটাই খুলে দেয়। বাংলা কথা ফোনেই বোঝে, ইন্টারনেট লাগে না, শুধু শুরুতে
+              একবার প্রায় ৩৪ MB নামিয়ে নিতে হয়। মাইকের অনুমতি দিলে অ্যাসিস্ট্যান্ট
+              খুললেই শোনে, না চাইলে সেটিংসে বন্ধ করা যায়।
             </p>
             <p>
               ওয়ালেটের টাকার সাথে অ্যাপের হিসাব না মিললে “হিসাব মেলান” খুলুন: আসলে কত
@@ -660,6 +649,13 @@ export default function MoneyOSPage() {
               অ্যাপটি সম্পূর্ণ ফ্রি, কোনো বিজ্ঞাপন নেই, সাইন-আপ লাগে না, ইন্টারনেটও
               লাগে না। আপনার সব তথ্য থাকে শুধু আপনার ফোনে। চাইলে পাসফ্রেজ দিয়ে লক করা
               ব্যাকআপ ফাইল বা নিজের Google Drive-এ এনক্রিপ্টেড ব্যাকআপ রাখতে পারবেন।
+              রসিদের ছবি শুধু ফোনেই থাকে, ব্যাকআপে যায় না।
+            </p>
+            <p>
+              MoneyOS শুধু হিসাব রাখার খাতা। এটা টাকা পাঠায় না, ধার দেয় না, বিকাশ বা
+              কোনো ব্যাংকের সাথে এর কোনো সম্পর্কও নেই।
+              {IN_REVIEW &&
+                " অ্যাপটি এখন Google-এর রিভিউতে আছে, অনুমোদন হলেই Google Play-এর পাতা সবার জন্য খুলবে।"}
             </p>
           </div>
         </section>

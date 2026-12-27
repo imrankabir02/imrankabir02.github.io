@@ -4,7 +4,7 @@ import AppPageHeader from "@/components/ui/AppPageHeader";
 import Footer from "@/components/ui/Footer";
 import { MY_DETAILS } from "@/data/portfolio";
 
-const UPDATED = "25 December 2026";
+const UPDATED = "27 December 2026";
 
 type Section = { heading: string; body: React.ReactNode };
 
@@ -88,13 +88,37 @@ const SECTIONS: Section[] = [
     ),
   },
   {
+    heading: "What backups leave out",
+    body: (
+      <p>
+        Receipt photos, shared messages still waiting for you, and what the
+        assistant has learned are not in any backup, neither the file nor the
+        one in Google Drive. They stay on that phone only, so keep a receipt you
+        need somewhere else too before you change phones.
+      </p>
+    ),
+  },
+  {
+    heading: "Safety backups",
+    body: (
+      <p>
+        Before a restore replaces your data, the app can keep an encrypted copy
+        of what was there, on that phone only. If the copy cannot be made,
+        nothing is replaced until you choose to go on without it. The newest
+        three are kept. From version 2.4.0 you can bring one back in Backup
+        &amp; restore.
+      </p>
+    ),
+  },
+  {
     heading: "Encryption",
     body: (
       <p>
         Drive backups are encrypted with AES-256 before they leave the device.
         The key is generated on the device and held in the platform secure
-        storage (Android Keystore). Backup files use a key derived from your
-        passphrase instead.
+        storage (Android Keystore), with the copy in your own Drive described
+        above so a new phone can read them. Backup files use a key derived from
+        your passphrase instead.
       </p>
     ),
   },
@@ -120,8 +144,9 @@ const SECTIONS: Section[] = [
           button.
         </li>
         <li>
-          <strong>Biometrics:</strong> only to unlock the app, if you turn app
-          lock on.
+          <strong>Fingerprint, face or screen lock:</strong> only to unlock the
+          app, if you turn app lock on. Your phone does the check; the app only
+          learns whether it passed.
         </li>
         <li>
           <strong>Notifications:</strong> only for reminders, alerts and
@@ -129,9 +154,10 @@ const SECTIONS: Section[] = [
           can be switched off in Settings.
         </li>
         <li>
-          <strong>Internet:</strong> only for Google Drive backup, if you use
-          it. Your phone&apos;s Google Play Store, not MoneyOS, downloads the
-          Bangla voice, checks for app updates and shows its rating card.
+          <strong>Internet:</strong> only for Google Drive backup and your
+          Google account picture, if you sign in. Your phone&apos;s Google Play
+          Store, not MoneyOS, downloads the Bangla voice, checks for app updates
+          and shows its rating card.
         </li>
       </ul>
     ),
@@ -187,7 +213,13 @@ const SECTIONS: Section[] = [
           for, and up to 50 sentences it could not understand. Both are listed in
           Settings ▸ What the assistant has learned, where you can remove them.
           They are not included in backups. The developer sees those sentences
-          only if you choose to send them.
+          only if you choose to send them. From version 2.4.0, a sentence that
+          looks like it holds a one-time code, a PIN or a password is never kept
+          there, and any kept before is removed.
+        </p>
+        <p className="mt-3">
+          MoneyOS never writes to anyone for you. A reminder it words for someone
+          who owes you is only shown on your screen, for you to copy and send.
         </p>
       </>
     ),
@@ -219,7 +251,8 @@ const SECTIONS: Section[] = [
         <ul className="mt-3 list-disc space-y-2 pl-5">
           <li>
             <strong>Everything on the phone:</strong> uninstall MoneyOS, or
-            Android Settings ▸ Apps ▸ MoneyOS ▸ Storage ▸ Clear storage.
+            Android Settings ▸ Apps ▸ MoneyOS ▸ Storage ▸ Clear storage. This
+            includes receipt photos and safety backups.
           </li>
           <li>
             <strong>Google Drive backups:</strong> in the app, Backup &amp; restore
@@ -251,7 +284,7 @@ const SECTIONS: Section[] = [
     body: (
       <p>
         MoneyOS is a general personal-finance tool and is not directed at
-        children.
+        children under 13.
       </p>
     ),
   },

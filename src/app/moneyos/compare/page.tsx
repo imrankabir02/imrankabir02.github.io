@@ -224,8 +224,8 @@ const REASONS = [
     body: "No account, no server, no analytics. The other apps declare that they collect data such as your contact details, identifiers or usage, and four link financial information to you. MoneyOS collects none.",
   },
   {
-    title: "Built for bKash, not for foreign banks",
-    body: "The bank sync these apps sell is built for banks abroad, such as in the US, Canada, the UK, the EU and parts of East Asia, and none of their listings mention bKash. In Bangladesh money moves through bKash, Nagad and SMS alerts, so MoneyOS reads those messages, keeps the send and cash-out charges, and pairs a bank debit with its bKash receipt.",
+    title: "Reads bKash messages, needs no foreign bank",
+    body: "The bank sync these apps sell is built for banks abroad, such as in the US, Canada, the UK, the EU and parts of East Asia, and none of their listings mention bKash. In Bangladesh money moves through mobile wallets and SMS alerts, so MoneyOS reads the messages you paste or share, best of all those from bKash and Eastern Bank, keeps the send and cash-out charges, and pairs a bank debit with its bKash receipt.",
   },
   {
     title: "The way we really spend",
@@ -424,9 +424,9 @@ export default function MoneyOSComparePage() {
                 Home opens on your net worth, money in and out, and what needs
                 you today: a bill coming up, a shop tab to pay, messages waiting
                 to be added. Tell the assistant what you spent, out loud or in one
-                line (&ldquo;tea 20 cash&rdquo;), or use the + button to add one
-                expense or several at once. A bKash message can be pasted or
-                shared in. Everything is in
+                line (&ldquo;tea 20 cash&rdquo;), or ask it how anything in the
+                app works. The + button adds one expense or several at once, and
+                a bKash message can be pasted or shared in. Everything is in
                 English or বাংলা, light or dark, in your choice of colour.
               </p>
               <p className="mt-3">
@@ -532,7 +532,8 @@ export default function MoneyOSComparePage() {
                 tell us
               </a>{" "}
               and it will be fixed. App names belong to their owners; this page
-              is not linked to or endorsed by them.
+              is not linked to or endorsed by them. MoneyOS is an independent
+              app, not affiliated with bKash or any bank.
             </p>
           </div>
           <h3 className="mt-8 label text-fg3">Sources</h3>

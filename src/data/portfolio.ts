@@ -372,7 +372,7 @@ export const PROJECTS: Project[] = [
     category: "mobile",
     featured: true,
     ownership: "SOLO",
-    status: "Closed testing",
+    status: "In Google Play review",
     outcome:
       "A finance app with no server at all, and still a backup that survives a lost phone.",
     context: "Flutter · SQLite · AES-256 · Android",
@@ -384,7 +384,7 @@ export const PROJECTS: Project[] = [
       "Reads pasted or shared bKash and bank SMS on the device and pairs both halves of a transfer, with no SMS permission",
       "Tally up closes the gap between the app and a real wallet, category by category, and can be undone",
       "Reminders for bills and money due back, and an alert when a budget nears its limit",
-      "17 database versions with tested migrations, 1,100+ tests, and Play Store screenshots rendered from the real screens",
+      "18 database versions with tested migrations, 1,500 tests, and Play Store screenshots rendered from the real screens",
     ],
     technologies: ["Flutter", "SQLite", "Provider", "AES-256", "Google Drive API", "GitHub Actions"],
   },
